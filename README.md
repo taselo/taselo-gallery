@@ -1,8 +1,19 @@
+<p align="center">
+  <a href="https://taselo.com/gallery"><img src=".github/banner.png" alt="Taselo Gallery: every photo in its place." width="100%"></a>
+</p>
+
 # Taselo Gallery
 
 Fast, beautiful galleries for WordPress with no gaps: eight layouts, full control of the design and a lightbox for mouse, keyboard and touch.
 
-This is the source code of the free plugin [Taselo Gallery](https://wordpress.org/plugins/taselo-gallery/), the same files that are on WordPress.org, plus the `tokens/` folder (see below). Guide: [taselo.com/docs/gallery](https://taselo.com/docs/gallery).
+| | |
+|---|---|
+| ![A gallery on a site: the showcase layout, with categories and no gaps.](.github/screenshot-1.jpg) | ![The panel: the real gallery on one side, the layouts and their options on the other.](.github/screenshot-2.jpg) |
+| A gallery on a site, with categories and no gaps. | The panel: the real gallery on one side, its options on the other. |
+| ![The lightbox, with zoom, slideshow, thumbnails and a link for each photo.](.github/screenshot-3.jpg) | ![Eight layouts: grid, bento, masonry, justified, showcase, wide first, curtains and carousel.](.github/screenshot-4.jpg) |
+| The lightbox, with zoom, slideshow and thumbnails. | Eight layouts. |
+
+This is the source code of the free plugin [Taselo Gallery](https://wordpress.org/plugins/taselo-gallery/), the same files that are on WordPress.org, plus the `tokens/` folder (see below) and the pictures of this page (`.github/`). Guide: [taselo.com/docs/gallery](https://taselo.com/docs/gallery).
 
 ## Source code
 
@@ -37,4 +48,4 @@ Issues and pull requests are welcome. The plugin is made in a larger repository 
 
 ## License
 
-GPLv2 or later. See [LICENSE](LICENSE).
+GPLv2 or later. See [LICENSE](LICENSE). The photos in the pictures of this page are CC0 (public domain).
