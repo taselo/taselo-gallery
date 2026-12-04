@@ -1,0 +1,43 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "taselo/gallery",
+	"title": "Taselo Gallery",
+	"category": "taselo",
+	"description": "Your galleries, with no gaps: many layouts, a design all your own and a lightbox for the photos.",
+	"keywords": [
+		"taselo",
+		"gallery",
+		"images",
+		"photos"
+	],
+	"textdomain": "taselo-gallery",
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"color": {
+			"background": true,
+			"text": true
+		},
+		"__experimentalBorder": {
+			"radius": true,
+			"color": true,
+			"width": true,
+			"style": true
+		},
+		"shadow": true
+	},
+	"editorScript": "taselo-gallery-block-editor",
+	"viewScript": "taselo-gallery-view",
+	"style": [
+		"taselo-gallery-base",
+		"taselo-gallery-style"
+	]
+}

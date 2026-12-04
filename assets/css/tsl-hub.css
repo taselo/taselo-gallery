@@ -1,0 +1,942 @@
+/* Taselo Hub. Same buttons, corners and colours as the panels of the plugins (tsl-admin.css, tsl-editor.css).
+   Signature: the piece on its way in, tilted as in the logo, finds its place. */
+.tsl-hub {
+	padding-bottom: 40px;
+}
+:where(.tsl-admin .tsl-hub) :is(h2, h3, h4, p, ul, li, pre) {
+	margin: 0;
+	padding: 0;
+}
+.tsl-hub ul {
+	list-style: none;
+}
+.tsl-hub__hero {
+	padding: 14px 0 22px;
+}
+.tsl-admin .tsl-hub__hero h2 {
+	font-size: clamp(26px, 2.6vw, 34px);
+	font-weight: 600;
+	line-height: 1.08;
+	letter-spacing: -0.035em;
+	color: var(--tsl-ink);
+	text-wrap: balance;
+}
+.tsl-admin .tsl-hub__hero p {
+	margin-top: 10px;
+	font-size: 16px;
+	color: var(--tsl-muted);
+}
+.tsl-admin .tsl-hub__note {
+	margin-top: 8px;
+	padding: 12px 16px;
+	border: 1px solid color-mix(in srgb, #16a34a 45%, var(--tsl-line));
+	border-radius: var(--tsl-radius);
+	background: color-mix(in srgb, #16a34a 10%, var(--tsl-card));
+	font-size: 14px;
+	color: var(--tsl-text);
+}
+
+/* Pieces in place */
+.tsl-hub__here {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+	gap: 12px;
+}
+.tsl-hub__here.is-one {
+	grid-template-columns: minmax(0, 1fr);
+}
+.tsl-hub__piece {
+	display: grid;
+	overflow: hidden;
+	border: 1px solid var(--tsl-line);
+	border-radius: 16px;
+	background: var(--tsl-card);
+	box-shadow: var(--tsl-shadow);
+}
+.is-one .tsl-hub__piece.has-pictures:not(.has-levels) {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+}
+.tsl-hub__body {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 14px;
+	padding: 28px;
+}
+.tsl-hub__body .tsl-hub__acts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: auto;
+}
+.tsl-admin .tsl-hub__name {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+	color: var(--tsl-ink);
+}
+.tsl-hub__name .tsl-logo {
+	width: 34px;
+	height: 34px;
+}
+/* A logo that moves: the tiles of gallery change layout.
+   A click plays it again (tsl-hub.js). */
+.tsl-admin .tsl-hub__logo {
+	display: grid;
+	place-items: center;
+	width: 64px;
+	height: 64px;
+	margin: 0 4px 0 0;
+	padding: 0;
+	border: 0;
+	border-radius: 16px;
+	background: color-mix(in srgb, var(--tsl-c) 13%, var(--tsl-card));
+	color: inherit;
+}
+.tsl-hub__logo .tsl-logo {
+	width: 48px;
+	height: 48px;
+	overflow: visible;
+}
+/* The coloured tile turns about its own centre, so its transform is written for that: still, it is
+   where the animation starts and ends, as in the Taselo logo, and nothing jumps. */
+.tsl-hub__logo rect {
+	transform-box: fill-box;
+	transform-origin: center;
+}
+/* The tiles of gallery turn over into photos, then show two layouts, as the WordPress.org icon (tools/icon_animated.py, idea d).
+   Once, slowly, then it stays still. A click stops it while it moves, and plays it again when it is still
+   (WCAG 2.2.2, tsl-hub.js). */
+.tsl-hub__logo--gallery g {
+	transform-box: fill-box;
+	transform-origin: center;
+}
+.tsl-hub__logo--gallery .tsl-p {
+	opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.tsl-admin .tsl-hub__logo {
+		cursor: pointer;
+	}
+	.tsl-hub__logo rect {
+		animation: 8.24s linear infinite;
+	}
+	/* For a moment, so that the animation starts again from the beginning. Stronger than the rules
+	   that name the animations of the photos, or those would not start again and stay hidden. */
+	.tsl-hub__logo.is-again rect,
+	.tsl-hub__logo.is-again g {
+		animation: none !important;
+	}
+	.tsl-hub__logo.is-stopped rect,
+	.tsl-hub__logo.is-stopped g {
+		animation-play-state: paused;
+	}
+	.tsl-hub__logo--gallery rect,
+	.tsl-hub__logo--gallery g {
+		animation-duration: 7.5s;
+		animation-timing-function: linear;
+		animation-iteration-count: 1;
+	}
+	.tsl-hub__logo--gallery .tsl-t0 {
+		animation-name: tsl-hub-g0;
+	}
+	.tsl-hub__logo--gallery .tsl-p.tsl-t0 {
+		animation-name: tsl-hub-g0, tsl-hub-gp2;
+	}
+	.tsl-hub__logo--gallery .tsl-t1 {
+		animation-name: tsl-hub-g1;
+	}
+	.tsl-hub__logo--gallery .tsl-p.tsl-t1 {
+		animation-name: tsl-hub-g1, tsl-hub-gp1;
+	}
+	.tsl-hub__logo--gallery .tsl-t2 {
+		animation-name: tsl-hub-g2;
+	}
+	.tsl-hub__logo--gallery .tsl-t3 {
+		animation-name: tsl-hub-g3;
+	}
+	.tsl-hub__logo--gallery .tsl-p.tsl-t3 {
+		animation-name: tsl-hub-g3, tsl-hub-gp3;
+	}
+	.tsl-hub__logo--gallery .tsl-t4 {
+		animation-name: tsl-hub-g4;
+	}
+	.tsl-hub__logo--gallery .tsl-p.tsl-t4 {
+		animation-name: tsl-hub-g4, tsl-hub-gp2;
+	}
+	.tsl-hub__logo--gallery .tsl-t5 {
+		animation-name: tsl-hub-g5;
+	}
+	.tsl-hub__logo--gallery .tsl-p.tsl-t5 {
+		animation-name: tsl-hub-g5, tsl-hub-gp1;
+	}
+	.tsl-hub__logo--gallery .tsl-t6 {
+		animation-name: tsl-hub-g6;
+	}
+	.tsl-hub__logo--gallery .tsl-p.tsl-t6 {
+		animation-name: tsl-hub-g6, tsl-hub-gp4;
+	}
+	.tsl-hub__logo--gallery .tsl-t7 {
+		animation-name: tsl-hub-g7;
+	}
+	.tsl-hub__logo--gallery .tsl-p.tsl-t7 {
+		animation-name: tsl-hub-g7, tsl-hub-gp3;
+	}
+	.tsl-hub__logo--gallery .tsl-t8 {
+		animation-name: tsl-hub-g8;
+	}
+	.tsl-hub__logo--gallery .tsl-p.tsl-t8 {
+		animation-name: tsl-hub-g8, tsl-hub-gp2;
+	}
+	.tsl-hub__logo--gallery .tsl-f1 {
+		animation-name: tsl-hub-gf1;
+	}
+	.tsl-hub__logo--gallery .tsl-f2 {
+		animation-name: tsl-hub-gf2;
+	}
+	.tsl-hub__logo--gallery .tsl-f3 {
+		animation-name: tsl-hub-gf3;
+	}
+	.tsl-hub__logo--gallery .tsl-f4 {
+		animation-name: tsl-hub-gf4;
+	}
+}
+@keyframes tsl-hub-g0 {
+	0% { x: 10px; y: 12px; width: 23px; height: 23px; }
+	30.68% { x: 10px; y: 12px; width: 23px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	40.91% { x: 10px; y: 12px; width: 23px; height: 33px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	60.23% { x: 10px; y: 12px; width: 23px; height: 33px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	70.45% { x: 10px; y: 12px; width: 33px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	89.77% { x: 10px; y: 12px; width: 33px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	100% { x: 10px; y: 12px; width: 23px; height: 23px; }
+}
+@keyframes tsl-hub-g1 {
+	0% { x: 37px; y: 12px; width: 23px; height: 23px; }
+	30.68% { x: 37px; y: 12px; width: 23px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	40.91% { x: 37px; y: 12px; width: 23px; height: 15px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	60.23% { x: 37px; y: 12px; width: 23px; height: 15px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	70.45% { x: 47px; y: 12px; width: 15px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	89.77% { x: 47px; y: 12px; width: 15px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	100% { x: 37px; y: 12px; width: 23px; height: 23px; }
+}
+@keyframes tsl-hub-g2 {
+	0% { x: 64px; y: 12px; width: 23px; height: 23px; transform: translateY(-2px) rotate(14deg); }
+	30.68% { x: 64px; y: 12px; width: 23px; height: 23px; transform: translateY(-2px) rotate(14deg); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	40.91% { x: 64px; y: 12px; width: 23px; height: 27px; transform: translateY(0px) rotate(0deg); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	60.23% { x: 64px; y: 12px; width: 23px; height: 27px; transform: translateY(0px) rotate(0deg); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	70.45% { x: 66px; y: 12px; width: 21px; height: 23px; transform: translateY(0px) rotate(0deg); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	89.77% { x: 66px; y: 12px; width: 21px; height: 23px; transform: translateY(0px) rotate(0deg); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	100% { x: 64px; y: 12px; width: 23px; height: 23px; transform: translateY(-2px) rotate(14deg); }
+}
+@keyframes tsl-hub-g3 {
+	0% { x: 10px; y: 39px; width: 23px; height: 23px; }
+	30.68% { x: 10px; y: 39px; width: 23px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	40.91% { x: 10px; y: 49px; width: 23px; height: 15px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	60.23% { x: 10px; y: 49px; width: 23px; height: 15px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	70.45% { x: 10px; y: 39px; width: 19px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	89.77% { x: 10px; y: 39px; width: 19px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	100% { x: 10px; y: 39px; width: 23px; height: 23px; }
+}
+@keyframes tsl-hub-g4 {
+	0% { x: 37px; y: 39px; width: 23px; height: 23px; }
+	30.68% { x: 37px; y: 39px; width: 23px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	40.91% { x: 37px; y: 31px; width: 23px; height: 31px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	60.23% { x: 37px; y: 31px; width: 23px; height: 31px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	70.45% { x: 33px; y: 39px; width: 31px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	89.77% { x: 33px; y: 39px; width: 31px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	100% { x: 37px; y: 39px; width: 23px; height: 23px; }
+}
+@keyframes tsl-hub-g5 {
+	0% { x: 64px; y: 39px; width: 23px; height: 23px; }
+	30.68% { x: 64px; y: 39px; width: 23px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	40.91% { x: 64px; y: 43px; width: 23px; height: 20px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	60.23% { x: 64px; y: 43px; width: 23px; height: 20px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	70.45% { x: 68px; y: 39px; width: 19px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	89.77% { x: 68px; y: 39px; width: 19px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	100% { x: 64px; y: 39px; width: 23px; height: 23px; }
+}
+@keyframes tsl-hub-g6 {
+	0% { x: 10px; y: 66px; width: 23px; height: 23px; }
+	30.68% { x: 10px; y: 66px; width: 23px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	40.91% { x: 10px; y: 68px; width: 23px; height: 21px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	60.23% { x: 10px; y: 68px; width: 23px; height: 21px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	70.45% { x: 10px; y: 66px; width: 23px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	89.77% { x: 10px; y: 66px; width: 23px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	100% { x: 10px; y: 66px; width: 23px; height: 23px; }
+}
+@keyframes tsl-hub-g7 {
+	0% { x: 37px; y: 66px; width: 23px; height: 23px; }
+	30.68% { x: 37px; y: 66px; width: 23px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	40.91% { x: 37px; y: 66px; width: 23px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	60.23% { x: 37px; y: 66px; width: 23px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	70.45% { x: 37px; y: 66px; width: 14px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	89.77% { x: 37px; y: 66px; width: 14px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	100% { x: 37px; y: 66px; width: 23px; height: 23px; }
+}
+@keyframes tsl-hub-g8 {
+	0% { x: 64px; y: 66px; width: 23px; height: 23px; }
+	30.68% { x: 64px; y: 66px; width: 23px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	40.91% { x: 64px; y: 67px; width: 23px; height: 22px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	60.23% { x: 64px; y: 67px; width: 23px; height: 22px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	70.45% { x: 55px; y: 66px; width: 32px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	89.77% { x: 55px; y: 66px; width: 32px; height: 23px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+	100% { x: 64px; y: 66px; width: 23px; height: 23px; }
+}
+@keyframes tsl-hub-gf1 {
+	0% { transform: scaleY(1); }
+	4.545% { transform: scaleY(1.000); }
+	5.398% { transform: scaleY(1.000); }
+	6.25% { transform: scaleY(1.000); }
+	7.102% { transform: scaleY(1.000); }
+	7.955% { transform: scaleY(0.963); }
+	8.807% { transform: scaleY(0.554); }
+	9.659% { transform: scaleY(0.454); }
+	10.51% { transform: scaleY(0.999); }
+	11.36% { transform: scaleY(1.000); }
+	12.22% { transform: scaleY(1.000); }
+	13.07% { transform: scaleY(1.000); }
+	13.92% { transform: scaleY(1.000); }
+	14.77% { transform: scaleY(1.000); }
+	89.77% { transform: scaleY(1.000); }
+	90.62% { transform: scaleY(1.000); }
+	91.48% { transform: scaleY(1.000); }
+	92.33% { transform: scaleY(1.000); }
+	93.18% { transform: scaleY(1.000); }
+	94.03% { transform: scaleY(0.999); }
+	94.89% { transform: scaleY(0.454); }
+	95.74% { transform: scaleY(0.554); }
+	96.59% { transform: scaleY(0.963); }
+	97.44% { transform: scaleY(1.000); }
+	98.3% { transform: scaleY(1.000); }
+	99.15% { transform: scaleY(1.000); }
+	100% { transform: scaleY(1.000); }
+	100% { transform: scaleY(1); }
+}
+@keyframes tsl-hub-gp1 {
+	0% { opacity: 0; animation-timing-function: step-end; }
+	9.317% { opacity: 1; animation-timing-function: step-end; }
+	93.63% { opacity: 1; animation-timing-function: ease-in-out; }
+	96.83% { opacity: 0; }
+	100% { opacity: 0; }
+}
+@keyframes tsl-hub-gf2 {
+	0% { transform: scaleY(1); }
+	4.545% { transform: scaleY(1.000); }
+	5.398% { transform: scaleY(1.000); }
+	6.25% { transform: scaleY(1.000); }
+	7.102% { transform: scaleY(1.000); }
+	7.955% { transform: scaleY(1.000); }
+	8.807% { transform: scaleY(0.872); }
+	9.659% { transform: scaleY(0.000); }
+	10.51% { transform: scaleY(0.872); }
+	11.36% { transform: scaleY(1.000); }
+	12.22% { transform: scaleY(1.000); }
+	13.07% { transform: scaleY(1.000); }
+	13.92% { transform: scaleY(1.000); }
+	14.77% { transform: scaleY(1.000); }
+	89.77% { transform: scaleY(1.000); }
+	90.62% { transform: scaleY(1.000); }
+	91.48% { transform: scaleY(1.000); }
+	92.33% { transform: scaleY(1.000); }
+	93.18% { transform: scaleY(1.000); }
+	94.03% { transform: scaleY(0.872); }
+	94.89% { transform: scaleY(0.000); }
+	95.74% { transform: scaleY(0.872); }
+	96.59% { transform: scaleY(1.000); }
+	97.44% { transform: scaleY(1.000); }
+	98.3% { transform: scaleY(1.000); }
+	99.15% { transform: scaleY(1.000); }
+	100% { transform: scaleY(1.000); }
+	100% { transform: scaleY(1); }
+}
+@keyframes tsl-hub-gp2 {
+	0% { opacity: 0; animation-timing-function: step-end; }
+	9.659% { opacity: 1; animation-timing-function: step-end; }
+	93.29% { opacity: 1; animation-timing-function: ease-in-out; }
+	96.49% { opacity: 0; }
+	100% { opacity: 0; }
+}
+@keyframes tsl-hub-gf3 {
+	0% { transform: scaleY(1); }
+	4.545% { transform: scaleY(1.000); }
+	5.398% { transform: scaleY(1.000); }
+	6.25% { transform: scaleY(1.000); }
+	7.102% { transform: scaleY(1.000); }
+	7.955% { transform: scaleY(1.000); }
+	8.807% { transform: scaleY(0.999); }
+	9.659% { transform: scaleY(0.454); }
+	10.51% { transform: scaleY(0.554); }
+	11.36% { transform: scaleY(0.963); }
+	12.22% { transform: scaleY(1.000); }
+	13.07% { transform: scaleY(1.000); }
+	13.92% { transform: scaleY(1.000); }
+	14.77% { transform: scaleY(1.000); }
+	89.77% { transform: scaleY(1.000); }
+	90.62% { transform: scaleY(1.000); }
+	91.48% { transform: scaleY(1.000); }
+	92.33% { transform: scaleY(1.000); }
+	93.18% { transform: scaleY(0.963); }
+	94.03% { transform: scaleY(0.554); }
+	94.89% { transform: scaleY(0.454); }
+	95.74% { transform: scaleY(0.999); }
+	96.59% { transform: scaleY(1.000); }
+	97.44% { transform: scaleY(1.000); }
+	98.3% { transform: scaleY(1.000); }
+	99.15% { transform: scaleY(1.000); }
+	100% { transform: scaleY(1.000); }
+	100% { transform: scaleY(1); }
+}
+@keyframes tsl-hub-gp3 {
+	0% { opacity: 0; animation-timing-function: step-end; }
+	10% { opacity: 1; animation-timing-function: step-end; }
+	92.94% { opacity: 1; animation-timing-function: ease-in-out; }
+	96.14% { opacity: 0; }
+	100% { opacity: 0; }
+}
+@keyframes tsl-hub-gf4 {
+	0% { transform: scaleY(1); }
+	4.545% { transform: scaleY(1.000); }
+	5.398% { transform: scaleY(1.000); }
+	6.25% { transform: scaleY(1.000); }
+	7.102% { transform: scaleY(1.000); }
+	7.955% { transform: scaleY(1.000); }
+	8.807% { transform: scaleY(1.000); }
+	9.659% { transform: scaleY(0.809); }
+	10.51% { transform: scaleY(0.116); }
+	11.36% { transform: scaleY(0.735); }
+	12.22% { transform: scaleY(0.951); }
+	13.07% { transform: scaleY(0.996); }
+	13.92% { transform: scaleY(1.000); }
+	14.77% { transform: scaleY(1.000); }
+	89.77% { transform: scaleY(1.000); }
+	90.62% { transform: scaleY(1.000); }
+	91.48% { transform: scaleY(0.996); }
+	92.33% { transform: scaleY(0.951); }
+	93.18% { transform: scaleY(0.735); }
+	94.03% { transform: scaleY(0.116); }
+	94.89% { transform: scaleY(0.809); }
+	95.74% { transform: scaleY(1.000); }
+	96.59% { transform: scaleY(1.000); }
+	97.44% { transform: scaleY(1.000); }
+	98.3% { transform: scaleY(1.000); }
+	99.15% { transform: scaleY(1.000); }
+	100% { transform: scaleY(1.000); }
+	100% { transform: scaleY(1); }
+}
+@keyframes tsl-hub-gp4 {
+	0% { opacity: 0; animation-timing-function: step-end; }
+	10.4% { opacity: 1; animation-timing-function: step-end; }
+	92.54% { opacity: 1; animation-timing-function: ease-in-out; }
+	95.74% { opacity: 0; }
+	100% { opacity: 0; }
+}
+.tsl-hub__name b {
+	font-weight: 600;
+	color: var(--tsl-ct);
+}
+.tsl-hub__text {
+	max-width: 46ch;
+	font-size: 14px;
+	color: var(--tsl-muted);
+	text-wrap: pretty;
+}
+.tsl-hub__facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 28px;
+	padding-block: 6px 8px;
+}
+.tsl-hub__facts li {
+	font-size: 13px;
+	color: var(--tsl-muted);
+}
+.tsl-hub__facts b {
+	display: block;
+	font-size: 30px;
+	font-weight: 600;
+	line-height: 1.1;
+	letter-spacing: -0.03em;
+	color: var(--tsl-ink);
+	font-variant-numeric: tabular-nums;
+}
+/* A row of its own: the piece, and its levels beside it. */
+.tsl-hub__here + .tsl-hub__here {
+	margin-top: 12px;
+}
+.tsl-hub__now.is-bright {
+	background: color-mix(in srgb, var(--tsl-ct) 14%, var(--tsl-card));
+	color: var(--tsl-ct);
+}
+.tsl-hub__piece.has-levels {
+	grid-template-columns: minmax(270px, 1fr) minmax(0, 3fr);
+}
+.tsl-hub__levels {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+	border-inline-start: 1px solid var(--tsl-line);
+}
+.tsl-hub__level {
+	display: flex;
+	flex-direction: column;
+	padding: 28px 24px;
+	font-size: 14px;
+	color: var(--tsl-ink);
+}
+.tsl-hub__level + .tsl-hub__level {
+	border-inline-start: 1px solid var(--tsl-line);
+}
+.tsl-hub__level.is-on {
+	background: color-mix(in srgb, var(--tsl-ct) 5%, transparent);
+}
+.tsl-admin .tsl-hub__level h5 {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--tsl-ink);
+}
+.tsl-hub__level.is-on .tsl-badge {
+	background: color-mix(in srgb, var(--tsl-ct) 14%, var(--tsl-card));
+	color: var(--tsl-ct);
+}
+.tsl-admin .tsl-hub__level p {
+	min-height: 1.5em;
+	margin-top: 4px;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--tsl-muted);
+}
+.tsl-hub__level ul {
+	display: grid;
+	align-content: start;
+	gap: 9px;
+	margin-top: 14px;
+}
+.tsl-hub__rest {
+	margin-top: 12px;
+}
+.tsl-hub__rest > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	padding: 0 12px;
+	border: 1px solid var(--tsl-line);
+	border-radius: 9px;
+	color: var(--tsl-ink);
+	font-size: 13px;
+	font-weight: 600;
+	list-style: none;
+	cursor: pointer;
+}
+.tsl-hub__rest > summary::-webkit-details-marker {
+	display: none;
+}
+.tsl-hub__rest > summary:hover {
+	border-color: var(--tsl-faint, var(--tsl-line));
+}
+.tsl-hub__rest[open] > summary {
+	display: none;
+}
+.tsl-hub__rest ul {
+	margin-top: 9px;
+}
+.tsl-hub__level li {
+	position: relative;
+	padding-inline-start: 24px;
+	line-height: 1.45;
+}
+.tsl-hub__level li::before {
+	content: "";
+	position: absolute;
+	inset-block-start: 5px;
+	inset-inline-start: 3px;
+	width: 10px;
+	height: 5px;
+	border: solid var(--tsl-ct);
+	border-width: 0 0 2px 2px;
+	rotate: -45deg;
+}
+.tsl-hub__level:not(.is-on) li {
+	color: var(--tsl-muted);
+}
+.tsl-hub__level:not(.is-on) li::before,
+.tsl-hub__levels.is-alone ul {
+	columns: 2 280px;
+	column-gap: 32px;
+}
+.tsl-hub__levels.is-alone li {
+	break-inside: avoid;
+}
+.tsl-hub__level li.is-later::before {
+	inset-block-start: 9px;
+	height: 0;
+	border: solid currentColor;
+	border-width: 0 0 2px;
+	rotate: none;
+}
+.tsl-hub__level li.is-later {
+	color: var(--tsl-muted);
+}
+.tsl-hub__level li small {
+	margin-inline-start: 4px;
+	font-size: 12px;
+	font-style: italic;
+}
+.tsl-hub__here .has-levels .tsl-hub__pictures {
+	grid-template-columns: repeat(4, minmax(0, 64px));
+	grid-auto-rows: auto;
+	align-self: auto;
+	gap: 8px;
+	width: 100%;
+	height: auto;
+	padding: 0;
+	background: none;
+}
+.tsl-hub__here .has-levels .tsl-hub__pictures > * {
+	grid-column: auto;
+	aspect-ratio: 1;
+	height: auto;
+}
+.tsl-hub .tsl-hub__foot {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 12px;
+}
+.tsl-hub__card summary .tsl-badge {
+	margin-inline-start: 8px;
+}
+/* Title, words and buttons in one line. */
+.tsl-hub__card.is-line {
+	flex-flow: row wrap;
+	align-items: center;
+	gap: 10px 20px;
+}
+.tsl-hub__card.is-line .tsl-hub__buttons {
+	margin-inline-start: auto;
+}
+.tsl-hub__card.is-line > p {
+	flex: 1 1 320px;
+	max-width: 70ch;
+	margin: 0;
+}
+.tsl-hub__card.is-line > h3 .tsl-badge {
+	margin-inline-start: 8px;
+	vertical-align: 0.1em;
+}
+.tsl-hub__pictures.is-blank span {
+	aspect-ratio: 1;
+	border: 1.5px dashed var(--tsl-line-strong);
+	border-radius: 10px;
+}
+.is-one .tsl-hub__piece:not(.has-levels, .has-pictures) .tsl-hub__body {
+	flex-flow: row wrap;
+	align-items: center;
+	gap: 14px 24px;
+	padding: 20px 28px;
+}
+.is-one .tsl-hub__piece:not(.has-levels, .has-pictures) .tsl-hub__btn {
+	margin-block: 0;
+	margin-inline-start: auto;
+}
+@media (max-width: 1180px) {
+	.tsl-hub__piece.has-levels {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.tsl-hub__levels {
+		border-inline-start: 0;
+		border-block-start: 1px solid var(--tsl-line);
+	}
+}
+@media (max-width: 960px) {
+	.tsl-hub__level {
+		padding: 20px 28px;
+	}
+	.tsl-hub__level + .tsl-hub__level {
+		border-inline-start: 0;
+		border-block-start: 1px solid var(--tsl-line);
+	}
+}
+.tsl-hub__pictures {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	grid-auto-rows: minmax(0, 1fr);
+	align-self: stretch;
+	gap: 10px;
+	height: 300px;
+	padding: 24px;
+	background: color-mix(in srgb, var(--tsl-c) 13%, var(--tsl-card));
+}
+.tsl-hub__pictures img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	border-radius: 10px;
+	object-fit: cover;
+}
+/* A picture that opens its gallery */
+.tsl-hub__pic {
+	display: block;
+	min-height: 0;
+	border-radius: 10px;
+	transition: transform 0.15s;
+}
+.tsl-hub__pic:hover {
+	transform: translateY(-2px);
+}
+.tsl-admin .tsl-hub__pic:focus-visible {
+	outline: 2px solid var(--tsl-blue);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+.tsl-hub__pictures[data-n="1"] { grid-template-columns: 1fr; }
+.tsl-hub__pictures:is([data-n="2"], [data-n="4"]) { grid-template-columns: 1fr 1fr; }
+.tsl-hub__pictures[data-n="5"] > :first-child { grid-column: span 2; }
+/* The one on its way in: third of the first row, as in the logo. */
+.tsl-hub__pictures:is([data-n="3"], [data-n="6"]) > :nth-child(3),
+.tsl-hub__pictures[data-n="5"] > :nth-child(2) {
+	outline: 3px solid var(--tsl-c);
+	outline-offset: 2px;
+	transform: translateY(-5px) rotate(5deg);
+	transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.tsl-hub__piece:is(:hover, :focus-within) .tsl-hub__pictures > * {
+	transform: none;
+}
+
+/* Two or more: small cards, so that all of them are seen at once. The whole card opens. */
+.tsl-hub__here:not(.is-one) .tsl-hub__piece {
+	position: relative;
+	grid-template-rows: 1fr auto;
+	transition: border-color 0.2s;
+}
+.tsl-hub__here:not(.is-one) .tsl-hub__piece:is(:hover, :focus-within) {
+	border-color: var(--tsl-c);
+}
+.tsl-hub__here:not(.is-one) .tsl-hub__body {
+	gap: 8px;
+	padding: 18px 20px;
+}
+.tsl-hub__here:not(.is-one) .tsl-hub__name {
+	width: 100%;
+	font-size: 17px;
+}
+.tsl-hub__here:not(.is-one) .tsl-hub__name .tsl-logo {
+	width: 28px;
+	height: 28px;
+}
+.tsl-hub__here:not(.is-one) .tsl-badge {
+	margin-inline-start: auto;
+}
+.tsl-hub__here:not(.is-one) .tsl-hub__text {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	font-size: 13px;
+}
+.tsl-hub__here:not(.is-one) .tsl-hub__facts {
+	padding-block: 0;
+	gap: 2px 14px;
+}
+.tsl-hub__here:not(.is-one) .tsl-hub__facts b {
+	display: inline;
+	font-size: 15px;
+	letter-spacing: 0;
+}
+.tsl-hub__here:not(.is-one) .tsl-hub__acts .tsl-hub__btn:not(.tsl-hub__btn--main) {
+	position: relative;
+	z-index: 1; /* above the link that covers the whole card */
+}
+.tsl-admin .tsl-hub__here:not(.is-one) .tsl-hub__btn {
+	align-self: flex-start;
+	min-height: 34px;
+	margin-top: auto;
+	padding: 0 14px;
+	font-size: 13px;
+}
+.tsl-hub__here:not(.is-one) .tsl-hub__btn--main::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 16px;
+}
+.tsl-hub__here:not(.is-one) .tsl-hub__btn--main:focus-visible {
+	outline: 0;
+}
+.tsl-hub__here:not(.is-one) .tsl-hub__btn--main:focus-visible::after {
+	outline: 2px solid var(--tsl-blue);
+	outline-offset: -3px;
+}
+.tsl-hub__here:not(.is-one) .tsl-hub__pictures {
+	position: absolute;
+	inset: auto 14px 14px auto;
+	grid-template-columns: repeat(3, 40px);
+	gap: 6px;
+	height: 40px;
+	padding: 0;
+	background: none;
+	pointer-events: none;
+}
+.tsl-hub__here:not(.is-one) .tsl-hub__pictures img {
+	grid-column: auto;
+	width: 40px;
+	height: 40px;
+	border-radius: 8px;
+}
+.tsl-hub__here:not(.is-one) .tsl-hub__pictures img:nth-child(n + 4) {
+	display: none;
+}
+.tsl-hub__here:not(.is-one) .tsl-hub__pictures img:nth-child(3) {
+	outline-width: 2px;
+	outline-offset: 1px;
+}
+@keyframes tsl-hub-in {
+	from { transform: rotate(14deg) translateY(-4px); }
+	to { transform: none; }
+}
+.tsl-hub__say:empty {
+	display: none;
+}
+.tsl-hub__say {
+	font-size: 13px;
+	color: var(--tsl-muted);
+}
+
+/* Help */
+.tsl-hub__foot {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+	gap: 16px;
+	align-items: start;
+	margin-top: 28px;
+}
+.tsl-hub__card {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 22px 24px;
+	border-radius: 16px;
+	background: color-mix(in srgb, var(--tsl-ink) 5%, transparent);
+}
+.tsl-admin .tsl-hub__card h3 {
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--tsl-ink);
+}
+.tsl-hub__card p {
+	max-width: 52ch;
+	font-size: 14px;
+	color: var(--tsl-muted);
+}
+.tsl-hub__card details {
+	width: 100%;
+}
+.tsl-hub__card summary {
+	cursor: pointer;
+}
+.tsl-hub__card summary h3 {
+	display: inline;
+}
+.tsl-hub__card details > :not(summary) {
+	margin-top: 10px;
+}
+.tsl-hub__lines {
+	font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+	color: var(--tsl-text);
+	white-space: pre-wrap;
+}
+.tsl-hub__buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+/* Buttons, 40 px high */
+.tsl-hub__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 40px;
+	padding: 8px 14px;
+	border: 1px solid var(--tsl-line-strong);
+	border-radius: 10px;
+	background: var(--tsl-card);
+	color: var(--tsl-ink);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.3;
+	text-decoration: none;
+	cursor: pointer;
+}
+.tsl-hub__btn:hover {
+	border-color: var(--tsl-ink);
+	color: var(--tsl-ink);
+}
+.tsl-admin .tsl-hub__btn--main,
+.tsl-admin .tsl-hub__btn--main:hover {
+	border-color: #2563eb;
+	background: #2563eb;
+	color: #fff;
+}
+.tsl-admin .tsl-hub__btn--main:hover {
+	background: #1d4ed8;
+}
+.tsl-hub__btn:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+@media (max-width: 782px) {
+	.is-one .tsl-hub__piece.has-pictures {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.is-one .tsl-hub__pictures {
+		grid-row: 1;
+		height: 220px;
+		padding: 20px;
+	}
+	.tsl-hub__body {
+		padding: 22px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.tsl-hub * {
+		transition: none !important;
+		animation: none !important;
+	}
+}
+
+/* Something worth doing now (photos without a description): one line and its button. */
+.tsl-hub__todo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	margin: 12px 0 0;
+	padding: 10px 12px;
+	border-radius: 10px;
+	background: color-mix(in srgb, #f59e0b 14%, transparent);
+	font-size: 13px;
+}
+/* The technical summary opens with a button, like the other cards. */
+.tsl-hub__tech > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; cursor: pointer; }
+.tsl-hub__tech > summary::-webkit-details-marker { display: none; }
+.tsl-hub__tech > summary h3 { margin: 0; }
+.tsl-hub__tech[open] > summary .tsl-hub__btn { visibility: hidden; }
+
+/* The tile that turns, in the logo of Gallery (in its CSS, as wp_kses() keeps only the plain styles). */
+.tsl-hub__logo--gallery .tsl-t2 {
+	fill: var(--tsl-c);
+	transform-box: fill-box;
+	transform-origin: center;
+}

@@ -1,0 +1,703 @@
+/* ==========================================================================
+   Taselo admin UI
+   Shared by every Taselo plugin. Scoped to .tsl-admin so it never touches the
+   rest of wp-admin. --tsl-c is the product colour, --tsl-ct its text variant.
+   ========================================================================== */
+
+.tsl-admin {
+	--tsl-ink: #0a0a0a;
+	--tsl-text: #18181b;
+	--tsl-muted: #52525b;
+	--tsl-faint: #71717a;
+	--tsl-line: #e4e4e7;
+	--tsl-line-strong: #d4d4d8;
+	--tsl-soft: #f4f4f5;
+	--tsl-card: #ffffff;
+	--tsl-blue: #2563eb;
+	--tsl-page: #f0f0f1;
+	--tsl-blue-dark: #1d4ed8;
+	--tsl-danger: #b91c1c;
+	--tsl-c: #3b82f6;
+	--tsl-ct: #1d4ed8;
+	--tsl-ring: 0 0 0 3px color-mix(in srgb, var(--tsl-c) 30%, transparent);
+	--tsl-radius: 10px;
+	--tsl-radius-lg: 14px;
+	--tsl-shadow: 0 1px 2px rgba(10, 10, 10, 0.04), 0 1px 1px rgba(10, 10, 10, 0.02);
+
+	margin: 0 20px 0 0;
+	color: var(--tsl-text);
+	font-size: 13px;
+	line-height: 1.5;
+}
+.tsl-admin *,
+.tsl-admin *::before,
+.tsl-admin *::after {
+	box-sizing: border-box;
+}
+
+/* Header bar ------------------------------------------------------------- */
+.tsl-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin: 0 -20px 24px -20px;
+	padding: 14px 24px;
+	background: var(--tsl-card);
+	border-bottom: 1px solid var(--tsl-line);
+}
+.tsl-bar__brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+}
+.tsl-logo {
+	width: 28px;
+	height: 28px;
+	flex: none;
+	color: var(--tsl-ink);
+}
+.tsl-admin .tsl-bar__title {
+	margin: 0;
+	padding: 0;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+	color: var(--tsl-ink);
+}
+.tsl-bar__title b {
+	color: var(--tsl-ct);
+	font-weight: 600;
+}
+.tsl-bar__links {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+.tsl-bar__links a {
+	padding: 6px 10px;
+	border-radius: 8px;
+	color: var(--tsl-muted);
+	text-decoration: none;
+	font-weight: 500;
+}
+.tsl-bar__links a:hover,
+.tsl-bar__links a:focus-visible {
+	background: var(--tsl-soft);
+	color: var(--tsl-ink);
+}
+.tsl-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: var(--tsl-soft);
+	color: var(--tsl-muted);
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 18px;
+}
+.tsl-admin .wp-header-end {
+	margin: 0;
+	visibility: hidden;
+}
+.tsl-admin > .notice {
+	margin: 0 0 20px;
+	border-radius: 8px;
+}
+
+/* Layout ------------------------------------------------------------------ */
+.tsl-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 320px;
+	gap: 20px;
+	align-items: start;
+	max-width: 1180px;
+}
+.tsl-main,
+.tsl-side {
+	display: grid;
+	gap: 20px;
+	min-width: 0;
+}
+@media (max-width: 1080px) {
+	.tsl-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* Cards ------------------------------------------------------------------- */
+.tsl-card {
+	background: var(--tsl-card);
+	border: 1px solid var(--tsl-line);
+	border-radius: var(--tsl-radius-lg);
+	box-shadow: var(--tsl-shadow);
+}
+.tsl-card__head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 18px 22px 0;
+}
+.tsl-admin .tsl-card__title {
+	margin: 0;
+	padding: 0;
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--tsl-ink);
+}
+.tsl-card__desc {
+	margin: 4px 0 0;
+	color: var(--tsl-muted);
+}
+.tsl-card__body {
+	display: grid;
+	gap: 18px;
+	padding: 18px 22px 22px;
+}
+
+/* Fields ------------------------------------------------------------------ */
+.tsl-field {
+	display: grid;
+	gap: 6px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.tsl-label {
+	display: block;
+	padding: 0;
+	font-weight: 600;
+	color: var(--tsl-text);
+}
+.tsl-help {
+	margin: 0;
+	color: var(--tsl-muted);
+	font-size: 12px;
+}
+.tsl-admin .tsl-input {
+	width: 100%;
+	min-height: 38px;
+	margin: 0;
+	padding: 8px 12px;
+	border: 1px solid var(--tsl-line-strong);
+	border-radius: 8px;
+	background: var(--tsl-card);
+	box-shadow: none;
+	color: var(--tsl-text);
+	font-size: 14px;
+	line-height: 20px;
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+.tsl-admin .tsl-input::placeholder {
+	color: var(--tsl-faint);
+}
+.tsl-admin .tsl-input:hover {
+	border-color: #a1a1aa;
+}
+.tsl-admin .tsl-input:focus {
+	border-color: var(--tsl-c);
+	box-shadow: var(--tsl-ring);
+	outline: none;
+}
+
+.tsl-admin .tsl-input[readonly] {
+	background: var(--tsl-soft);
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 12px;
+}
+.tsl-affix {
+	display: flex;
+	align-items: stretch;
+}
+.tsl-affix__text {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 10px;
+	border: 1px solid var(--tsl-line-strong);
+	border-right: 0;
+	border-radius: 8px 0 0 8px;
+	background: var(--tsl-soft);
+	color: var(--tsl-muted);
+	font-size: 14px;
+}
+.tsl-admin .tsl-affix .tsl-input {
+	border-radius: 0 8px 8px 0;
+}
+
+/* Switch */
+
+.tsl-admin .tsl-switch {
+	appearance: none;
+	position: relative;
+	width: 36px;
+	height: 20px;
+	margin: 1px 0 0;
+	border: 0;
+	border-radius: 999px;
+	background: var(--tsl-line-strong);
+	box-shadow: none;
+	cursor: pointer;
+	transition: background 0.15s;
+}
+.tsl-admin .tsl-switch::before {
+	content: "";
+	position: absolute;
+	top: 2px;
+	inset-inline-start: 2px;
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+	transition: transform 0.15s;
+}
+.tsl-admin .tsl-switch:checked {
+	background: var(--tsl-blue);
+}
+.tsl-admin .tsl-switch:checked::before {
+	content: "";
+	/* WordPress makes a ticked box larger below 782px, and its rule is stronger than the one above. */
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	transform: translateX(16px);
+}
+[dir="rtl"] .tsl-admin .tsl-switch:checked::before {
+	transform: translateX(-16px);
+}
+.tsl-admin .tsl-switch:focus-visible {
+	box-shadow: var(--tsl-ring);
+	outline: none;
+}
+
+/* Copy */
+.tsl-copy {
+	display: flex;
+	gap: 8px;
+}
+
+/* Buttons ------------------------------------------------------------------ */
+.tsl-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 36px;
+	padding: 0 14px;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1;
+	white-space: nowrap;
+	cursor: pointer;
+	text-decoration: none;
+	transition: background 0.15s, border-color 0.15s;
+}
+.tsl-btn:focus-visible {
+	box-shadow: var(--tsl-ring);
+	outline: none;
+}
+.tsl-btn--primary {
+	background: #2563eb;
+	color: #fff;
+}
+.tsl-btn--primary:hover {
+	background: #1d4ed8;
+	color: #fff;
+}
+.tsl-btn--ghost {
+	border-color: var(--tsl-line-strong);
+	background: var(--tsl-card);
+	color: var(--tsl-text);
+}
+.tsl-btn--ghost:hover {
+	border-color: #a1a1aa;
+	background: var(--tsl-soft);
+}
+.tsl-btn[disabled] {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+.tsl-icon-btn,
+.tsl-handle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: var(--tsl-faint);
+	cursor: pointer;
+}
+
+.tsl-handle {
+	cursor: grab;
+	font-size: 16px;
+	line-height: 1;
+}
+.tsl-handle:hover {
+	background: var(--tsl-soft);
+	color: var(--tsl-ink);
+}
+.tsl-icon-btn:focus-visible,
+.tsl-handle:focus-visible {
+	box-shadow: var(--tsl-ring);
+	outline: none;
+}
+
+/* Repeating lists ---------------------------------------------------------- */
+
+.tsl-item {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 10px;
+	align-items: start;
+	margin: 0;
+	padding: 12px;
+	border: 1px solid var(--tsl-line);
+	border-radius: var(--tsl-radius);
+	background: var(--tsl-card);
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+.tsl-item:hover {
+	border-color: var(--tsl-line-strong);
+}
+
+.is-dragging {
+	opacity: 0.5;
+}
+.is-drop-target {
+	border-color: var(--tsl-c) !important;
+	box-shadow: var(--tsl-ring);
+}
+
+/* Media picker ------------------------------------------------------------- */
+.tsl-media {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.tsl-media__item,
+.tsl-media__add {
+	position: relative;
+	margin: 0;
+	aspect-ratio: 1;
+	border-radius: var(--tsl-radius);
+	overflow: hidden;
+}
+.tsl-media__item {
+	border: 1px solid var(--tsl-line);
+	background: var(--tsl-soft);
+}
+.tsl-media__item img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.tsl-media__remove,
+.tsl-media__item .tsl-handle {
+	position: absolute;
+	top: 6px;
+	width: 26px;
+	height: 26px;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(10, 10, 10, 0.72);
+	color: #fff;
+	font-size: 16px;
+	line-height: 1;
+	opacity: 0;
+	transition: opacity 0.15s;
+	cursor: pointer;
+}
+.tsl-media__remove {
+	inset-inline-end: 6px;
+}
+.tsl-media__item .tsl-handle {
+	inset-inline-start: 6px;
+	font-size: 13px;
+	cursor: grab;
+}
+.tsl-media__item:hover .tsl-media__remove,
+.tsl-media__item:hover .tsl-handle,
+.tsl-media__remove:focus-visible,
+.tsl-media__item .tsl-handle:focus-visible {
+	opacity: 1;
+}
+
+/* Side cards ---------------------------------------------------------------- */
+.tsl-status {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-weight: 600;
+}
+.tsl-status__dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #a1a1aa;
+}
+.tsl-status.is-on .tsl-status__dot {
+	background: #16a34a;
+}
+.tsl-details summary {
+	color: var(--tsl-muted);
+	cursor: pointer;
+}
+.tsl-details[open] summary {
+	margin-bottom: 10px;
+}
+.tsl-block-name {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	padding: 10px 12px;
+	border-radius: 8px;
+	background: var(--tsl-soft);
+	font-weight: 600;
+}
+
+/* Save bar ------------------------------------------------------------------ */
+.tsl-savebar {
+	position: sticky;
+	bottom: 0;
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 16px;
+	max-width: 1180px;
+	margin-top: 24px;
+	padding: 12px 0 16px;
+	background: linear-gradient(to bottom, color-mix(in srgb, var(--tsl-page) 0%, transparent), var(--tsl-page) 30%);
+}
+.tsl-savebar__status {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--tsl-muted);
+}
+.tsl-savebar__status::before {
+	content: "";
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #16a34a;
+}
+.tsl-form.is-dirty .tsl-savebar__status {
+	color: var(--tsl-text);
+	font-weight: 600;
+}
+.tsl-form.is-dirty .tsl-savebar__status::before {
+	background: #f59e0b;
+}
+
+/* Collections: tabs + actions ---------------------------------------------- */
+.tsl-collections {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	max-width: 1180px;
+	margin: 0 0 20px;
+}
+.tsl-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	padding: 4px;
+	border: 1px solid var(--tsl-line);
+	border-radius: 12px;
+	background: var(--tsl-card);
+}
+.tsl-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 34px;
+	padding: 0 14px;
+	border-radius: 8px;
+	color: var(--tsl-muted);
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+	list-style: none;
+}
+.tsl-tab::-webkit-details-marker {
+	display: none;
+}
+.tsl-tab:hover {
+	background: var(--tsl-soft);
+	color: var(--tsl-ink);
+}
+.tsl-tab.is-active {
+	background: var(--tsl-ink);
+	color: var(--tsl-card);
+}
+.tsl-tab:focus-visible {
+	box-shadow: var(--tsl-ring);
+	outline: none;
+}
+.tsl-tab--new {
+	color: var(--tsl-blue);
+}
+.tsl-new {
+	position: relative;
+}
+.tsl-new__form {
+	position: absolute;
+	top: calc(100% + 8px);
+	inset-inline-start: 0;
+	z-index: 20;
+	display: flex;
+	gap: 8px;
+	width: 320px;
+	padding: 10px;
+	border: 1px solid var(--tsl-line);
+	border-radius: 12px;
+	background: var(--tsl-card);
+	box-shadow: 0 12px 32px rgba(10, 10, 10, 0.12);
+}
+.tsl-collections__actions {
+	display: flex;
+	gap: 8px;
+}
+.tsl-collections__actions form {
+	margin: 0;
+}
+.tsl-btn--sm {
+	min-height: 32px;
+	padding: 0 12px;
+	font-size: 12px;
+}
+.tsl-btn--danger {
+	border-color: color-mix(in srgb, var(--tsl-danger) 30%, var(--tsl-card));
+	background: var(--tsl-card);
+	color: var(--tsl-danger);
+}
+.tsl-btn--danger:hover {
+	background: color-mix(in srgb, var(--tsl-danger) 8%, var(--tsl-card));
+	border-color: color-mix(in srgb, var(--tsl-danger) 45%, var(--tsl-card));
+}
+.tsl-block-name .tsl-logo {
+	width: 20px;
+	height: 20px;
+}
+
+/* ---------------------------------------------------------------------------
+   Light / dark panel. The choice is per user (Taselo bar → theme button):
+   light, dark, or auto (follows the computer). Only Taselo screens change;
+   the rest of wp-admin stays as WordPress draws it.
+   --------------------------------------------------------------------------- */
+html:has(body.tsl-theme-dark),
+body.tsl-theme-dark,
+body.tsl-theme-dark #wpwrap,
+body.tsl-theme-dark #wpcontent,
+body.tsl-theme-dark #wpfooter { background: #0b0f19; color: #d4d4d8; }
+body.tsl-theme-dark .tsl-admin {
+	--tsl-ink: #fafafa;
+	--tsl-text: #e4e4e7;
+	--tsl-muted: #a1a1aa;
+	--tsl-faint: #8b8b94;
+	--tsl-line: #27272a;
+	--tsl-line-strong: #3f3f46;
+	--tsl-soft: #18181b;
+	--tsl-card: #111114;
+	--tsl-page: #0b0f19;
+	--tsl-blue: #60a5fa;
+	--tsl-blue-dark: #93c5fd;
+	--tsl-danger: #f87171;
+	--tsl-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+	color-scheme: dark;
+}
+/* Product text colour, lightened so it reads on dark cards (set per element: the product colour is inline). */
+body.tsl-theme-dark .tsl-admin * { --tsl-ct: color-mix(in srgb, var(--tsl-c) 70%, #fff); }
+@media (prefers-color-scheme: dark) {
+	body.tsl-theme-auto .tsl-admin * { --tsl-ct: color-mix(in srgb, var(--tsl-c) 70%, #fff); }
+	html:has(body.tsl-theme-auto),
+	body.tsl-theme-auto,
+	body.tsl-theme-auto #wpwrap,
+	body.tsl-theme-auto #wpcontent,
+	body.tsl-theme-auto #wpfooter { background: #0b0f19; color: #d4d4d8; }
+	body.tsl-theme-auto .tsl-admin {
+		--tsl-ink: #fafafa;
+		--tsl-text: #e4e4e7;
+		--tsl-muted: #a1a1aa;
+		--tsl-faint: #8b8b94;
+		--tsl-line: #27272a;
+		--tsl-line-strong: #3f3f46;
+		--tsl-soft: #18181b;
+		--tsl-card: #111114;
+		--tsl-page: #0b0f19;
+		--tsl-blue: #60a5fa;
+		--tsl-blue-dark: #93c5fd;
+		--tsl-danger: #f87171;
+			--tsl-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+		color-scheme: dark;
+	}
+}
+.tsl-admin .tsl-theme {
+	display: inline-grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border: 1px solid var(--tsl-line);
+	border-radius: 9px;
+	background: var(--tsl-card);
+	color: var(--tsl-text);
+	cursor: pointer;
+}
+.tsl-admin .tsl-theme:hover { border-color: var(--tsl-line-strong); }
+.tsl-admin .tsl-theme:focus-visible { outline: none; box-shadow: var(--tsl-ring); }
+.tsl-admin .tsl-theme svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: none; }
+.tsl-admin .tsl-theme[data-mode="light"] .i-sun,
+.tsl-admin .tsl-theme[data-mode="dark"] .i-moon,
+.tsl-admin .tsl-theme[data-mode="auto"] .i-auto { display: block; }
+/* Product colours in the Taselo submenu: "taselo.gallery" with the coloured part. */
+#adminmenu .tsl-menu-name { white-space: nowrap; }
+#adminmenu .tsl-menu-name b { font-weight: inherit; color: var(--tsl-mc); }
+#adminmenu .current .tsl-menu-name b,
+#adminmenu a:hover .tsl-menu-name b { color: inherit; }
+
+/* Phones: the name first, the links under it. */
+@media (max-width: 600px) {
+	.tsl-bar {
+		flex-wrap: wrap;
+		gap: 4px 16px;
+		padding: 10px 16px;
+	}
+}
+
+/* WordPress colours the text of menus dark on hover and focus: unreadable on a dark panel. */
+.tsl-admin select.tsl-input:is(:hover, :focus, :active),
+.tsl-admin .tsl-input:is(:hover, :focus, :active) {
+	color: var(--tsl-text);
+}
+.tsl-admin select.tsl-input option {
+	background: var(--tsl-card);
+	color: var(--tsl-text);
+}
+
+/* On the screens of Taselo only Taselo speaks (see Admin_Page::quiet), also when a message is added by a script. */
+body[class*="tsl-theme-"] :is(#wpbody-content, .tsl-admin) > :is(.notice, .updated, .update-nag, div.error):not(.tsl-notice) {
+	display: none !important;
+}

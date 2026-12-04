@@ -1,0 +1,517 @@
+/* The Taselo player for video and audio. */
+
+.tsl-av {
+	--tsl-av-accent: #06b6d4;
+	--tsl-av-radius: 14px;
+	--tsl-av-ratio: 16/9;
+	--tsl-av-bg: #18181b;
+	--tsl-av-fg: #fafafa;
+	--tsl-av-muted: #a1a1aa;
+	--tsl-av-line: rgba(255, 255, 255, 0.14);
+	--tsl-av-hover: rgba(255, 255, 255, 0.08);
+	position: relative;
+}
+.tsl-av--light {
+	--tsl-av-bg: #ffffff;
+	--tsl-av-fg: #18181b;
+	--tsl-av-muted: #52525b;
+	--tsl-av-line: rgba(10, 10, 10, 0.1);
+	--tsl-av-hover: rgba(10, 10, 10, 0.05);
+}
+.tsl-av *,
+.tsl-av *::before,
+.tsl-av *::after {
+	box-sizing: border-box;
+}
+
+/* ---- Video: frame ---------------------------------------------------------- */
+.tsl-av--video {
+	aspect-ratio: var(--tsl-av-ratio);
+	overflow: hidden;
+	border-radius: var(--tsl-av-radius);
+	background: #000;
+	color: #fff;
+}
+.tsl-av--video .tsl-player,
+.tsl-av__facade,
+.tsl-av__frame {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.tsl-av__frame {
+	border: 0;
+}
+.tsl-player__media {
+	display: block;
+	width: 100%;
+	height: 100%;
+	background: #000;
+}
+.tsl-av--video .tsl-player__media {
+	object-fit: contain;
+}
+.tsl-av--ambient .tsl-player__media {
+	object-fit: cover;
+}
+
+/* Click-to-load facade (YouTube / Vimeo) */
+.tsl-av__facade {
+	display: block;
+	padding: 0;
+	border: 0;
+	background: #111;
+	color: #fff;
+	cursor: pointer;
+}
+.tsl-av__poster {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.3s;
+}
+.tsl-av__facade:hover .tsl-av__poster {
+	transform: scale(1.03);
+	filter: brightness(0.85);
+}
+.tsl-av__big,
+.tsl-player__big {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	display: grid;
+	place-items: center;
+	width: 76px;
+	height: 76px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--tsl-av-accent);
+	color: #fff;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+	transform: translate(-50%, -50%);
+	transition: transform 0.2s, opacity 0.2s;
+	cursor: pointer;
+}
+.tsl-av__big svg,
+.tsl-player__big svg {
+	width: 34px;
+	height: 34px;
+	margin-left: 4px;
+}
+.tsl-av__facade:hover .tsl-av__big,
+.tsl-player__big:hover {
+	transform: translate(-50%, -50%) scale(1.07);
+}
+.tsl-av__facade:focus-visible,
+.tsl-player:focus-visible,
+.tsl-player__btn:focus-visible,
+.tsl-player__big:focus-visible,
+.tsl-av__track:focus-visible {
+	outline: 3px solid var(--tsl-av-accent);
+	outline-offset: 2px;
+}
+.tsl-av__caption {
+	position: absolute;
+	inset: auto 0 0;
+	padding: 40px 18px 14px;
+	background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
+	font-weight: 600;
+	text-align: left;
+}
+.tsl-player.is-playing .tsl-player__big {
+	opacity: 0;
+	pointer-events: none;
+}
+
+/* Video control bar */
+.tsl-av--video .tsl-player__bar {
+	position: absolute;
+	inset: auto 0 0;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 28px 12px 10px;
+	background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
+	color: #fff;
+	transition: opacity 0.25s;
+}
+.tsl-player.is-idle {
+	cursor: none;
+}
+.tsl-player.is-idle .tsl-player__bar {
+	opacity: 0;
+	pointer-events: none;
+}
+
+/* YouTube and Vimeo: the controls stand under the video and cover nothing of it. */
+.tsl-av--remote {
+	container: tsl-remote / inline-size;
+	width: 100%;
+	overflow: hidden;
+	border-radius: var(--tsl-av-radius);
+	background: #0b0b0c;
+	color: #fff;
+}
+.tsl-av--remote .tsl-player {
+	display: grid;
+	grid-template-rows: minmax(0, 1fr) auto;
+	width: 100%;
+	height: 100%;
+	background: #0b0b0c;
+}
+.tsl-av--remote .tsl-player__view {
+	min-height: 0;
+	aspect-ratio: var(--ratio, 1.7778);
+}
+.tsl-av--remote .tsl-player:fullscreen .tsl-player__view {
+	aspect-ratio: auto;
+}
+.tsl-av--remote iframe {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	border-radius: 0;
+}
+.tsl-av--remote .tsl-player__bar {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 48px;
+	padding: 5px 10px;
+	opacity: 0.4;
+	pointer-events: none;
+	transition: opacity 0.25s;
+}
+.tsl-av--remote .is-linked .tsl-player__bar {
+	opacity: 1;
+	pointer-events: auto;
+}
+@container tsl-remote (max-width: 460px) {
+	.tsl-player__vol {
+		display: none;
+	}
+}
+@container tsl-remote (max-width: 360px) {
+	.tsl-player__time,
+	.tsl-av--remote [data-act="speed"] {
+		display: none;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.tsl-av--remote .tsl-player__bar {
+		transition: none;
+	}
+}
+
+/* ---- Controls shared by video and audio -------------------------------------- */
+.tsl-player__btn {
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	min-width: 38px;
+	height: 38px;
+	padding: 0 6px;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: inherit;
+	font: 600 13px/1 system-ui, sans-serif;
+	text-decoration: none;
+	cursor: pointer;
+}
+.tsl-player__btn:hover {
+	background: rgba(255, 255, 255, 0.14);
+	color: inherit;
+}
+.tsl-av--light .tsl-av--audio .tsl-player__btn:hover,
+.tsl-av--audio.tsl-av--light .tsl-player__btn:hover {
+	background: var(--tsl-av-hover);
+}
+.tsl-player__time {
+	flex: none;
+	min-width: 38px;
+	font: 500 12px/1 system-ui, sans-serif;
+	font-variant-numeric: tabular-nums;
+	opacity: 0.9;
+}
+.tsl-player__track {
+	position: relative;
+	flex: 1;
+	min-width: 60px;
+	height: 18px;
+	display: flex;
+	align-items: center;
+}
+.tsl-player__buffer {
+	position: absolute;
+	left: 0;
+	height: 4px;
+	width: 0;
+	border-radius: 4px;
+	background: rgba(255, 255, 255, 0.35);
+	pointer-events: none;
+}
+.tsl-player__seek,
+.tsl-player__vol {
+	--p: 0%;
+	position: relative;
+	width: 100%;
+	height: 18px;
+	margin: 0;
+	background: transparent;
+	appearance: none;
+	-webkit-appearance: none;
+	cursor: pointer;
+}
+.tsl-player__vol {
+	flex: none;
+	width: 72px;
+	--p: 100%;
+}
+.tsl-player__seek::-webkit-slider-runnable-track,
+.tsl-player__vol::-webkit-slider-runnable-track {
+	height: 4px;
+	border-radius: 4px;
+	background: linear-gradient(to right, var(--tsl-av-accent) var(--p), rgba(255, 255, 255, 0.28) var(--p));
+}
+.tsl-player__seek::-moz-range-track,
+.tsl-player__vol::-moz-range-track {
+	height: 4px;
+	border-radius: 4px;
+	background: rgba(255, 255, 255, 0.28);
+}
+.tsl-player__seek::-moz-range-progress,
+.tsl-player__vol::-moz-range-progress {
+	height: 4px;
+	border-radius: 4px;
+	background: var(--tsl-av-accent);
+}
+.tsl-player__seek::-webkit-slider-thumb,
+.tsl-player__vol::-webkit-slider-thumb {
+	width: 14px;
+	height: 14px;
+	margin-top: -5px;
+	border: 0;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+	-webkit-appearance: none;
+	transition: transform 0.15s;
+}
+.tsl-player__seek::-moz-range-thumb,
+.tsl-player__vol::-moz-range-thumb {
+	width: 14px;
+	height: 14px;
+	border: 0;
+	border-radius: 50%;
+	background: #fff;
+}
+.tsl-player__seek:hover::-webkit-slider-thumb {
+	transform: scale(1.2);
+}
+.tsl-av--light .tsl-player__seek::-webkit-slider-runnable-track,
+.tsl-av--light .tsl-player__vol::-webkit-slider-runnable-track {
+	background: linear-gradient(to right, var(--tsl-av-accent) var(--p), rgba(10, 10, 10, 0.14) var(--p));
+}
+.tsl-av--light.tsl-av--audio .tsl-player__seek::-webkit-slider-thumb,
+.tsl-av--light.tsl-av--audio .tsl-player__vol::-webkit-slider-thumb {
+	background: var(--tsl-av-accent);
+}
+.tsl-av--light .tsl-player__buffer {
+	background: rgba(10, 10, 10, 0.12);
+}
+
+/* ---- Audio card --------------------------------------------------------------- */
+.tsl-av--audio {
+	overflow: hidden;
+	border: 1px solid var(--tsl-av-line);
+	border-radius: var(--tsl-av-radius);
+	background: var(--tsl-av-bg);
+	color: var(--tsl-av-fg);
+}
+.tsl-player--audio {
+	display: grid;
+	grid-template-columns: 88px minmax(0, 1fr);
+	gap: 16px;
+	align-items: center;
+	padding: 16px;
+}
+.tsl-player__cover {
+	display: grid;
+	place-items: center;
+	width: 88px;
+	aspect-ratio: 1;
+	overflow: hidden;
+	border-radius: calc(var(--tsl-av-radius) * 0.6);
+	background: color-mix(in srgb, var(--tsl-av-accent) 22%, var(--tsl-av-bg));
+	color: var(--tsl-av-accent);
+}
+.tsl-player__cover img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.tsl-player__body {
+	min-width: 0;
+}
+.tsl-player__title {
+	margin: 0;
+	overflow: hidden;
+	font-weight: 700;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.tsl-player__artist {
+	margin: 2px 0 0;
+	color: var(--tsl-av-muted);
+	font-size: 0.9em;
+}
+.tsl-player--audio .tsl-player__media {
+	width: 100%;
+	height: 40px;
+	margin-top: 8px;
+	background: none;
+}
+.tsl-player--audio .tsl-player__bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 6px;
+	margin-top: 8px;
+}
+.tsl-player--audio .tsl-player__toggle {
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: var(--tsl-av-accent);
+	color: #fff;
+}
+.tsl-player--audio .tsl-player__toggle:hover {
+	background: var(--tsl-av-accent);
+	filter: brightness(0.92);
+}
+.tsl-player--audio .tsl-player__track {
+	min-width: 100px;
+}
+@media (max-width: 520px) {
+	.tsl-player--audio {
+		grid-template-columns: 64px minmax(0, 1fr);
+		gap: 12px;
+	}
+	.tsl-player__cover {
+		width: 64px;
+	}
+	.tsl-player__vol {
+		display: none;
+	}
+}
+
+/* Playlist */
+.tsl-av__tracks {
+	margin: 0;
+	padding: 6px;
+	border-top: 1px solid var(--tsl-av-line);
+	list-style: none;
+	counter-reset: none;
+}
+.tsl-av__tracks li {
+	margin: 0;
+}
+.tsl-av__track {
+	display: grid;
+	grid-template-columns: 28px minmax(0, 1fr) auto;
+	gap: 12px;
+	align-items: center;
+	width: 100%;
+	padding: 10px 12px;
+	border: 0;
+	border-radius: 10px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.tsl-av__track:hover {
+	background: var(--tsl-av-hover);
+}
+.tsl-av__track[aria-current="true"] {
+	background: color-mix(in srgb, var(--tsl-av-accent) 16%, transparent);
+}
+.tsl-av__track[aria-current="true"] .tsl-av__t,
+.tsl-av__track[aria-current="true"] .tsl-av__num {
+	color: var(--tsl-av-accent);
+}
+.tsl-av__num,
+.tsl-av__dur {
+	color: var(--tsl-av-muted);
+	font-size: 0.85em;
+	font-variant-numeric: tabular-nums;
+}
+.tsl-av__meta {
+	display: grid;
+	min-width: 0;
+}
+.tsl-av__t {
+	overflow: hidden;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.tsl-av__a {
+	color: var(--tsl-av-muted);
+	font-size: 0.85em;
+}
+/* Equaliser on the playing track */
+.tsl-av__tracks.is-playing .tsl-av__track[aria-current="true"] .tsl-av__num {
+	font-size: 0;
+	background:
+		linear-gradient(var(--tsl-av-accent), var(--tsl-av-accent)) 2px 100% / 3px 60% no-repeat,
+		linear-gradient(var(--tsl-av-accent), var(--tsl-av-accent)) 8px 100% / 3px 100% no-repeat,
+		linear-gradient(var(--tsl-av-accent), var(--tsl-av-accent)) 14px 100% / 3px 40% no-repeat;
+	height: 14px;
+	animation: tsl-eq 0.9s ease-in-out infinite alternate;
+}
+@keyframes tsl-eq {
+	to {
+		background-size: 3px 30%, 3px 70%, 3px 100%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tsl-av * {
+		animation: none !important;
+		transition: none !important;
+	}
+}
+
+/* Narrow players (phones, sidebars): fewer controls, sized to the player itself. */
+.tsl-av--video {
+	container-type: inline-size;
+}
+@container (max-width: 520px) {
+	.tsl-player__vol,
+	.tsl-player__btn[data-act="pip"],
+	.tsl-player__time[data-dur] {
+		display: none;
+	}
+	.tsl-av--video .tsl-player__bar {
+		gap: 2px;
+		padding: 24px 6px 6px;
+	}
+}
+@container (max-width: 360px) {
+	.tsl-player__speed,
+	.tsl-player__btn[data-act="cc"] {
+		display: none;
+	}
+	.tsl-av__big,
+	.tsl-player__big {
+		width: 60px;
+		height: 60px;
+	}
+}

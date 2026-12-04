@@ -1,0 +1,740 @@
+/* Taselo base styles for the public site.
+   Neutral on purpose: components inherit the theme's fonts and colours. */
+.tsl {
+	display: block;
+	--tsl-gap: 0.75em;
+	--tsl-muted: color-mix(in srgb, currentColor 65%, transparent);
+	--tsl-line: color-mix(in srgb, currentColor 15%, transparent);
+}
+.tsl .tsl-title {
+	margin: 0 0 var(--tsl-gap);
+}
+.tsl .tsl-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.tsl .tsl-item {
+	padding: var(--tsl-gap) 0;
+	border-bottom: 1px solid var(--tsl-line);
+}
+.tsl .tsl-item:last-child {
+	border-bottom: 0;
+}
+.tsl .tsl-label {
+	font-weight: 600;
+}
+.tsl .tsl-note {
+	display: block;
+	color: var(--tsl-muted);
+	font-size: 0.9em;
+}
+
+/* Shared pieces used by several products */
+.tsl .tsl-section + .tsl-section {
+	margin-top: calc(var(--tsl-gap) * 2);
+}
+.tsl .tsl-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: var(--tsl-gap);
+}
+.tsl .tsl-price {
+	font-weight: 600;
+	white-space: nowrap;
+}
+.tsl .tsl-tags {
+	display: inline-flex;
+	gap: 0.35em;
+	margin-inline-start: 0.4em;
+	vertical-align: middle;
+}
+.tsl .tsl-tag {
+	font-size: 0.7em;
+	font-weight: 700;
+	line-height: 1;
+	padding: 0.3em 0.45em;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+}
+.tsl .tsl-grid {
+	display: grid;
+	grid-template-columns: repeat(var(--tsl-cols, 3), minmax(0, 1fr));
+	gap: var(--tsl-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+@media (max-width: 600px) {
+	.tsl .tsl-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+.tsl .tsl-grid img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	aspect-ratio: 1;
+	object-fit: cover;
+}
+
+/* Lightbox (shared lightbox) — the dialog lives in <body>, outside .tsl ------------- */
+.tsl-lightbox {
+	--v-bg: #07090f;
+	--v-ink: #fff;
+	--v-btn: rgba(255, 255, 255, 0.12);
+	--v-btn-on: rgba(255, 255, 255, 0.24);
+	box-sizing: border-box;
+	width: 100vw;
+	height: 100vh;
+	height: 100dvh;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	background: var(--v-bg);
+	color: var(--v-ink);
+	font-size: 16px;
+	line-height: 1.5;
+}
+.tsl-lightbox[open] {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto auto;
+	grid-template-columns: minmax(0, 1fr);
+	isolation: isolate;
+	animation: tsl-lightbox-in 0.25s ease-out;
+}
+@keyframes tsl-lightbox-in {
+	from { opacity: 0; }
+}
+.tsl-lightbox.is-light {
+	--v-ink: #0b0f19;
+	--v-btn: rgba(11, 15, 25, 0.08);
+	--v-btn-on: rgba(11, 15, 25, 0.16);
+}
+.tsl-lightbox.is-light .tsl-lightbox__ambient {
+	filter: blur(60px) brightness(1.15) saturate(1.1);
+	opacity: 0.35;
+}
+.tsl-lightbox::backdrop {
+	background: #07090f;
+}
+.tsl-lightbox *,
+.tsl-lightbox *::before,
+.tsl-lightbox *::after {
+	box-sizing: border-box;
+}
+.tsl-lightbox__ambient {
+	position: absolute;
+	inset: -80px;
+	z-index: -1;
+	background-position: center;
+	background-size: cover;
+	filter: blur(60px) brightness(0.32) saturate(1.2);
+	transition: background-image 0.5s;
+}
+.tsl-lightbox__bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 16px;
+}
+.tsl-lightbox .tsl-lightbox__count {
+	margin: 0;
+	color: inherit;
+	font-size: 16px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	/* "2 of 16" keeps its order on a right-to-left page too. */
+	unicode-bidi: plaintext;
+}
+.tsl-lightbox__tools {
+	display: flex;
+	gap: 6px;
+	margin-inline-start: auto;
+}
+.tsl-lightbox .tsl-lightbox__btn {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 48px;
+	min-width: 0;
+	height: 48px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--v-btn);
+	color: var(--v-ink);
+	cursor: pointer;
+	transition: background 0.15s;
+}
+/* Themes colour the buttons that have the focus: here they must not. */
+.tsl-lightbox .tsl-lightbox__btn:is(:focus, :active) {
+	background: var(--v-btn);
+	color: var(--v-ink);
+}
+.tsl-lightbox .tsl-lightbox__btn:hover {
+	background: var(--v-btn-on);
+	color: var(--v-ink);
+}
+.tsl-lightbox .tsl-lightbox__btn[aria-pressed="true"] {
+	background: var(--v-ink);
+	color: var(--v-bg);
+}
+.tsl-lightbox .tsl-lightbox__btn.is-off {
+	visibility: hidden;
+}
+.tsl-lightbox__btn svg {
+	display: block;
+	width: 22px;
+	height: 22px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.tsl-lightbox__btn[aria-pressed="true"] :is(.is-plus, .is-play),
+.tsl-lightbox__btn[aria-pressed="false"] .is-pause {
+	display: none;
+}
+.tsl-lightbox :is(button, .tsl-lightbox__stage):focus-visible {
+	outline: 3px solid var(--v-ink);
+	outline-offset: 3px;
+}
+.tsl-lightbox__stage:focus-visible {
+	outline-offset: -4px;
+}
+.tsl-lightbox__nav {
+	z-index: 2;
+}
+.tsl-lightbox .tsl-lightbox__nav {
+	position: absolute;
+	inset-block-start: calc(50% - 24px);
+}
+.tsl-lightbox .tsl-lightbox__prev {
+	inset-inline-start: 16px;
+}
+.tsl-lightbox .tsl-lightbox__next {
+	inset-inline-end: 16px;
+}
+[dir="rtl"] .tsl-lightbox__nav svg {
+	transform: scaleX(-1);
+}
+.tsl-lightbox__stage {
+	position: relative;
+	display: grid;
+	place-items: center;
+	min-width: 0;
+	min-height: 0;
+	padding: 0 76px;
+	overflow: hidden;
+	touch-action: pan-y;
+	user-select: none;
+}
+.tsl-lightbox.is-single .tsl-lightbox__stage {
+	padding: 0 16px;
+}
+.tsl-lightbox .tsl-lightbox__photo {
+	display: block;
+	max-width: none;
+	max-height: none;
+	border-radius: 4px;
+	box-shadow: 0 20px 70px rgba(0, 0, 0, 0.6);
+	cursor: zoom-in;
+}
+.tsl-lightbox .tsl-lightbox__photo {
+	opacity: 0;
+	transition: opacity 0.25s;
+}
+.tsl-lightbox .tsl-lightbox__photo.is-in {
+	opacity: 1;
+}
+/* The picture of the page grows into the photo, and goes back: the rest of the lightbox fades around it. */
+.tsl-lightbox .tsl-lightbox__ghost {
+	position: absolute;
+	z-index: 1;
+	overflow: hidden;
+	pointer-events: none;
+}
+.tsl-lightbox__ghost img,
+.tsl-lightbox-exit img {
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	margin: 0;
+	object-fit: cover;
+}
+.tsl-lightbox-exit,
+.tsl-lightbox-exit div {
+	position: fixed;
+	inset: 0;
+	z-index: 2147483000;
+	pointer-events: none;
+}
+.tsl-lightbox-exit div {
+	background: var(--v-bg);
+}
+.tsl-lightbox-exit img {
+	position: fixed;
+	z-index: 2147483000;
+}
+.tsl-lightbox .tsl-lightbox__old {
+	position: absolute;
+	z-index: 0;
+	margin: 0;
+	pointer-events: none;
+}
+.tsl-lightbox__stage.is-waiting > * {
+	visibility: hidden;
+}
+.tsl-lightbox.is-rising[open] .tsl-lightbox__stage {
+	animation: tsl-lightbox-rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes tsl-lightbox-rise {
+	from { transform: translateY(60px); }
+}
+.tsl-lightbox.is-plain[open],
+.tsl-lightbox.is-quiet[open],
+.tsl-lightbox.is-quiet[open]::backdrop,
+.tsl-lightbox.is-quiet[open] > * {
+	animation: none;
+}
+.tsl-lightbox.is-hold,
+.tsl-lightbox.is-hold::backdrop {
+	opacity: 0;
+}
+.tsl-lightbox.is-still .tsl-lightbox__photo {
+	transition: none;
+}
+.tsl-lightbox.is-growing[open] {
+	animation: tsl-lightbox-bg 0.25s ease-out;
+}
+.tsl-lightbox.is-growing[open]::backdrop {
+	animation: tsl-lightbox-bg 0.25s ease-out;
+}
+.tsl-lightbox.is-growing > :not(.tsl-lightbox__ghost, .tsl-lightbox__stage) {
+	animation: tsl-lightbox-in 0.25s ease-out;
+}
+@keyframes tsl-lightbox-bg {
+	from { background-color: transparent; }
+}
+.tsl-lightbox__stage.is-zoomed {
+	place-items: safe center;
+	padding: 0 !important;
+	overflow: auto;
+	touch-action: pan-x pan-y;
+	cursor: grab;
+}
+.tsl-lightbox__stage.is-zoomed:active {
+	cursor: grabbing;
+}
+.tsl-lightbox .is-zoomed .tsl-lightbox__photo {
+	border-radius: 0;
+	cursor: inherit;
+}
+.tsl-lightbox__video {
+	--ratio: 1.7778;
+	width: min(100%, (100dvh - 220px) * var(--ratio));
+	aspect-ratio: var(--ratio);
+}
+.tsl-lightbox__video.has-bar {
+	width: min(100%, (100dvh - 270px) * var(--ratio));
+	aspect-ratio: auto;
+}
+.tsl-lightbox__video :is(iframe, video) {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	border-radius: 4px;
+	background: #000;
+}
+.tsl-lightbox__audio {
+	display: grid;
+	gap: 16px;
+	justify-items: center;
+	width: min(100%, 480px);
+}
+.tsl-lightbox__audio img {
+	display: block;
+	max-width: 100%;
+	max-height: calc(100dvh - 300px);
+	border-radius: 4px;
+}
+.tsl-lightbox__note svg {
+	display: block;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	opacity: .6;
+}
+.tsl-lightbox__audio audio {
+	width: 100%;
+}
+.tsl-lightbox__video .tsl-av--video {
+	width: 100%;
+	height: 100%;
+	aspect-ratio: auto;
+}
+.tsl-lightbox .tsl-lightbox__caption {
+	min-height: 42px;
+	margin: 0;
+	padding: 12px 20px 6px;
+	color: inherit;
+	font-size: 17px;
+	text-align: center;
+	text-wrap: balance;
+}
+.tsl-lightbox__info {
+	display: block;
+	font-size: 15px;
+	opacity: 0.85;
+}
+.tsl-lightbox__strip {
+	position: relative;
+	display: flex;
+	gap: 8px;
+	justify-content: safe center;
+	padding: 8px 16px 18px;
+	overflow-x: auto;
+	scroll-behavior: smooth;
+	scrollbar-width: none;
+}
+.tsl-lightbox__strip::-webkit-scrollbar {
+	display: none;
+}
+.tsl-lightbox .tsl-lightbox__thumb {
+	flex: none;
+	width: 64px;
+	min-width: 0;
+	height: 64px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	overflow: hidden;
+	background: #222;
+	opacity: 0.5;
+	cursor: pointer;
+	transition: opacity 0.15s;
+}
+.tsl-lightbox .tsl-lightbox__thumb:is(:hover, :focus, :active) {
+	background: #222;
+}
+.tsl-lightbox .tsl-lightbox__thumb:is(:hover, :focus-visible) {
+	background: #222;
+	opacity: 0.85;
+}
+.tsl-lightbox.tsl-lightbox.tsl-lightbox .tsl-lightbox__thumb[aria-current="true"] {
+	opacity: 1;
+	box-shadow: 0 0 0 3px var(--v-ink);
+}
+.tsl-lightbox__thumb svg {
+	width: 24px;
+	height: 24px;
+	fill: none;
+	stroke: #fff;
+	stroke-width: 1.6;
+}
+.tsl-lightbox__thumb .is-pause {
+	display: none;
+}
+.tsl-lightbox__thumb img {
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	object-fit: cover;
+}
+.tsl-lightbox .tsl-lightbox__toast {
+	position: absolute;
+	inset-block-end: 150px;
+	inset-inline: 0;
+	z-index: 3;
+	width: fit-content;
+	max-width: calc(100% - 32px);
+	margin: 0 auto;
+	padding: 10px 18px;
+	border-radius: 999px;
+	background: var(--v-ink);
+	color: var(--v-bg);
+	font-size: 15px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+.tsl-lightbox .tsl-lightbox__toast[hidden] {
+	display: none;
+}
+.tsl-lightbox__status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+/* The share menu, under its button */
+.tsl-lightbox__bar.is-sharing {
+	z-index: 4;
+}
+.tsl-lightbox .tsl-lightbox__networks {
+	position: absolute;
+	min-width: 200px;
+	max-width: calc(100% - 16px);
+	padding: 6px;
+	border: 1px solid color-mix(in srgb, var(--v-ink) 30%, transparent);
+	border-radius: 14px;
+	overflow-y: auto;
+	background: var(--v-bg);
+	color: var(--v-ink);
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+.tsl-lightbox .tsl-lightbox__networks[hidden] {
+	display: none;
+}
+.tsl-lightbox .tsl-lightbox__networks :is(ul, li) {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.tsl-lightbox .tsl-lightbox__network {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-height: 44px;
+	margin: 0;
+	padding: 6px 14px 6px 8px;
+	border: 0;
+	border-radius: 9px;
+	background: none;
+	color: var(--v-ink);
+	font: inherit;
+	font-size: 16px;
+	font-weight: 500;
+	text-align: start;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+[dir="rtl"] .tsl-lightbox .tsl-lightbox__network {
+	padding: 6px 8px 6px 14px;
+}
+.tsl-lightbox .tsl-lightbox__network:is(:hover, :focus, :active, :visited) {
+	color: var(--v-ink);
+}
+.tsl-lightbox .tsl-lightbox__network:hover {
+	background: var(--v-btn);
+}
+.tsl-lightbox .tsl-lightbox__network:focus-visible {
+	outline: 3px solid var(--v-ink);
+	outline-offset: -3px;
+}
+.tsl-lightbox__sign {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 32px;
+	height: 32px;
+	border: 1.5px solid;
+	border-radius: 50%;
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1;
+}
+.tsl-lightbox__sign svg {
+	width: 18px;
+	height: 18px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+@media (max-width: 640px) {
+	.tsl-lightbox__stage {
+		padding: 0 8px;
+	}
+	.tsl-lightbox .tsl-lightbox__nav {
+		inset-block: auto 136px;
+	}
+	.tsl-lightbox:not(.is-light) .tsl-lightbox__nav {
+		background: rgba(0, 0, 0, 0.67);
+	}
+	.tsl-lightbox .tsl-lightbox__caption {
+		min-height: 64px;
+		padding-inline: 76px;
+		font-size: 16px;
+	}
+	.tsl-lightbox .tsl-lightbox__nav {
+		inset-block-end: 84px;
+	}
+	.tsl-lightbox .tsl-lightbox__thumb {
+		width: 52px;
+		height: 52px;
+	}
+}
+/* Phones held sideways: the photo gets the room. */
+@media (max-height: 480px) {
+	.tsl-lightbox__strip {
+		display: none;
+	}
+	.tsl-lightbox__bar {
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 2;
+		pointer-events: none;
+	}
+	.tsl-lightbox__tools {
+		pointer-events: auto;
+	}
+	.tsl-lightbox[open] {
+		grid-template-rows: minmax(0, 1fr) auto;
+	}
+	.tsl-lightbox .tsl-lightbox__caption {
+		min-height: 0;
+		padding: 4px 16px;
+		font-size: 14px;
+	}
+	.tsl-lightbox .tsl-lightbox__nav {
+		inset-block: calc(50% - 24px) auto;
+	}
+	.tsl-lightbox__stage {
+		padding: 0 76px;
+	}
+	.tsl-lightbox__video {
+		width: min(100%, (100dvh - 40px) * var(--ratio));
+	}
+	.tsl-lightbox .tsl-lightbox__toast {
+		inset-block-end: 48px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.tsl-lightbox,
+	.tsl-lightbox * {
+		animation: none !important;
+		transition: none !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* Colours chosen by the visitor (high contrast of Windows) */
+@media (forced-colors: active) {
+	.tsl-lightbox {
+		--v-bg: Canvas !important;
+		--v-ink: CanvasText !important;
+		--v-btn: ButtonFace !important;
+		--v-btn-on: ButtonFace !important;
+	}
+	.tsl-lightbox::backdrop {
+		background: Canvas;
+	}
+	.tsl-lightbox__ambient {
+		display: none;
+	}
+	.tsl-lightbox.tsl-lightbox.tsl-lightbox .tsl-lightbox__btn {
+		border: 2px solid ButtonText;
+		background: ButtonFace;
+		color: ButtonText;
+	}
+	.tsl-lightbox.tsl-lightbox.tsl-lightbox .tsl-lightbox__btn:hover {
+		border-color: Highlight;
+	}
+	.tsl-lightbox.tsl-lightbox.tsl-lightbox .tsl-lightbox__btn[aria-pressed="true"] {
+		forced-color-adjust: none;
+		border-color: Highlight;
+		background: Highlight;
+		color: HighlightText;
+	}
+	.tsl-lightbox.tsl-lightbox :is(a, button, .tsl-lightbox__stage):focus-visible {
+		outline-color: Highlight;
+	}
+	.tsl-lightbox.tsl-lightbox.tsl-lightbox .tsl-lightbox__thumb {
+		border: 2px solid ButtonText;
+		opacity: 1;
+	}
+	.tsl-lightbox.tsl-lightbox.tsl-lightbox .tsl-lightbox__thumb[aria-current="true"] {
+		border: 5px solid Highlight;
+	}
+	.tsl-lightbox__thumb svg {
+		stroke: ButtonText;
+	}
+	.tsl-lightbox__info {
+		opacity: 1;
+	}
+	.tsl-lightbox.tsl-lightbox .tsl-lightbox__toast {
+		border: 2px solid CanvasText;
+		background: Canvas;
+		color: CanvasText;
+	}
+	.tsl-lightbox.tsl-lightbox .tsl-lightbox__networks {
+		border: 2px solid CanvasText;
+	}
+	.tsl-lightbox.tsl-lightbox .tsl-lightbox__network {
+		background: Canvas;
+		color: CanvasText;
+	}
+	.tsl-lightbox.tsl-lightbox .tsl-lightbox__network:hover {
+		forced-color-adjust: none;
+		background: Highlight;
+		color: HighlightText;
+	}
+}
+
+/* Theme-proofing ------------------------------------------------------------------
+   Many themes style every link and button in the content (underlines, shadows,
+   uppercase text). Taselo components look the same in every theme, so these
+   resets are deliberately specific enough to win over common theme rules such as
+   ".entry-content a". Buttons that need a shadow set it again below. */
+.tsl.tsl.tsl :is(a, button),
+.tsl-lightbox.tsl-lightbox.tsl-lightbox :is(a, button) {
+	text-decoration: none;
+	text-shadow: none;
+	text-transform: none;
+	letter-spacing: normal;
+	box-shadow: none;
+}
+.tsl.tsl.tsl .tsl-gal__arrow {
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+}
+
+/* A button under the photo in the lightbox: "Book a table", "See the product" */
+.tsl-lightbox .tsl-lightbox__go {
+	display: table;
+	min-height: 44px;
+	margin: 10px auto 4px;
+	padding: 11px 22px;
+	border-radius: 99px;
+	background: #fff;
+	color: #111;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+	text-decoration: none;
+}
+.tsl-lightbox .tsl-lightbox__go:hover {
+	background: #e7e7e7;
+}
+.tsl-lightbox .tsl-lightbox__go:focus-visible {
+	outline: 3px solid #fff;
+	outline-offset: 3px;
+}
+.tsl-lightbox.is-light .tsl-lightbox__go {
+	background: #111;
+	color: #fff;
+}
+.tsl-lightbox.is-light .tsl-lightbox__go:focus-visible {
+	outline-color: #111;
+}

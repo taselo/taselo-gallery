@@ -1,0 +1,1042 @@
+/* taselo.gallery — front-end styles. Layouts: grid, bento, masonry, justified, showcase, wide first, curtains, carousel. */
+
+.tsl-gal {
+	--tsl-cols: 3;
+	--tsl-cols-t: 2;
+	--tsl-cols-m: 2;
+	--tsl-gap: 12px;
+	--tsl-radius: 8px;
+	--tsl-ratio: 1;
+	--tsl-row: 240px;
+	--c: var(--tsl-cols);
+	position: relative;
+	width: 100%;
+}
+@media (max-width: 1024px) {
+	.tsl-gal { --c: var(--tsl-cols-t); }
+}
+/* After a change of page: room above. */
+.tsl-gal {
+	scroll-margin-top: 24px;
+}
+@media (max-width: 600px) {
+	.tsl-gal { --c: var(--tsl-cols-m); --tsl-gap: var(--tsl-gap-m) !important; }
+}
+
+.tsl-gal__view {
+	position: relative;
+	container: tsl-gal / inline-size;
+}
+/* With one or two photos, no photo is taller than the screen: the gallery narrows, in the middle (Layout::widest). */
+.tsl-gal--placed .tsl-gal__view {
+	max-inline-size: var(--tsl-widest, none);
+	margin-inline: auto;
+}
+/* Room above and below where the theme gives none; any rule of the theme wins. */
+:where(.tsl-block-gallery) {
+	margin-block: 1.75em;
+}
+/* A gallery has no width of its own, so in a row it must ask for one: in Elementor, the row it
+   shares with what is next to it; in the block editor, the room that is left. */
+:is(.elementor-widget-taselo-gallery, .elementor-widget-shortcode, .elementor-widget-text-editor) > :is(.elementor-shortcode, .tsl-block-gallery) {
+	width: 100%;
+}
+.elementor-widget-taselo-gallery,
+.elementor-widget-shortcode:has(> .elementor-shortcode > tsl-gallery) {
+	flex-shrink: 9;
+	width: 100%;
+	min-width: 0;
+}
+/* Elementor sets the space around its widgets. */
+:is(.elementor-widget-taselo-gallery, .elementor-shortcode) > .tsl-block-gallery {
+	margin-block: 0;
+}
+.is-layout-flex:not(.is-vertical) > :is(.tsl-block-gallery, [data-type="taselo/gallery"]) {
+	flex: 1 1 min(20rem, 100%);
+}
+.is-layout-flex.is-vertical > :is(.tsl-block-gallery, [data-type="taselo/gallery"]) {
+	width: 100%;
+}
+/* Themes style lists, figures and headings inside their pages: here they must not. */
+.tsl-gal .tsl-gal__list {
+	position: relative;
+	max-width: none;
+	margin: 0 !important;
+	padding: var(--tsl-list-pad, 0) !important;
+	border: 0;
+	list-style: none !important;
+}
+.tsl-gal .tsl-gal__item {
+	max-width: none;
+	margin: 0 0 var(--tsl-item-gap, 0) !important;
+	padding: 0 !important;
+	border: 0;
+	list-style: none !important;
+}
+.tsl-gal .tsl-gal__item::before {
+	content: none;
+}
+.tsl-gal .tsl-gal__fig {
+	max-width: none;
+	margin: 0 !important;
+}
+.tsl-gal__fig {
+	position: relative;
+	container: tsl-tile / inline-size;
+	height: 100%;
+	margin: 0;
+	overflow: hidden;
+	border-radius: var(--tsl-radius);
+	background: color-mix(in srgb, currentColor 6%, transparent);
+	isolation: isolate;
+	box-sizing: border-box;
+	border: var(--tsl-border, 0) solid var(--tsl-border-c, currentColor);
+}
+.tsl-gal--shadow-soft .tsl-gal__fig { box-shadow: 0 1px 2px rgba(11, 15, 25, 0.1), 0 10px 26px -12px rgba(11, 15, 25, 0.35); }
+.tsl-gal--shadow-strong .tsl-gal__fig { box-shadow: 0 2px 4px rgba(11, 15, 25, 0.16), 0 24px 48px -16px rgba(11, 15, 25, 0.6); }
+.tsl-gal__link {
+	position: relative;
+	display: block;
+	height: 100%;
+	color: inherit;
+}
+a.tsl-gal__link {
+	cursor: zoom-in;
+}
+/* Two rings, light and dark, so focus shows on any photo. */
+.tsl-gal__link:focus-visible {
+	outline: none;
+}
+.tsl-gal__link:focus-visible::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	border-radius: var(--tsl-radius);
+	box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 6px #1d4ed8;
+	pointer-events: none;
+}
+.tsl-gal .tsl-gal__img {
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.3s, opacity 0.3s;
+}
+
+/* Title and text */
+.tsl-gal .tsl-gal__heading.tsl-gal__heading {
+	margin: 0 0 0.6em;
+	padding: 0;
+	color: inherit;
+	font-size: var(--tsl-title, clamp(1.6rem, 1.1rem + 2vw, 2.6rem));
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+.tsl-gal p.tsl-gal__heading {
+	font-weight: 600;
+}
+.tsl-gal--title-s { --tsl-title: clamp(1.25rem, 1.1rem + 0.8vw, 1.7rem); }
+.tsl-gal--title-l { --tsl-title: clamp(2rem, 1.2rem + 4vw, 4.2rem); }
+.tsl-gal .tsl-gal__intro {
+	max-width: 62ch;
+	margin: 0 0 1.6em;
+	color: inherit;
+	text-wrap: pretty;
+}
+.tsl-gal .tsl-gal__heading + .tsl-gal__intro {
+	margin-top: -0.2em;
+}
+.tsl-gal--title-center :is(.tsl-gal__heading.tsl-gal__heading.tsl-gal__heading, .tsl-gal__intro) {
+	margin-inline: auto;
+	text-align: center;
+}
+
+/* Fonts of the title, and the sheet: a background of its own. */
+.tsl-gal--font-serif .tsl-gal__heading.tsl-gal__heading.tsl-gal__heading { font-family: ui-serif, "Iowan Old Style", Georgia, "Times New Roman", serif; }
+.tsl-gal--font-sans .tsl-gal__heading.tsl-gal__heading.tsl-gal__heading { font-family: ui-sans-serif, system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+.tsl-gal--font-mono .tsl-gal__heading.tsl-gal__heading.tsl-gal__heading { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0; }
+.tsl-gal--sheet {
+	box-sizing: border-box;
+	padding: clamp(16px, 4vw, 48px);
+	border-radius: 0;
+	background: var(--tsl-sheet);
+	color: var(--tsl-ink, inherit);
+}
+.tsl-gal--ink {
+	color: var(--tsl-ink);
+}
+.tsl-gal--inset-none { box-sizing: border-box; padding: 0; }
+.tsl-gal--inset-s { box-sizing: border-box; padding: clamp(10px, 2vw, 20px); }
+.tsl-gal--inset-m { box-sizing: border-box; padding: clamp(16px, 4vw, 48px); }
+.tsl-gal--inset-l { box-sizing: border-box; padding: clamp(24px, 7vw, 96px); }
+/* Space around the photos of one's own (Plugin::sides): the computer, then the tablet and the phone. */
+.tsl-gal--inset-own { box-sizing: border-box; padding: var(--tsl-pad); }
+@media (max-width: 1024px) {
+	.tsl-gal--inset-own { padding: var(--tsl-pad-t, var(--tsl-pad)); }
+}
+@media (max-width: 600px) {
+	.tsl-gal--inset-own { padding: var(--tsl-pad-m, var(--tsl-pad-t, var(--tsl-pad))); }
+}
+
+/* Placed: every edge comes from the server (see Layout.php), so there are no gaps
+   and nothing moves while the page loads. Without container queries, a plain grid. */
+.tsl-gal--placed .tsl-gal__list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(220px, 45%), 1fr));
+	gap: var(--tsl-gap);
+}
+.tsl-gal--placed .tsl-gal__fig {
+	aspect-ratio: var(--r, 1);
+}
+@supports (container-type: inline-size) {
+	.tsl-gal--placed .tsl-gal__list {
+		display: block;
+		height: var(--s-h);
+	}
+	.tsl-gal--placed .tsl-gal__item {
+		position: absolute;
+		inset-block: var(--s-b);
+		inset-inline: var(--s-i);
+	}
+	.tsl-gal--placed .tsl-gal__fig {
+		position: absolute;
+		inset: 0;
+		height: auto;
+		aspect-ratio: auto;
+	}
+	.tsl-gal--placed .tsl-gal__note {
+		--note-k: var(--s-k, 1);
+	}
+	@container tsl-gal (min-width: 600px) {
+		.tsl-gal--placed .tsl-gal__list { height: var(--m-h, var(--s-h)); }
+		.tsl-gal--placed .tsl-gal__note { --note-k: var(--m-k, var(--s-k, 1)); }
+		.tsl-gal--placed .tsl-gal__item {
+			inset-block: var(--m-b, var(--s-b));
+			inset-inline: var(--m-i, var(--s-i));
+		}
+	}
+	@container tsl-gal (min-width: 900px) {
+		.tsl-gal--placed .tsl-gal__list { height: var(--l-h, var(--m-h, var(--s-h))); }
+		.tsl-gal--placed .tsl-gal__note { --note-k: var(--l-k, var(--m-k, var(--s-k, 1))); }
+		.tsl-gal--placed .tsl-gal__item {
+			inset-block: var(--l-b, var(--m-b, var(--s-b)));
+			inset-inline: var(--l-i, var(--m-i, var(--s-i)));
+		}
+	}
+	@container tsl-gal (min-width: 1280px) {
+		.tsl-gal--placed .tsl-gal__list { height: var(--xl-h, var(--l-h, var(--m-h, var(--s-h)))); }
+		.tsl-gal--placed .tsl-gal__note { --note-k: var(--xl-k, var(--l-k, var(--m-k, var(--s-k, 1)))); }
+		.tsl-gal--placed .tsl-gal__item {
+			inset-block: var(--xl-b, var(--l-b, var(--m-b, var(--s-b))));
+			inset-inline: var(--xl-i, var(--l-i, var(--m-i, var(--s-i))));
+		}
+	}
+}
+
+/* Flow: captions below the photos. Rows stretch, so the last one is full too. */
+.tsl-gal--flow .tsl-gal__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--tsl-gap);
+}
+.tsl-gal--flow .tsl-gal__item {
+	flex: 1 1 calc((100% - (var(--c) - 1) * var(--tsl-gap)) / var(--c) - 1px);
+}
+.tsl-gal--flow .tsl-gal__link {
+	aspect-ratio: var(--tsl-ratio);
+}
+.tsl-gal--flow.tsl-gal--natural .tsl-gal__link {
+	aspect-ratio: var(--r, 1);
+}
+/* One or two photos in a row never grow taller than the screen: they stop there, in the middle. */
+
+@media (max-width: 600px) {
+	.tsl-gal--flow { --tsl-row: 160px !important; }
+}
+
+/* Whole photos in tiles of one shape, on a soft tint of the text colour. The picture is as large as
+   the photo seen, so it grows into the lightbox and comes back without a jump. */
+.tsl-gal--whole .tsl-gal__fig {
+	background: none;
+}
+.tsl-gal--whole .tsl-gal__link {
+	background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.tsl-gal.tsl-gal--whole .tsl-gal__img {
+	object-fit: contain;
+}
+.tsl-gal--whole.tsl-gal--flow:not(.tsl-gal--fits) .tsl-gal__item:not(.tsl-gal__item--compare) .tsl-gal__img:not(.tsl-gal__img--blank) {
+	position: absolute;
+	inset: 0;
+	width: min(100%, 100% * var(--r, 1) / (var(--tsl-ratio)));
+	height: min(100%, 100% * (var(--tsl-ratio)) / var(--r, 1));
+	margin: auto;
+}
+@supports (container-type: size) {
+	.tsl-gal--whole.tsl-gal--placed .tsl-gal__fig {
+		container-type: size;
+	}
+	.tsl-gal--whole.tsl-gal--placed .tsl-gal__item:not(.tsl-gal__item--compare) .tsl-gal__img:not(.tsl-gal__img--blank) {
+		position: absolute;
+		inset: 0;
+		width: min(100cqw, 100cqh * var(--r, 1));
+		height: min(100cqh, 100cqw / var(--r, 1));
+		margin: auto;
+	}
+}
+.tsl-gal__nav {
+	position: absolute;
+	inset: 50% 0 auto;
+	z-index: 2;
+	display: flex;
+	justify-content: space-between;
+	padding: 0 8px;
+	pointer-events: none;
+	transform: translateY(-50%);
+}
+/* Nothing of the theme's own buttons, in any of their states. */
+.tsl-gal .tsl-gal__nav button.tsl-gal__arrow {
+	all: unset;
+	box-sizing: border-box;
+	display: grid;
+	place-items: center;
+	width: var(--tsl-btn, 44px);
+	height: var(--tsl-btn, 44px);
+	border-radius: var(--tsl-btn-r, 50%);
+	background: var(--tsl-btn-bg, rgba(255, 255, 255, 0.94));
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+	color: var(--tsl-btn-ink, #0a0a0a);
+	cursor: pointer;
+	pointer-events: auto;
+	transition: opacity 0.2s, transform 0.2s;
+}
+.tsl-gal .tsl-gal__nav .tsl-gal__arrow svg {
+	display: block;
+	width: calc(var(--tsl-btn, 44px) / 2);
+	height: calc(var(--tsl-btn, 44px) / 2);
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.tsl-gal .tsl-gal__nav button.tsl-gal__arrow:hover {
+	transform: scale(1.06);
+}
+.tsl-gal .tsl-gal__nav button.tsl-gal__arrow:focus-visible {
+	outline: 3px solid #1d4ed8;
+	outline-offset: 2px;
+}
+.tsl-gal .tsl-gal__nav button.tsl-gal__arrow[disabled] {
+	opacity: 0;
+	pointer-events: none;
+}
+/* Pause: under the photos, never on them. Its room is kept, so nothing jumps when it appears. */
+.tsl-gal__foot {
+	display: flex;
+	justify-content: center;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	.tsl-gal__foot {
+		min-height: 44px;
+		margin-top: 8px;
+	}
+}
+/* Nothing of the theme's own buttons: borders, colours and spaces all start from here. */
+.tsl-gal .tsl-gal__foot button.tsl-gal__pause {
+	all: unset;
+	box-sizing: border-box;
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: var(--tsl-btn, 44px);
+	height: var(--tsl-btn, 44px);
+	border-radius: var(--tsl-btn-r, 50%);
+	color: var(--tsl-btn-ink, inherit);
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+.tsl-gal .tsl-gal__foot button.tsl-gal__pause[hidden] {
+	display: none;
+}
+.tsl-gal__pause::before {
+	content: "";
+	grid-area: 1 / 1;
+	width: calc(var(--tsl-btn, 44px) * 0.82);
+	height: calc(var(--tsl-btn, 44px) * 0.82);
+	border-radius: var(--tsl-btn-r, 50%);
+	background: var(--tsl-btn-bg, color-mix(in srgb, currentColor 9%, transparent));
+	transition: background-color 0.2s;
+}
+.tsl-gal__pause:hover::before {
+	background: var(--tsl-btn-bg, color-mix(in srgb, currentColor 18%, transparent));
+	filter: brightness(1.08);
+}
+.tsl-gal .tsl-gal__foot .tsl-gal__pause svg {
+	grid-area: 1 / 1;
+	display: block;
+	width: calc(var(--tsl-btn, 44px) * 0.41);
+	height: calc(var(--tsl-btn, 44px) * 0.41);
+	min-width: calc(var(--tsl-btn, 44px) * 0.41);
+	fill: currentColor;
+	stroke: none;
+}
+.tsl-gal .tsl-gal__foot button.tsl-gal__pause:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 0;
+}
+/* Where the pause button goes (Pause button): under the photos at the start or the end, or on them in a corner. */
+.tsl-gal--pause-start .tsl-gal__foot {
+	justify-content: flex-start;
+}
+.tsl-gal--pause-end .tsl-gal__foot {
+	justify-content: flex-end;
+}
+.tsl-gal.tsl-gal--pause-corner .tsl-gal__foot {
+	position: relative;
+	z-index: 5;
+	justify-content: flex-end;
+	min-height: 0;
+	height: 0;
+	margin: 0;
+}
+.tsl-gal.tsl-gal--pause-corner .tsl-gal__foot button.tsl-gal__pause {
+	position: absolute;
+	inset-block-end: 12px;
+	inset-inline-end: 12px;
+	width: var(--tsl-btn, 40px);
+	height: var(--tsl-btn, 40px);
+	background: var(--tsl-btn-bg, rgba(15, 15, 15, 0.62));
+	color: var(--tsl-btn-ink, #fff);
+	box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.tsl-gal--pause-corner .tsl-gal__pause::before {
+	display: none;
+}
+.tsl-gal.tsl-gal--pause-corner .tsl-gal__foot button.tsl-gal__pause:hover {
+	background: var(--tsl-btn-bg, rgba(15, 15, 15, 0.8));
+}
+.tsl-gal.tsl-gal--pause-corner .tsl-gal__foot button.tsl-gal__pause:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
+/* Buttons only with the mouse on the gallery (When they show): always where there is no mouse, and for the keyboard. */
+@media (hover: hover) {
+	.tsl-gal--btn-hover :is(.tsl-gal__nav, .tsl-gal__foot) {
+		opacity: 0;
+		transition: opacity 0.25s;
+	}
+	.tsl-gal--btn-hover:is(:hover, :focus-within) :is(.tsl-gal__nav, .tsl-gal__foot) {
+		opacity: 1;
+	}
+}
+.tsl-gal__pause .is-play,
+.tsl-gal__pause.is-paused .is-pause {
+	display: none;
+}
+.tsl-gal__pause.is-paused .is-play {
+	display: block;
+}
+
+/* Captions */
+.tsl-gal--cap-below .tsl-gal__cap {
+	padding: 8px 2px 0;
+	font-size: 0.9em;
+	opacity: 0.85;
+}
+.tsl-gal--cap-below .tsl-gal__fig {
+	height: auto;
+	overflow: visible;
+	background: none;
+}
+.tsl-gal--cap-below .tsl-gal__link {
+	overflow: hidden;
+	border-radius: var(--tsl-radius);
+}
+.tsl-gal--cap-overlay .tsl-gal__cap {
+	position: absolute;
+	inset: auto 0 0;
+	padding: 38px 16px 13px;
+	background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.5) 55%, transparent);
+	color: #fff;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.35;
+	text-align: start;
+	pointer-events: none;
+	transition: opacity 0.25s;
+}
+/* Long captions: three lines on the photo, all of it in the lightbox. */
+.tsl-gal--cap-overlay .tsl-gal__words {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	overflow: hidden;
+}
+@media (hover: hover) {
+	.tsl-gal--cap-overlay:not(.tsl-gal--cap-always) .tsl-gal__cap { opacity: 0; }
+	.tsl-gal--cap-overlay .tsl-gal__fig:is(:hover, :focus-within) .tsl-gal__cap { opacity: 1; }
+}
+.tsl-gal--capsize-s .tsl-gal__cap.tsl-gal__cap { font-size: 13px; }
+.tsl-gal--capsize-l .tsl-gal__cap.tsl-gal__cap { font-size: 19px; }
+.tsl-gal--capcenter .tsl-gal__cap.tsl-gal__cap { text-align: center; }
+/* No room on small tiles: the caption is in the lightbox. */
+@container tsl-tile (max-width: 99px) {
+	.tsl-gal--cap-overlay .tsl-gal__cap {
+		display: none;
+	}
+}
+@container tsl-tile (min-width: 100px) and (max-width: 219px) {
+	.tsl-gal--cap-overlay .tsl-gal__cap {
+		padding: 24px 10px 9px;
+		font-size: 13px;
+	}
+	/* Two lines: a third would cover a low photo. */
+	.tsl-gal--cap-overlay .tsl-gal__words {
+		-webkit-line-clamp: 2;
+	}
+}
+
+/* Hover effects (only with a real mouse) */
+@media (hover: hover) {
+	.tsl-gal--hover-zoom .tsl-gal__fig:hover .tsl-gal__img { transform: scale(1.035); }
+	.tsl-gal--hover-lift .tsl-gal__item { transition: transform 0.25s; }
+	.tsl-gal--hover-lift .tsl-gal__item:hover { transform: translateY(-4px); }
+	.tsl-gal--hover-lift .tsl-gal__fig { transition: box-shadow 0.25s; }
+	.tsl-gal--hover-lift .tsl-gal__item:hover .tsl-gal__fig { box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18); }
+	.tsl-gal--hover-dim .tsl-gal__list:hover .tsl-gal__img { opacity: 0.55; }
+	.tsl-gal--hover-dim .tsl-gal__list:hover .tsl-gal__item:hover .tsl-gal__img { opacity: 1; }
+	.tsl-gal--hover-mono .tsl-gal__img { filter: grayscale(1); }
+	.tsl-gal--hover-mono .tsl-gal__fig:hover .tsl-gal__img { filter: none; }
+}
+
+/* When photos appear: follows the scroll, in plain CSS */
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.tsl-gal--enter-rise { --enter-y: 48px; }
+		.tsl-gal--enter-grow { --enter-s: 0.86; }
+	}
+}
+@keyframes tsl-gal-enter {
+	from { opacity: var(--enter-o, 0); translate: 0 var(--enter-y, 0); scale: var(--enter-s, 1); rotate: var(--enter-r, none); }
+}
+
+/* Show more: a native <details>, so it works without JavaScript */
+.tsl-gal .tsl-gal__rest {
+	margin: 0;
+}
+.tsl-gal__more-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: fit-content;
+	min-height: 48px;
+	margin: 24px auto 0;
+	padding: 0 26px;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	font-weight: 600;
+	list-style: none;
+	cursor: pointer;
+}
+.tsl-gal__more-btn::-webkit-details-marker {
+	display: none;
+}
+.tsl-gal__more-btn:hover {
+	background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.tsl-gal__more-btn:focus-visible {
+	outline: 3px solid currentColor;
+	outline-offset: 3px;
+}
+.tsl-gal__rest[open] > .tsl-gal__more-btn {
+	display: none;
+}
+
+/* Images fade in once loaded */
+.tsl-gal.is-ready .tsl-gal__img:not(.is-loaded) {
+	opacity: 0;
+}
+
+.tsl-empty {
+	padding: 24px;
+	border: 1px dashed currentColor;
+	border-radius: 8px;
+	opacity: 0.7;
+	text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tsl-gal *,
+	.tsl-gal__list {
+		transition: none !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* Video items (with Taselo Play) */
+.tsl-gal__play {
+	position: absolute;
+	inset-block-start: 14px;
+	inset-inline-end: 14px;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 6px 12px 6px 9px;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.75);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+	pointer-events: none;
+}
+@container tsl-tile (max-width: 189px) {
+	.tsl-gal__play {
+		gap: 0;
+		padding: 8px;
+		font-size: 0;
+	}
+}
+.tsl-gal .tsl-gal__img--blank {
+	display: grid;
+	place-items: center;
+	min-height: 120px;
+	background: linear-gradient(135deg, #27272a, #0b0f19);
+	color: rgba(255, 255, 255, 0.5);
+}
+.tsl-gal__img--blank svg {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.6;
+	stroke-linejoin: round;
+}
+
+/* One cover for the whole gallery */
+.tsl-gal__count {
+	position: absolute;
+	inset-block-end: 14px;
+	inset-inline-end: 14px;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 7px 14px 7px 11px;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.75);
+	color: #fff;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+	pointer-events: none;
+}
+.tsl-gal__count svg {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linejoin: round;
+}
+@media (forced-colors: active) {
+	.tsl-gal__count {
+		border: 1px solid;
+	}
+}
+
+/* Filters */
+.tsl-gal__filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 20px;
+}
+.tsl-gal__filters[hidden],
+.tsl-gal__item[hidden],
+.tsl-gal__list[hidden] {
+	display: none !important;
+}
+.tsl-gal__filters--center {
+	justify-content: center;
+}
+.tsl-gal .tsl-gal__filter {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	margin: 0;
+	padding: 0 18px;
+	border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+	border-radius: 999px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-size: 0.95em;
+	font-weight: 600;
+	line-height: 1.2;
+	cursor: pointer;
+	transition: background 0.2s, border-color 0.2s;
+}
+/* Themes colour the buttons that have the focus: here they must not. */
+.tsl-gal .tsl-gal__filter:is(:focus, :active) {
+	background: none;
+	color: inherit;
+}
+.tsl-gal .tsl-gal__filter:hover {
+	border-color: currentColor;
+	background: color-mix(in srgb, currentColor 8%, transparent);
+	color: inherit;
+}
+.tsl-gal .tsl-gal__filter:focus-visible {
+	outline: 3px solid currentColor;
+	outline-offset: 2px;
+}
+/* The chosen one: the text colour becomes the background. */
+.tsl-gal .tsl-gal__filters--pills .tsl-gal__filter[aria-pressed="true"] {
+	border-color: currentColor;
+	box-shadow: inset 0 0 0 1px currentColor !important;
+	background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.tsl-gal__status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.tsl-gal--placed.is-filtering .tsl-gal__item {
+		transition: inset-block 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), inset-inline 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	.tsl-gal--placed.is-filtering .tsl-gal__list {
+		transition: height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	.tsl-gal.is-filtering .is-new {
+		animation: tsl-gal-new 0.5s ease-out;
+	}
+}
+@keyframes tsl-gal-new {
+	from { opacity: 0; }
+}
+
+/* Large galleries, in parts */
+.tsl-gal__pages {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	margin: 24px 0 0;
+}
+.tsl-gal__pages[hidden] {
+	display: none;
+}
+.tsl-gal__pages .tsl-gal__more-btn {
+	margin: 0;
+	color: inherit;
+}
+/* As much room between two parts as between two photos. */
+.tsl-gal :is(.tsl-gal__view, .tsl-gal__rest) > .tsl-gal__list:not([hidden]) ~ .tsl-gal__list,
+.tsl-gal :is(.tsl-gal__view, .tsl-gal__rest) > .tsl-gal__list:not([hidden]) ~ .tsl-gal__rest {
+	margin-top: var(--tsl-gap) !important;
+}
+/* Groups with no photo in the chosen categories take no room. */
+.tsl-gal .tsl-gal__rest.tsl-gal__rest.tsl-gal__rest:not(:has(.tsl-gal__list:not([hidden]))) {
+	margin: 0 !important;
+}
+.tsl-gal__view[aria-busy] .tsl-gal__pages {
+	opacity: 0.5;
+}
+
+/* Text between the photos. Its spaces and letters are those Layout.php counts on. */
+.tsl-gal .tsl-gal__fig.tsl-gal__note {
+	display: flex;
+	flex-direction: column;
+	background: var(--note-bg, color-mix(in srgb, currentColor 8%, transparent));
+	color: var(--note-ink, inherit);
+	text-align: start;
+}
+.tsl-gal--placed .tsl-gal__note {
+	overflow: auto; /* never needed: the tile is chosen for its text */
+}
+.tsl-gal--flow .tsl-gal__note {
+	min-height: 100%;
+	overflow: visible;
+}
+.tsl-gal .tsl-gal__note-in {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: calc(620px * var(--note-k, 1) + 40px);
+	margin: auto;
+	padding: 20px;
+	font-size: max(14px, calc(16px * var(--note-k, 1))); /* never smaller than can be read, whatever the tile */
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
+.tsl-gal .tsl-gal__note :is(.tsl-gal__note-title, .tsl-gal__note-text, .tsl-gal__note-more) {
+	max-width: none;
+	margin: 0;
+	padding: 0;
+	color: inherit;
+	font-size: inherit;
+	line-height: inherit;
+	text-align: inherit;
+}
+.tsl-gal .tsl-gal__note .tsl-gal__note-title {
+	font-size: 1.3em;
+	font-weight: 700;
+	line-height: 1.2;
+	text-wrap: balance;
+}
+.tsl-gal .tsl-gal__note .tsl-gal__note-title + .tsl-gal__note-text {
+	margin-top: 0.5em;
+}
+.tsl-gal .tsl-gal__note .tsl-gal__note-more {
+	margin-top: 1em;
+	line-height: 1.35;
+}
+.tsl-gal .tsl-gal__fig.tsl-gal__note--center {
+	text-align: center;
+}
+.tsl-gal .tsl-gal__fig.tsl-gal__note--end {
+	text-align: end;
+}
+/* Where the words sit: at the top, in the middle (as they start) or at the bottom. */
+.tsl-gal .tsl-gal__note--top .tsl-gal__note-in { margin-block-start: 0; }
+.tsl-gal .tsl-gal__note--bottom .tsl-gal__note-in { margin-block-end: 0; }
+/* Size and font of the title. */
+.tsl-gal .tsl-gal__note.tsl-gal__note--s .tsl-gal__note-title { font-size: 1.05em; }
+.tsl-gal .tsl-gal__note.tsl-gal__note--l .tsl-gal__note-title { font-size: 1.75em; line-height: 1.1; }
+.tsl-gal .tsl-gal__note.tsl-gal__note--head .tsl-gal__note-title { font-family: var(--tsl-heading-font, inherit); }
+/* A photo behind the words, under a veil. */
+.tsl-gal .tsl-gal__note-bg {
+	position: absolute;
+	inset: 0;
+	z-index: -2;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: cover;
+}
+.tsl-gal .tsl-gal__note--image::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: rgb(0 0 0 / var(--note-veil, 0.4));
+}
+.tsl-gal .tsl-gal__note :is(strong, em) {
+	color: inherit;
+}
+/* A text knows its own width in every layout, even where photos do without (Curtains, Pile, Book, Line, Strip). */
+.tsl-gal .tsl-gal__fig.tsl-gal__note.tsl-gal__note,
+.tsl-gal .tsl-gal__fig.tsl-gal__fig:has(> .tsl-gal__cover-words) {
+	container: tsl-tile / inline-size;
+}
+/* Everywhere else the words keep the proportions of their tile, as it grows or shrinks (and it may be resized):
+   letters from 13 to 26 px, margins from 12 to 56 px, lines of about 34 letters' width at most.
+   Where tiles are placed, the server sizes the letters for each tile (--note-k) and its counts stay as they are. */
+.tsl-gal--flow .tsl-gal__note-in,
+.tsl-gal .tsl-gal__cover-words .tsl-gal__note-in {
+	max-width: 34em;
+	padding: clamp(12px, 7cqi, 56px);
+	font-size: clamp(13px, 10px + 2cqi, 26px);
+}
+.tsl-gal .tsl-gal__note-in.is-short > .tsl-gal__note-text { display: none; } /* see fitWords() */
+/* Very narrow (a folded curtain): only the first line, upright. */
+@container tsl-tile (max-width: 90px) {
+	.tsl-gal .tsl-gal__note-in { display: flex; justify-content: center; height: 100%; padding: 12px 0; }
+	.tsl-gal .tsl-gal__note-in > :not(:first-child) { display: none; }
+	.tsl-gal .tsl-gal__note .tsl-gal__note-in > :first-child {
+		max-height: 100%;
+		overflow: hidden;
+		writing-mode: vertical-rl;
+		rotate: 180deg;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		font-size: 1.1em;
+	}
+}
+/* Words over the cover of a video or audio: they make way while it plays. */
+.tsl-gal .tsl-gal__cover-words {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	overflow: hidden;
+	color: var(--note-ink, #fff);
+	text-align: start;
+	pointer-events: none;
+	transition: opacity 0.3s;
+}
+.tsl-gal .tsl-gal__cover-words::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: linear-gradient(transparent, rgb(0 0 0 / var(--note-veil, 0.35)) 35%);
+}
+.tsl-gal .tsl-gal__cover-words.tsl-gal__note--top::before { background: linear-gradient(rgb(0 0 0 / var(--note-veil, 0.35)) 65%, transparent); }
+.tsl-gal .tsl-gal__cover-words.tsl-gal__note--middle::before,
+.tsl-gal .tsl-gal__cover-words:not(.tsl-gal__note--top, .tsl-gal__note--bottom)::before { background: rgb(0 0 0 / var(--note-veil, 0.35)); }
+.tsl-gal .tsl-gal__cover-words a { pointer-events: auto; }
+.tsl-gal .tsl-gal__cover-words.tsl-gal__note--center { text-align: center; }
+.tsl-gal .tsl-gal__cover-words.tsl-gal__note--end { text-align: end; }
+.tsl-gal__fig:has(> .tsl-gal__cover-words) .tsl-gal__img--blank svg { visibility: hidden; } /* the words take the place of the note */
+.tsl-gal .tsl-gal__note .tsl-gal__note-text a {
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+.tsl-gal .tsl-gal__note a {
+	color: inherit;
+}
+.tsl-gal .tsl-gal__note a:focus-visible {
+	outline: 3px solid currentColor;
+	outline-offset: 2px;
+}
+.tsl-gal .tsl-gal__note .tsl-gal__note-btn {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	max-width: 100%;
+	min-height: max(2.6em, 36px); /* in proportion with the words */
+	padding: 0.2em 1.3em;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	border: 1px solid currentColor;
+	border-radius: 22px;
+	font-weight: 600;
+	text-decoration: none !important;
+}
+.tsl-gal .tsl-gal__note .tsl-gal__note-btn:hover {
+	background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.tsl-gal .tsl-gal__note .tsl-gal__note-btn.is-solid {
+	border-color: var(--note-btn);
+	background: var(--note-btn);
+	color: var(--note-btn-ink);
+}
+.tsl-gal .tsl-gal__note .tsl-gal__note-btn.is-solid:hover {
+	background: color-mix(in srgb, var(--note-btn) 85%, var(--note-btn-ink));
+}
+/* Where tiles flow, a long text takes as many columns as the server has found. */
+.tsl-gal__item--text {
+	--span: var(--w-l, 1);
+}
+@media (max-width: 1024px) {
+	.tsl-gal__item--text { --span: var(--w-m, 1); }
+}
+@media (max-width: 600px) {
+	.tsl-gal__item--text { --span: var(--w-s, 1); }
+}
+
+/* What no tile could hold after all (see the script): rows that grow, and the texts from side to side. */
+.tsl-gal.is-grown.is-narrow {
+	--c: var(--tsl-cols-m);
+	--tsl-gap: var(--tsl-gap-m) !important;
+}
+.tsl-gal.is-grown.tsl-gal--flow .tsl-gal__item--text {
+	flex-basis: 100%;
+	column-span: all;
+}
+/* Where rows grow with their text, the photos next to it grow with the row: no gaps. */
+
+/* Photo filters: on the page only, the files never change */
+.tsl-gal--fx .tsl-gal__img,
+.tsl-gal__item[data-fx] .tsl-gal__img,
+.tsl-lightbox.has-filter .tsl-lightbox__photo,
+.tsl-lightbox .tsl-lightbox__photo[data-fx] {
+	filter: var(--fx, none);
+}
+/* The filter of one photo wins over that of its gallery. */
+:is(.tsl-gal__item, .tsl-lightbox__photo)[data-fx="none"] { --fx: none; }
+.tsl-gal__item[data-fx="warm"] { --fx: var(--fx-warm); }
+.tsl-gal__item[data-fx="cool"] { --fx: var(--fx-cool); }
+.tsl-gal--fx-bw,
+.tsl-lightbox--fx-bw,
+:is(.tsl-gal__item, .tsl-lightbox__photo)[data-fx="bw"] { --fx: grayscale(1); }
+.tsl-gal--fx-sepia,
+.tsl-lightbox--fx-sepia,
+:is(.tsl-gal__item, .tsl-lightbox__photo)[data-fx="sepia"] { --fx: sepia(0.72) saturate(1.05); }
+/* Warm and cool use a small SVG filter written by the plugin: --fx: url(#…). */
+.tsl-gal__defs {
+	position: absolute;
+	width: 0;
+	height: 0;
+	overflow: hidden;
+}
+@media (hover: hover) {
+	.tsl-gal--fx-hover .tsl-gal__fig:hover .tsl-gal__img {
+		filter: none;
+	}
+}
+
+/* More effects on hover */
+@media (hover: hover) {
+	.tsl-gal--hover-blur .tsl-gal__fig:hover .tsl-gal__img {
+		filter: blur(5px) brightness(0.8);
+		transform: scale(1.06);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.tsl-gal *,
+	.tsl-gal *::before {
+		animation: none !important;
+	}
+}
+
+/* In the preview of the panel: a photo hidden from visitors */
+.tsl-gal .tsl-gal__item.is-hidden-photo :is(.tsl-gal__img, .tsl-gal__text) {
+	opacity: 0.35;
+	filter: grayscale(1);
+}
+.tsl-gal .tsl-gal__fig:has(> .tsl-gal__hid) {
+	position: relative;
+}
+.tsl-gal .tsl-gal__hid {
+	position: absolute;
+	inset-block-start: 10px;
+	inset-inline-start: 10px;
+	z-index: 3;
+	padding: 3px 10px;
+	border-radius: 99px;
+	background: #111;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.5;
+	pointer-events: none;
+}
+
+/* For who can change the gallery: its editor, a button at its corner when the mouse is over it (always on a touch screen). */
+.tsl-block-gallery:has(> .tsl-gal-edit) { position: relative; }
+.tsl-gal-edit {
+	position: absolute;
+	inset-block-start: 8px;
+	inset-inline-end: 8px;
+	z-index: 30;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 7px 12px 7px 10px;
+	border-radius: 999px;
+	background: #111;
+	color: #fff !important;
+	font: 600 13px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	text-decoration: none !important;
+	box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+	opacity: 0;
+	transition: opacity 0.2s;
+}
+.tsl-gal-edit:focus-visible { opacity: 1; outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px #111; }
+.tsl-block-gallery:hover > .tsl-gal-edit { opacity: 1; }
+@media (hover: none) { .tsl-gal-edit { opacity: 1; } }
+@media (max-width: 600px) {
+	/* On a phone, the pencil alone: the words stay for screen readers. */
+	.tsl-gal-edit { gap: 0; padding: 9px; font-size: 0; }
+	.tsl-gal-edit svg { width: 17px; height: 17px; }
+}

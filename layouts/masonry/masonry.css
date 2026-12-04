@@ -1,0 +1,18 @@
+/* The masonry layout of Taselo Gallery: its own style, printed before its gallery only where one is shown. */
+
+.tsl-gal--flow.tsl-gal--masonry .tsl-gal__list {
+	display: block;
+	column-count: var(--c);
+	column-gap: var(--tsl-gap);
+}
+.tsl-gal--flow.tsl-gal--masonry .tsl-gal__item {
+	--tsl-item-gap: var(--tsl-gap);
+	break-inside: avoid;
+}
+.tsl-gal--flow.tsl-gal--masonry .tsl-gal__link {
+	aspect-ratio: var(--r, 1);
+}
+
+@media (max-width: 600px) {
+	.tsl-gal--masonry.tsl-gal--flow .tsl-gal__item--long { column-span: all; }
+}

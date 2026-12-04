@@ -1,0 +1,31 @@
+/* The grid layout of Taselo Gallery: its own style, printed before its gallery only where one is shown. */
+
+.tsl-gal--grid.tsl-gal--flow .tsl-gal__item--text {
+	flex-basis: calc((100% - (var(--c) - 1) * var(--tsl-gap)) / var(--c) * var(--span) + (var(--span) - 1) * var(--tsl-gap) - 1px);
+}
+
+/* Shared with other layouts once; now its own copy. */
+.tsl-gal--flow.tsl-gal--grid .tsl-gal__list {
+	justify-content: center;
+}
+.tsl-gal--flow.tsl-gal--grid .tsl-gal__item {
+	max-inline-size: calc(var(--tsl-screen, 100svh) * 0.8 * var(--tsl-ratio));
+}
+.tsl-gal--flow.tsl-gal--natural.tsl-gal--grid .tsl-gal__item {
+	max-inline-size: calc(var(--tsl-screen, 100svh) * 0.8 * var(--r, 1));
+}
+.tsl-gal--words.tsl-gal--flow.tsl-gal--grid .tsl-gal__fig {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+.tsl-gal--words.tsl-gal--flow.tsl-gal--grid .tsl-gal__link {
+	flex: 1 0 auto;
+}
+.tsl-gal--words.tsl-gal--flow.tsl-gal--grid .tsl-gal__link {
+	height: auto;
+}
+.tsl-gal--words.tsl-gal--flow.tsl-gal--grid .tsl-gal__img {
+	position: absolute;
+	inset: 0;
+}

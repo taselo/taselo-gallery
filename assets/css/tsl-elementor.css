@@ -1,0 +1,24 @@
+/* The icon of Taselo Gallery in Elementor's list of widgets. */
+.taselo-gallery-icon::before {
+	content: "";
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+	background: currentColor;
+	-webkit-mask: var(--taselo-gallery-icon) center / contain no-repeat;
+	mask: var(--taselo-gallery-icon) center / contain no-repeat;
+}
+.taselo-gallery-icon {
+	--taselo-gallery-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='8 8 82 82'%3E%3Crect x='10' y='12' width='23' height='23' rx='6'/%3E%3Crect x='37' y='12' width='23' height='23' rx='6'/%3E%3Crect x='10' y='39' width='23' height='23' rx='6'/%3E%3Crect x='37' y='39' width='23' height='23' rx='6'/%3E%3Crect x='64' y='39' width='23' height='23' rx='6'/%3E%3Crect x='10' y='66' width='23' height='23' rx='6'/%3E%3Crect x='37' y='66' width='23' height='23' rx='6'/%3E%3Crect x='64' y='66' width='23' height='23' rx='6'/%3E%3Crect x='64' y='10' width='23' height='23' rx='6' transform='rotate(14 75.5 21.5)'/%3E%3C/svg%3E");
+}
+/* The three buttons, one under the other and as wide as the options. */
+:is(.elementor-control-new_gallery, .elementor-control-edit_photos, .elementor-control-open_panel, .elementor-control-taselo_turn) .elementor-control-input-wrapper {
+	width: 100%;
+	text-align: center;
+}
+:is(.elementor-control-new_gallery, .elementor-control-edit_photos, .elementor-control-open_panel, .elementor-control-taselo_turn) .elementor-button {
+	width: 100%;
+}
+:is(.elementor-control-edit_photos, .elementor-control-open_panel):not(.elementor-hidden-control) {
+	padding-block-start: 0;
+}

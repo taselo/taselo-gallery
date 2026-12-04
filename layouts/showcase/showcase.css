@@ -1,0 +1,29 @@
+/* The showcase layout of Taselo Gallery: its own style, printed before its gallery only where one is shown. */
+
+/* Shared with other layouts once; now its own copy. */
+.tsl-gal--flow.tsl-gal--showcase .tsl-gal__item {
+	flex: calc(var(--r, 1) * 100) 1 calc(var(--r, 1) * var(--tsl-row));
+}
+.tsl-gal--flow.tsl-gal--showcase .tsl-gal__link {
+	height: var(--tsl-row);
+	aspect-ratio: auto;
+}
+.tsl-gal--flow.tsl-gal--showcase .tsl-gal__view > .tsl-gal__list > .tsl-gal__item:first-child {
+	flex-basis: 100%;
+}
+.tsl-gal--flow.tsl-gal--showcase .tsl-gal__view > .tsl-gal__list > .tsl-gal__item:first-child .tsl-gal__link {
+	height: auto;
+	aspect-ratio: 2.2;
+}
+.tsl-gal--words.tsl-gal--flow.tsl-gal--showcase .tsl-gal__fig {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+.tsl-gal--words.tsl-gal--flow.tsl-gal--showcase .tsl-gal__link {
+	flex: 1 0 auto;
+}
+.tsl-gal--words.tsl-gal--flow.tsl-gal--showcase .tsl-gal__img {
+	position: absolute;
+	inset: 0;
+}

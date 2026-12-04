@@ -1,0 +1,12 @@
+/* The bento layout of Taselo Gallery: its own style, printed before its gallery only where one is shown. */
+
+/* Shared with other layouts once; now its own copy. */
+.tsl-gal--flow.tsl-gal--bento .tsl-gal__list {
+	justify-content: center;
+}
+.tsl-gal--flow.tsl-gal--bento .tsl-gal__item {
+	max-inline-size: calc(var(--tsl-screen, 100svh) * 0.8 * var(--tsl-ratio));
+}
+.tsl-gal--flow.tsl-gal--natural.tsl-gal--bento .tsl-gal__item {
+	max-inline-size: calc(var(--tsl-screen, 100svh) * 0.8 * var(--r, 1));
+}

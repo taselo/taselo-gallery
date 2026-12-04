@@ -1,0 +1,88 @@
+/* The carousel layout of Taselo Gallery: its own style, printed before its gallery only where one is shown. */
+
+/* Carousel: native scrolling with snap points, arrows added by the script */
+.tsl-gal--carousel .tsl-gal__list {
+	display: grid;
+	flex-wrap: nowrap;
+	grid-auto-flow: column;
+	grid-auto-columns: calc((100% - (var(--c) - 1) * var(--tsl-gap)) / var(--c));
+	gap: var(--tsl-gap);
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-behavior: smooth;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	justify-content: safe center; /* fewer photos than the width: in the middle, no empty room on one side */
+}
+/* With a container in each slide, Safari may start from any photo. */
+.tsl-gal--carousel .tsl-gal__fig {
+	container: none;
+}
+.tsl-gal--carousel .tsl-gal__list::-webkit-scrollbar {
+	display: none;
+}
+.tsl-gal--carousel .tsl-gal__list:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 4px;
+}
+.tsl-gal--carousel .tsl-gal__item {
+	scroll-snap-align: start;
+}
+
+@media (hover: hover) {
+	/* A row that scrolls cuts what goes out of it: room above for the lift, below for a closer shadow. */
+	.tsl-gal--hover-lift.tsl-gal--carousel .tsl-gal__list { --tsl-list-pad: 6px 0 20px; margin: -6px 0 -20px !important; }
+	.tsl-gal--hover-lift.tsl-gal--carousel .tsl-gal__item:hover .tsl-gal__fig { box-shadow: 0 9px 14px -5px rgba(0, 0, 0, 0.32); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	[class*="tsl-gal--enter-"]:not(.tsl-gal--carousel) .tsl-gal__fig {
+				animation: tsl-gal-enter linear both;
+				animation-timeline: view();
+				animation-range: entry 0% entry 70%;
+			}
+}
+
+/* Small slides: the same as small tiles */
+.tsl-gal--carousel.tsl-gal--dense .tsl-gal__play {
+	gap: 0;
+	padding: 8px;
+	font-size: 0;
+}
+.tsl-gal--carousel.tsl-gal--dense.tsl-gal--cap-overlay .tsl-gal__cap {
+	padding: 24px 10px 9px;
+	font-size: 13px;
+}
+
+@media (max-width: 600px) {
+	.tsl-gal--carousel.tsl-gal--dense-m .tsl-gal__play {
+			gap: 0;
+			padding: 8px;
+			font-size: 0;
+		}
+	.tsl-gal--carousel.tsl-gal--dense-m.tsl-gal--cap-overlay .tsl-gal__cap {
+			padding: 24px 10px 9px;
+			font-size: 13px;
+		}
+}
+
+.tsl-gal--carousel .tsl-gal__item--text {
+	grid-column: span var(--span);
+}
+
+/* Shared with other layouts once; now its own copy. */
+.tsl-gal--words.tsl-gal--flow.tsl-gal--carousel .tsl-gal__fig {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+.tsl-gal--words.tsl-gal--flow.tsl-gal--carousel .tsl-gal__link {
+	flex: 1 0 auto;
+}
+.tsl-gal--words.tsl-gal--flow.tsl-gal--carousel .tsl-gal__link {
+	height: auto;
+}
+.tsl-gal--words.tsl-gal--flow.tsl-gal--carousel .tsl-gal__img {
+	position: absolute;
+	inset: 0;
+}

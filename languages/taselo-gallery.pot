@@ -1,0 +1,3667 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the taselo-gallery package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: taselo-gallery 1.0.2\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/taselo-gallery\n"
+"POT-Creation-Date: 2026-12-04 21:54+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: framework/Admin_Page.php:67 framework/Hub.php:152 framework/Options.php:50
+#: includes/Editor.php:1412
+msgid "Settings"
+msgstr ""
+
+#: framework/Admin_Page.php:102
+msgid "Unsaved changes"
+msgstr ""
+
+#: framework/Admin_Page.php:103
+msgid "All changes saved"
+msgstr ""
+
+#: framework/Admin_Page.php:104 framework/Hub.php:42 includes/Editor.php:1652
+msgid "Copied"
+msgstr ""
+
+#: framework/Admin_Page.php:105
+msgid "Remove image"
+msgstr ""
+
+#: framework/Admin_Page.php:106
+msgid "Drag to reorder, or use the arrow keys"
+msgstr ""
+
+#: framework/Admin_Page.php:110
+msgid "Theme: automatic (follows your computer)"
+msgstr ""
+
+#: framework/Admin_Page.php:111
+msgid "Theme: dark"
+msgstr ""
+
+#: framework/Admin_Page.php:112
+msgid "Theme: light"
+msgstr ""
+
+#: framework/Admin_Page.php:159
+msgid "Taselo help"
+msgstr ""
+
+#: framework/Admin_Page.php:160 framework/Hub.php:245
+msgid "Docs"
+msgstr ""
+
+#: framework/Admin_Page.php:161 framework/Hub.php:246
+msgid "Support"
+msgstr ""
+
+#: framework/Admin_Page.php:162
+msgid "Change panel theme"
+msgstr ""
+
+#: framework/Admin_Page.php:202
+msgid "Turn on JavaScript to use this panel."
+msgstr ""
+
+#: framework/Block.php:122
+msgid "Content"
+msgstr ""
+
+#: framework/Block.php:123 includes/Elementor_Widget.php:91
+#: includes/Plugin.php:1109
+msgid "Edit the gallery"
+msgstr ""
+
+#: framework/Block.php:124 includes/Plugin.php:988
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: framework/Block.php:125 includes/Elementor_Widget.php:98
+msgid "What you change below is for this page only."
+msgstr ""
+
+#: framework/Block.php:126
+msgid "Back to the gallery settings"
+msgstr ""
+
+#: framework/Block.php:127
+msgid "More settings"
+msgstr ""
+
+#: framework/Block.php:128
+msgid "Choose from media library"
+msgstr ""
+
+#: framework/Block.php:129 includes/Bricks_Element.php:87
+#: includes/Divi_Module.php:101 includes/Elementor_Widget.php:174
+msgid "On"
+msgstr ""
+
+#: framework/Block.php:130 includes/Bricks_Element.php:88
+#: includes/Divi_Module.php:102 includes/Elementor_Widget.php:175
+msgid "Off"
+msgstr ""
+
+#: framework/Block.php:131 includes/Editor.php:1414 includes/Plugin.php:399
+msgid "Automatic"
+msgstr ""
+
+#. translators: %s: the value the gallery has, used when this setting is not changed here.
+#: framework/Block.php:133
+#, php-format
+msgid "As in the gallery: %s"
+msgstr ""
+
+#: framework/Block.php:158 includes/Editor.php:1410 includes/Plugin.php:325
+msgid "Lightbox"
+msgstr ""
+
+#: framework/Block.php:159 includes/Editor.php:1295
+msgid "Close"
+msgstr ""
+
+#: framework/Block.php:160
+msgid "Previous"
+msgstr ""
+
+#: framework/Block.php:161
+msgid "Next"
+msgstr ""
+
+#: framework/Block.php:162 includes/Editor.php:1234 includes/Plugin.php:2213
+msgid "Video"
+msgstr ""
+
+#: framework/Block.php:163 includes/Editor.php:1235 includes/Plugin.php:2213
+msgid "Audio"
+msgstr ""
+
+#: framework/Block.php:164
+msgid "Zoom in"
+msgstr ""
+
+#: framework/Block.php:165
+msgid "Zoom out"
+msgstr ""
+
+#: framework/Block.php:166
+msgid "Play slideshow"
+msgstr ""
+
+#: framework/Block.php:167
+msgid "Pause slideshow"
+msgstr ""
+
+#: framework/Block.php:168
+msgid "Copy the link to this photo"
+msgstr ""
+
+#: framework/Block.php:169
+msgid "Link copied"
+msgstr ""
+
+#: framework/Block.php:170
+msgid "Before"
+msgstr ""
+
+#: framework/Block.php:171
+msgid "After"
+msgstr ""
+
+#. translators: 1: number of this photo, 2: how many photos there are.
+#. translators: 1: photos shown, 2: all the photos.
+#: framework/Block.php:173 includes/Editor.php:1645
+#, php-format
+msgid "%1$d of %2$d"
+msgstr ""
+
+#. translators: %d: photo number.
+#: framework/Block.php:175
+#, php-format
+msgid "Go to photo %d"
+msgstr ""
+
+#: framework/Block.php:295
+msgid "This content has been deleted. Restore it or choose another one. Visitors do not see this message."
+msgstr ""
+
+#: framework/Hub.php:43
+msgid "Start the animation"
+msgstr ""
+
+#: framework/Hub.php:44 framework/Hub.php:115
+msgid "Stop the animation"
+msgstr ""
+
+#: framework/Hub.php:45
+msgid "Play the animation again"
+msgstr ""
+
+#: framework/Hub.php:69
+msgid "Your site, piece by piece."
+msgstr ""
+
+#. translators: %d: number of Taselo plugins.
+#: framework/Hub.php:73
+#, php-format
+msgid "%d piece in place."
+msgid_plural "%d pieces in place."
+msgstr[0] ""
+msgstr[1] ""
+
+#: framework/Hub.php:80
+msgid "Your Taselo plugins"
+msgstr ""
+
+#: framework/Hub.php:147 includes/Editor.php:1671
+msgid "Open"
+msgstr ""
+
+#. translators: %d: number of features.
+#: framework/Hub.php:224
+#, php-format
+msgid "See everything (%d more)"
+msgid_plural "See everything (%d more)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: framework/Hub.php:242 includes/Editor.php:1726
+msgid "Help"
+msgstr ""
+
+#: framework/Hub.php:243
+msgid "Guides for every plugin, and a person who answers."
+msgstr ""
+
+#: framework/Hub.php:251 includes/Editor.php:1631
+msgid "Show"
+msgstr ""
+
+#: framework/Hub.php:251
+msgid "Technical summary"
+msgstr ""
+
+#: framework/Hub.php:252
+msgid "For a support request: versions only, nothing about you. It is sent only if you paste it."
+msgstr ""
+
+#: framework/Hub.php:254 includes/Editor.php:1651
+msgid "Copy"
+msgstr ""
+
+#: framework/Store.php:57 framework/Store.php:69 framework/Store.php:243
+msgid "Main"
+msgstr ""
+
+#: framework/Store.php:174 framework/Store.php:232
+msgid "Untitled"
+msgstr ""
+
+#: includes/Abilities.php:47
+msgid "Taselo Gallery"
+msgstr ""
+
+#: includes/Abilities.php:48
+msgid "Photo galleries: make them, fill them, change how they look, publish them."
+msgstr ""
+
+#: includes/Abilities.php:54
+msgid "The id of the gallery, as List galleries gives it."
+msgstr ""
+
+#: includes/Abilities.php:58
+msgid "Ids of images in the media library, as Find photos gives them."
+msgstr ""
+
+#: includes/Abilities.php:75
+msgid "All the galleries: id, name, what is in them, the pages that show them, and whether they have changes not published yet."
+msgstr ""
+
+#: includes/Abilities.php:75
+msgid "List galleries"
+msgstr ""
+
+#: includes/Abilities.php:76
+msgid "One gallery as it is in its draft: its photos in order with their texts, hidden ones and categories, its layout and the options changed from the defaults."
+msgstr ""
+
+#: includes/Abilities.php:76
+msgid "Open a gallery"
+msgstr ""
+
+#: includes/Abilities.php:77
+msgid "A layout, such as grid or masonry. Without it, the layouts only."
+msgstr ""
+
+#: includes/Abilities.php:77
+msgid "Layouts and options"
+msgstr ""
+
+#: includes/Abilities.php:77
+msgid "The layouts, and the options that can be set for one of them: type, choices, limits and default. Values that do not suit that layout are named."
+msgstr ""
+
+#: includes/Abilities.php:78
+msgid "List My styles"
+msgstr ""
+
+#: includes/Abilities.php:78
+msgid "The designs saved with a name in My styles, to give to a gallery with Use a style."
+msgstr ""
+
+#: includes/Abilities.php:79
+msgid "Find photos"
+msgstr ""
+
+#: includes/Abilities.php:79
+msgid "Images of the media library, newest first: by words in their name or texts, or by the date they were uploaded. Gives the ids that the other abilities take."
+msgstr ""
+
+#: includes/Abilities.php:80
+msgid "Photos without a description"
+msgstr ""
+
+#: includes/Abilities.php:80
+msgid "The photos of a gallery with no alt text, with the address of each one, so their descriptions can be written."
+msgstr ""
+
+#: includes/Abilities.php:82
+msgid "A new gallery with a name, photos from the media library and a layout."
+msgstr ""
+
+#: includes/Abilities.php:82
+msgid "Create a gallery"
+msgstr ""
+
+#: includes/Abilities.php:83
+msgid "A photo of the gallery: the new ones go before it."
+msgstr ""
+
+#: includes/Abilities.php:83 includes/Editor.php:1416 includes/Elementor.php:78
+msgid "Add photos"
+msgstr ""
+
+#: includes/Abilities.php:83
+msgid "Photos of the media library go in a gallery: at the end, or before a photo of it. Those in it already are not added twice."
+msgstr ""
+
+#: includes/Abilities.php:84
+msgid "Photos leave the gallery. They stay in the media library."
+msgstr ""
+
+#: includes/Abilities.php:84
+msgid "Remove photos"
+msgstr ""
+
+#: includes/Abilities.php:85
+msgid "Put the photos in order"
+msgstr ""
+
+#: includes/Abilities.php:85
+msgid "The photos in the order given; those not named keep their order after them."
+msgstr ""
+
+#: includes/Abilities.php:86
+msgid "Alt text, caption, description and link of one or more photos of a gallery. Only what is given changes."
+msgstr ""
+
+#: includes/Abilities.php:86
+msgid "An address that a click on the photo opens instead of the lightbox; empty to take it away."
+msgstr ""
+
+#: includes/Abilities.php:86
+msgid "Texts of photos"
+msgstr ""
+
+#: includes/Abilities.php:87
+msgid "A hidden photo stays in the gallery, with its texts and place, but the site does not show it."
+msgstr ""
+
+#: includes/Abilities.php:87
+msgid "Hide or show photos"
+msgstr ""
+
+#: includes/Abilities.php:88
+msgid "Put photos in a category"
+msgstr ""
+
+#: includes/Abilities.php:88
+msgid "Visitors choose a category to see its photos. The category is made when it is not there yet; with remove, the photos leave it."
+msgstr ""
+
+#: includes/Abilities.php:90
+msgid "Another layout. Each layout remembers its own options."
+msgstr ""
+
+#: includes/Abilities.php:90
+msgid "Change the layout"
+msgstr ""
+
+#: includes/Abilities.php:91
+msgid "Change options"
+msgstr ""
+
+#: includes/Abilities.php:91
+msgid "Options of a gallery by their key, as Layouts and options names them: columns, spaces, colours, effects and the others. Values out of their limits are brought within them."
+msgstr ""
+
+#: includes/Abilities.php:92
+msgid "A design saved in My styles, given to a gallery."
+msgstr ""
+
+#: includes/Abilities.php:92
+msgid "Its id or its name."
+msgstr ""
+
+#: includes/Abilities.php:92
+msgid "Use a style"
+msgstr ""
+
+#: includes/Abilities.php:94 includes/Editor.php:1167
+msgid "Publish"
+msgstr ""
+
+#: includes/Abilities.php:94
+msgid "The draft of a gallery goes on the site. Only when the person asks for it."
+msgstr ""
+
+#: includes/Abilities.php:95
+msgid "Discard the draft"
+msgstr ""
+
+#: includes/Abilities.php:95
+msgid "The changes not published yet go away; the gallery is again as the site shows it."
+msgstr ""
+
+#: includes/Abilities.php:96
+msgid "A draft page that shows the gallery, to open in the page editor. It shows what is published of the gallery."
+msgstr ""
+
+#: includes/Abilities.php:96
+msgid "Create a page with the gallery"
+msgstr ""
+
+#: includes/Abilities.php:97
+msgid "A new name for a gallery."
+msgstr ""
+
+#: includes/Abilities.php:97
+msgid "Rename a gallery"
+msgstr ""
+
+#: includes/Abilities.php:98
+msgid "A copy of a gallery, with its draft."
+msgstr ""
+
+#: includes/Abilities.php:98
+msgid "Duplicate a gallery"
+msgstr ""
+
+#: includes/Abilities.php:99
+msgid "It can be brought back from the trash in the panel. Pages that show it show nothing in its place meanwhile."
+msgstr ""
+
+#: includes/Abilities.php:99
+msgid "Move a gallery to the trash"
+msgstr ""
+
+#: includes/Abilities.php:201
+msgid "This layout is not one of these."
+msgstr ""
+
+#: includes/Abilities.php:320
+msgid "Made with its photos. Publish it, then Create a page, to show it on the site."
+msgstr ""
+
+#: includes/Abilities.php:327
+msgid "None of these is an image of the media library."
+msgstr ""
+
+#: includes/Abilities.php:425
+msgid "The category needs a name."
+msgstr ""
+
+#: includes/Abilities.php:464
+msgid "This layout is not one of those that Layouts and options names."
+msgstr ""
+
+#: includes/Abilities.php:499
+msgid "None of these is an option of the gallery. Layouts and options names them."
+msgstr ""
+
+#. translators: %s: option keys.
+#: includes/Abilities.php:504
+#, php-format
+msgid "Not options that can be changed here: %s"
+msgstr ""
+
+#: includes/Abilities.php:516
+msgid "There is no style with this name in My styles."
+msgstr ""
+
+#: includes/Abilities.php:524
+msgid "Published: the site shows it now."
+msgstr ""
+
+#: includes/Abilities.php:537
+msgid "The draft is gone: the gallery is as the site shows it."
+msgstr ""
+
+#: includes/Abilities.php:563
+msgid "A draft page. The gallery has changes not published yet: the page shows them after Publish."
+msgstr ""
+
+#: includes/Abilities.php:564
+msgid "A draft page: publish it in the page editor."
+msgstr ""
+
+#: includes/Abilities.php:600
+msgid "In the trash. It can be brought back from the panel, in Galleries."
+msgstr ""
+
+#: includes/Abilities.php:611
+msgid "There is no gallery with this id. List galleries gives them."
+msgstr ""
+
+#: includes/Abilities.php:616
+msgid "This is a folder of galleries: photos go in one of its galleries."
+msgstr ""
+
+#: includes/Abilities.php:619
+msgid "The photos of this gallery are not chosen by hand."
+msgstr ""
+
+#: includes/Abilities.php:658
+msgid "Saved in the draft. The site shows it after Publish."
+msgstr ""
+
+#: includes/Abilities.php:658
+msgid "Saved. Nothing is left to publish."
+msgstr ""
+
+#: includes/Abilities.php:671 includes/Editor.php:1306
+msgid "It did not work. Try again."
+msgstr ""
+
+#: includes/Bricks_Element.php:30 includes/Bricks_Element.php:54
+#: includes/Bricks_Element.php:67 includes/Divi_Module.php:32
+#: includes/Divi_Module.php:68 includes/Divi_Module.php:77
+#: includes/Elementor_Widget.php:70 includes/Elementor_Widget.php:74
+msgid "Gallery"
+msgstr ""
+
+#: includes/Bricks_Element.php:50 includes/Divi_Module.php:65
+#: includes/Elementor_Widget.php:67
+msgid "As in the gallery"
+msgstr ""
+
+#: includes/Bricks_Element.php:57 includes/Builders.php:64
+#: includes/Elementor_Widget.php:77 includes/Plugin.php:1112
+msgid "Choose a gallery"
+msgstr ""
+
+#. translators: %s: link to the panel of the galleries.
+#: includes/Bricks_Element.php:66 includes/Divi_Module.php:76
+#, php-format
+msgid "Its photos and texts are changed in %s. What you change below is for this page only."
+msgstr ""
+
+#: includes/Builders.php:130
+msgid "Choose a gallery in the options, or make one in Taselo → Gallery."
+msgstr ""
+
+#: includes/Editor.php:435 includes/Editor.php:1462
+msgid "This gallery has been deleted."
+msgstr ""
+
+#: includes/Editor.php:483 includes/Editor.php:1172
+msgid "Someone else has changed this gallery."
+msgstr ""
+
+#: includes/Editor.php:642 includes/Editor.php:1418
+msgid "New folder"
+msgstr ""
+
+#: includes/Editor.php:642 includes/Editor.php:784 includes/Editor.php:1296
+#: includes/Elementor.php:79 includes/Elementor_Widget.php:92
+#: includes/Plugin.php:282 includes/Plugin.php:1115
+msgid "New gallery"
+msgstr ""
+
+#. translators: %s: name of a gallery.
+#: includes/Editor.php:772
+#, php-format
+msgid "Open %s"
+msgstr ""
+
+#: includes/Editor.php:779 includes/Editor.php:1406 includes/Plugin.php:281
+msgid "Galleries"
+msgstr ""
+
+#: includes/Editor.php:780 includes/Editor.php:1409
+msgid "Photos"
+msgstr ""
+
+#: includes/Editor.php:783
+msgid "Create your first gallery"
+msgstr ""
+
+#: includes/Editor.php:783
+msgid "Open the galleries"
+msgstr ""
+
+#. translators: %d: how many photos have no description
+#: includes/Editor.php:787
+#, php-format
+msgid "%d photo has no description, for who cannot see it and for search engines."
+msgid_plural "%d photos have no description, for who cannot see them and for search engines."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Editor.php:788
+msgid "Add descriptions"
+msgstr ""
+
+#: includes/Editor.php:795
+msgid "What it does"
+msgstr ""
+
+#: includes/Editor.php:798
+msgid "Galleries and photos without limits"
+msgstr ""
+
+#: includes/Editor.php:799
+msgid "Eight layouts, with no gaps"
+msgstr ""
+
+#: includes/Editor.php:800
+msgid "Heights that fit the screen and the words over the photos"
+msgstr ""
+
+#: includes/Editor.php:801
+msgid "All your photos in one large space: add, search, order"
+msgstr ""
+
+#: includes/Editor.php:802
+msgid "Upload folders, .zip and .tar files; add photos from the media library"
+msgstr ""
+
+#: includes/Editor.php:803
+msgid "Lightbox, also for every image of the site"
+msgstr ""
+
+#: includes/Editor.php:804
+msgid "My styles: save a design and use it again"
+msgstr ""
+
+#: includes/Editor.php:805
+msgid "See where each gallery is shown, and edit it from the page"
+msgstr ""
+
+#: includes/Editor.php:806
+msgid "Make one photo larger by dragging it"
+msgstr ""
+
+#: includes/Editor.php:807
+msgid "Five photo colours and five effects"
+msgstr ""
+
+#: includes/Editor.php:808
+msgid "Your video and audio files, and YouTube, Vimeo, Dailymotion and TikTok videos"
+msgstr ""
+
+#: includes/Editor.php:809
+msgid "Categories and “Show more”"
+msgstr ""
+
+#: includes/Editor.php:810
+msgid "Hidden photos: in the gallery, not on the site"
+msgstr ""
+
+#: includes/Editor.php:811
+msgid "Folders, drafts, undo and trash"
+msgstr ""
+
+#: includes/Editor.php:812
+msgid "Import from other gallery plugins"
+msgstr ""
+
+#: includes/Editor.php:813
+msgid "Elementor galleries become Taselo galleries with one click"
+msgstr ""
+
+#: includes/Editor.php:814
+msgid "A module for Divi and an element for Bricks"
+msgstr ""
+
+#: includes/Editor.php:815
+msgid "Sites in more than one language, with WPML or Polylang"
+msgstr ""
+
+#: includes/Editor.php:816
+msgid "AI assistants such as Claude can make and change your galleries"
+msgstr ""
+
+#: includes/Editor.php:998 includes/Editor.php:1010 includes/Editor.php:1610
+msgid "Add to Taselo Gallery"
+msgstr ""
+
+#: includes/Editor.php:999 includes/Yours.php:181
+msgid "All files"
+msgstr ""
+
+#: includes/Editor.php:1000 includes/Yours.php:181
+msgid "Only Taselo Gallery files"
+msgstr ""
+
+#: includes/Editor.php:1130
+msgid "This preview has expired. Reload the panel."
+msgstr ""
+
+#: includes/Editor.php:1164
+msgid "Write the link of a YouTube, Vimeo, Dailymotion or TikTok video, or of a video or audio file."
+msgstr ""
+
+#: includes/Editor.php:1165
+msgid "Published"
+msgstr ""
+
+#: includes/Editor.php:1166
+msgid "Draft saved"
+msgstr ""
+
+#: includes/Editor.php:1168
+msgid "Publish every change by itself"
+msgstr ""
+
+#: includes/Editor.php:1169
+msgid "Off: your site changes only when you choose Publish."
+msgstr ""
+
+#: includes/Editor.php:1170
+msgid "Back to the published version"
+msgstr ""
+
+#: includes/Editor.php:1171
+msgid "The changes since the last Publish will be lost."
+msgstr ""
+
+#: includes/Editor.php:1173
+msgid "Load their version"
+msgstr ""
+
+#: includes/Editor.php:1174
+msgid "Keep mine"
+msgstr ""
+
+#: includes/Editor.php:1175
+msgid "Add a video"
+msgstr ""
+
+#: includes/Editor.php:1176
+msgid "Add a text"
+msgstr ""
+
+#: includes/Editor.php:1177 includes/Plugin.php:394
+msgid "Text"
+msgstr ""
+
+#: includes/Editor.php:1178 includes/Plugin.php:409
+msgid "Title"
+msgstr ""
+
+#: includes/Editor.php:1179
+msgid "Button"
+msgstr ""
+
+#: includes/Editor.php:1180 includes/Plugin.php:393 includes/Plugin.php:403
+msgid "Background"
+msgstr ""
+
+#: includes/Editor.php:1181
+msgid "Colour of the text"
+msgstr ""
+
+#: includes/Editor.php:1182
+msgid "Position of the text"
+msgstr ""
+
+#: includes/Editor.php:1183
+msgid "Bold"
+msgstr ""
+
+#: includes/Editor.php:1184
+msgid "Italic"
+msgstr ""
+
+#. translators: written where a link is added with no words chosen; the visitor replaces it.
+#: includes/Editor.php:1186
+msgid "words"
+msgstr ""
+
+#: includes/Editor.php:1187
+msgid "Top left"
+msgstr ""
+
+#: includes/Editor.php:1188
+msgid "Top centre"
+msgstr ""
+
+#: includes/Editor.php:1189
+msgid "Top right"
+msgstr ""
+
+#: includes/Editor.php:1190
+msgid "Middle left"
+msgstr ""
+
+#: includes/Editor.php:1191
+msgid "Middle right"
+msgstr ""
+
+#: includes/Editor.php:1192
+msgid "Bottom left"
+msgstr ""
+
+#: includes/Editor.php:1193
+msgid "Bottom centre"
+msgstr ""
+
+#: includes/Editor.php:1194
+msgid "Bottom right"
+msgstr ""
+
+#: includes/Editor.php:1195
+msgid "Outline"
+msgstr ""
+
+#: includes/Editor.php:1196
+msgid "Style of the button"
+msgstr ""
+
+#: includes/Editor.php:1197 includes/Plugin.php:993 includes/Plugin.php:1589
+msgid "Play"
+msgstr ""
+
+#: includes/Editor.php:1198 includes/Plugin.php:994 includes/Plugin.php:1589
+msgid "Pause"
+msgstr ""
+
+#. translators: where a video or audio file is, along its length.
+#: includes/Editor.php:1200 includes/Plugin.php:455
+msgid "Position"
+msgstr ""
+
+#: includes/Editor.php:1201
+msgid "Middle"
+msgstr ""
+
+#: includes/Editor.php:1202
+msgid "Side of the text"
+msgstr ""
+
+#: includes/Editor.php:1203
+msgid "Left side"
+msgstr ""
+
+#: includes/Editor.php:1204
+msgid "Right side"
+msgstr ""
+
+#: includes/Editor.php:1205
+msgid "Words on the tile"
+msgstr ""
+
+#: includes/Editor.php:1206
+msgid "Over the cover, such as what the video shows or a message. They make way while it plays."
+msgstr ""
+
+#: includes/Editor.php:1207
+msgid "Darken the cover"
+msgstr ""
+
+#: includes/Editor.php:1208
+msgid "Filled"
+msgstr ""
+
+#: includes/Editor.php:1209
+msgid "Colour of the button"
+msgstr ""
+
+#: includes/Editor.php:1210
+msgid "Darken the photo"
+msgstr ""
+
+#: includes/Editor.php:1211
+msgid "Photo behind the text"
+msgstr ""
+
+#: includes/Editor.php:1212
+msgid "Size of the title"
+msgstr ""
+
+#: includes/Editor.php:1213
+msgid "Font of the title"
+msgstr ""
+
+#: includes/Editor.php:1214
+msgid "Of the text"
+msgstr ""
+
+#: includes/Editor.php:1215
+msgid "Of the headings"
+msgstr ""
+
+#: includes/Editor.php:1216 includes/Plugin.php:339
+msgid "Start"
+msgstr ""
+
+#: includes/Editor.php:1217 includes/Plugin.php:340
+msgid "Centre"
+msgstr ""
+
+#: includes/Editor.php:1218
+msgid "Text removed. You can undo it."
+msgstr ""
+
+#: includes/Editor.php:1219
+msgid "Write a title or a text: until then it is not shown."
+msgstr ""
+
+#: includes/Editor.php:1220
+msgid "Without a button, the link is on the title."
+msgstr ""
+
+#: includes/Editor.php:1221
+msgid "The tile grows with its text. A long text goes from side to side."
+msgstr ""
+
+#: includes/Editor.php:1222
+msgid "The layout in use does not show texts."
+msgstr ""
+
+#: includes/Editor.php:1223
+msgid "With only one cover, texts are not shown."
+msgstr ""
+
+#: includes/Editor.php:1224
+msgid "In any order, a text stays after the same number of photos. When visitors choose a category, it is hidden unless it is in that category."
+msgstr ""
+
+#: includes/Editor.php:1225 includes/Plugin.php:332 includes/Plugin.php:420
+msgid "Photo colour"
+msgstr ""
+
+#: includes/Editor.php:1226
+msgid "As the gallery"
+msgstr ""
+
+#: includes/Editor.php:1227
+msgid "The file does not change."
+msgstr ""
+
+#: includes/Editor.php:1228
+msgid "Own CSS"
+msgstr ""
+
+#: includes/Editor.php:1229
+msgid "For who knows CSS. It changes this gallery only."
+msgstr ""
+
+#: includes/Editor.php:1230
+msgid "Some names: .tsl-gal__fig is a photo, .tsl-gal__cap a caption, .tsl-gal__heading the title. Rules without a name are for the whole gallery."
+msgstr ""
+
+#: includes/Editor.php:1231
+msgid "Open and closed curly brackets are not the same number."
+msgstr ""
+
+#: includes/Editor.php:1232
+msgid "Video link"
+msgstr ""
+
+#: includes/Editor.php:1233
+msgid "Add"
+msgstr ""
+
+#: includes/Editor.php:1236
+msgid "YouTube, Vimeo, Dailymotion or TikTok. The cover comes from there once, and stays on your site."
+msgstr ""
+
+#: includes/Editor.php:1237
+msgid "Categories"
+msgstr ""
+
+#: includes/Editor.php:1238
+msgid "Visitors use them to see only some photos."
+msgstr ""
+
+#: includes/Editor.php:1239
+msgid "New category"
+msgstr ""
+
+#: includes/Editor.php:1240
+msgid "Name of the category"
+msgstr ""
+
+#. translators: %s: name of a category.
+#: includes/Editor.php:1242
+#, php-format
+msgid "Choose the photos of: %s"
+msgstr ""
+
+#: includes/Editor.php:1243
+msgid "Done"
+msgstr ""
+
+#: includes/Editor.php:1244
+msgid "Bring back"
+msgstr ""
+
+#: includes/Editor.php:1245
+msgid "Trash"
+msgstr ""
+
+#: includes/Editor.php:1246
+msgid "Delete"
+msgstr ""
+
+#: includes/Editor.php:1247
+msgid "Duplicate"
+msgstr ""
+
+#: includes/Editor.php:1248
+msgid "What will it show?"
+msgstr ""
+
+#: includes/Editor.php:1249
+msgid "Upload them, or choose them from your photos."
+msgstr ""
+
+#: includes/Editor.php:1250
+msgid "Continue"
+msgstr ""
+
+#: includes/Editor.php:1251
+msgid "Move"
+msgstr ""
+
+#: includes/Editor.php:1252
+msgid "3 wide"
+msgstr ""
+
+#: includes/Editor.php:1253
+msgid "3 high"
+msgstr ""
+
+#: includes/Editor.php:1254
+msgid "3 wide, 2 high"
+msgstr ""
+
+#: includes/Editor.php:1255
+msgid "2 wide, 3 high"
+msgstr ""
+
+#: includes/Editor.php:1256
+msgid "3 wide, 3 high"
+msgstr ""
+
+#: includes/Editor.php:1257
+msgid "This layout sizes every photo itself. To make one larger, choose Grid, Bento or Masonry."
+msgstr ""
+
+#: includes/Editor.php:1258
+msgid "With Captions set to Below, every photo has the same size. To make one larger, choose another place for the captions."
+msgstr ""
+
+#: includes/Editor.php:1259
+msgid "Or drag a side of the photo in the preview: here its height comes from the photo, so only the width changes, up to 2 columns."
+msgstr ""
+
+#: includes/Editor.php:1260
+msgid "Or drag a corner or a side of the photo in the preview, up to 3 columns wide and 3 rows high. The photos around it fill the space; on a phone it is never wider than the screen."
+msgstr ""
+
+#: includes/Editor.php:1261
+msgid "Previous item"
+msgstr ""
+
+#: includes/Editor.php:1262
+msgid "Next item"
+msgstr ""
+
+#: includes/Editor.php:1263
+msgid "Replace"
+msgstr ""
+
+#: includes/Editor.php:1264
+msgid "Replace the photo"
+msgstr ""
+
+#: includes/Editor.php:1265
+msgid "Another file in its place, with the same texts and settings."
+msgstr ""
+
+#: includes/Editor.php:1266
+msgid "This photo is in the gallery already."
+msgstr ""
+
+#: includes/Editor.php:1267
+msgid "Photo replaced. You can undo it."
+msgstr ""
+
+#. translators: 1: number of the photo, 2: all the photos.
+#: includes/Editor.php:1269
+#, php-format
+msgid "Item %1$d of %2$d"
+msgstr ""
+
+#. translators: %s: name of a setting.
+#: includes/Editor.php:1271
+#, php-format
+msgid "Back to how it was: %s"
+msgstr ""
+
+#: includes/Editor.php:1272
+msgid "Back to how it was"
+msgstr ""
+
+#: includes/Editor.php:1273
+msgid "Hidden from the site. It stays in the gallery."
+msgstr ""
+
+#: includes/Editor.php:1274
+msgid "Shown on the site again."
+msgstr ""
+
+#: includes/Editor.php:1275
+msgid "Show on the site"
+msgstr ""
+
+#: includes/Editor.php:1276
+msgid "Hide from the site"
+msgstr ""
+
+#: includes/Editor.php:1277
+msgid "They stay in the gallery: only visitors do not see them."
+msgstr ""
+
+#: includes/Editor.php:1278
+msgid "Hidden from the site"
+msgstr ""
+
+#: includes/Editor.php:1279
+msgid "Shown on the site"
+msgstr ""
+
+#: includes/Editor.php:1280
+msgid "Off: visitors do not see it, and it stays here with its texts."
+msgstr ""
+
+#: includes/Editor.php:1281
+msgid "Remove from the gallery (Backspace)"
+msgstr ""
+
+#: includes/Editor.php:1282
+msgid "Lighter copy"
+msgstr ""
+
+#. translators: %s: name of the original file.
+#: includes/Editor.php:1284
+#, php-format
+msgid "Made by your browser: the original, %s, was too big for the server and stays in your media library."
+msgstr ""
+
+#: includes/Editor.php:1285
+msgid "Photos too big for your server"
+msgstr ""
+
+#: includes/Editor.php:1286
+msgid "When the server cannot open a photo, your browser makes a lighter copy for the gallery. The original stays in your media library."
+msgstr ""
+
+#: includes/Editor.php:1287
+msgid "Lighter copy: 2560 pixels"
+msgstr ""
+
+#: includes/Editor.php:1288
+msgid "As WordPress does with large photos. Fast pages."
+msgstr ""
+
+#: includes/Editor.php:1289
+msgid "Sharper copy: 3840 pixels"
+msgstr ""
+
+#: includes/Editor.php:1290
+msgid "For big screens. Pages load more."
+msgstr ""
+
+#. translators: 1: number of the photo being prepared, 2: all of them.
+#: includes/Editor.php:1292
+#, php-format
+msgid "Preparing %1$d of %2$d"
+msgstr ""
+
+#: includes/Editor.php:1293 includes/Elementor.php:77
+msgid "Create the gallery"
+msgstr ""
+
+#: includes/Editor.php:1294
+msgid "Rename"
+msgstr ""
+
+#: includes/Editor.php:1297
+msgid "Search galleries"
+msgstr ""
+
+#. translators: %s: name of a gallery.
+#: includes/Editor.php:1299
+#, php-format
+msgid "Actions for %s"
+msgstr ""
+
+#. translators: %s: name of a gallery.
+#: includes/Editor.php:1301
+#, php-format
+msgid "%s is ready. You can change its name now."
+msgstr ""
+
+#. translators: %s: name of a gallery.
+#: includes/Editor.php:1303
+#, php-format
+msgid "%s is in the trash. Blocks that show it now show nothing."
+msgstr ""
+
+#. translators: %s: name of a gallery.
+#: includes/Editor.php:1305
+#, php-format
+msgid "%s is back."
+msgstr ""
+
+#: includes/Editor.php:1307
+msgid "Delete for good"
+msgstr ""
+
+#: includes/Editor.php:1308
+msgid "Select"
+msgstr ""
+
+#: includes/Editor.php:1309
+msgid "Select all"
+msgstr ""
+
+#. translators: %d: number of photos.
+#: includes/Editor.php:1311
+#, php-format
+msgid "%d selected"
+msgstr ""
+
+#: includes/Editor.php:1312
+msgid "Lightbox for every image of the site"
+msgstr ""
+
+#: includes/Editor.php:1313
+msgid "The photos in your posts and pages open in the lightbox with a click, as in a gallery. Your posts do not change."
+msgstr ""
+
+#: includes/Editor.php:1314
+msgid "If Taselo Gallery is deleted"
+msgstr ""
+
+#: includes/Editor.php:1315
+msgid "Keep the galleries"
+msgstr ""
+
+#: includes/Editor.php:1316
+msgid "Delete them too"
+msgstr ""
+
+#: includes/Editor.php:1317
+msgid "They come back if you install it again."
+msgstr ""
+
+#: includes/Editor.php:1318
+msgid "For good, with their styles, drafts and trash."
+msgstr ""
+
+#. translators: %d: number of galleries.
+#: includes/Editor.php:1320
+#, php-format
+msgid "Deleting the plugin will also delete all the galleries (now %d), with their styles, drafts and trash, for good. The photos of your media library stay."
+msgstr ""
+
+#: includes/Editor.php:1321
+msgid "Size in the layout"
+msgstr ""
+
+#: includes/Editor.php:1322
+msgid "As the others"
+msgstr ""
+
+#: includes/Editor.php:1323
+msgid "Wide"
+msgstr ""
+
+#: includes/Editor.php:1324
+msgid "Tall"
+msgstr ""
+
+#: includes/Editor.php:1325 includes/Plugin.php:336 includes/Plugin.php:405
+msgid "Large"
+msgstr ""
+
+#: includes/Editor.php:1326 includes/Plugin.php:334 includes/Plugin.php:405
+msgid "Small"
+msgstr ""
+
+#: includes/Editor.php:1327 includes/Plugin.php:335 includes/Plugin.php:405
+msgid "Medium"
+msgstr ""
+
+#: includes/Editor.php:1328
+msgid "The photos around it fill the space. On a phone with one column it has no more than that column."
+msgstr ""
+
+#: includes/Editor.php:1329
+msgid "Choose one or more photos"
+msgstr ""
+
+#: includes/Editor.php:1330
+msgid "Move to the beginning"
+msgstr ""
+
+#: includes/Editor.php:1331
+msgid "Move to the end"
+msgstr ""
+
+#: includes/Editor.php:1332 includes/Editor.php:1541
+msgid "Remove from the gallery"
+msgstr ""
+
+#: includes/Editor.php:1333
+msgid "Removed photos stay in your media library."
+msgstr ""
+
+#: includes/Editor.php:1334
+msgid "Show more photos"
+msgstr ""
+
+#: includes/Editor.php:1335
+msgid "Add to a category"
+msgstr ""
+
+#: includes/Editor.php:1336
+msgid "Address"
+msgstr ""
+
+#: includes/Editor.php:1337
+msgid "Saved"
+msgstr ""
+
+#: includes/Editor.php:1338
+msgid "Saving…"
+msgstr ""
+
+#: includes/Editor.php:1339
+msgid "Not saved"
+msgstr ""
+
+#: includes/Editor.php:1340
+msgid "Try again"
+msgstr ""
+
+#: includes/Editor.php:1341
+msgid "Undo"
+msgstr ""
+
+#: includes/Editor.php:1342
+msgid "Hide the options"
+msgstr ""
+
+#: includes/Editor.php:1343
+msgid "Show the options"
+msgstr ""
+
+#: includes/Editor.php:1344
+msgid "Loading…"
+msgstr ""
+
+#. translators: %s: name of a layout.
+#: includes/Editor.php:1346
+#, php-format
+msgid "Options: %s"
+msgstr ""
+
+#: includes/Editor.php:1347
+msgid "Default values"
+msgstr ""
+
+#: includes/Editor.php:1348
+msgid "Greyed layouts are for another screen: choose that screen at the top to use them."
+msgstr ""
+
+#: includes/Editor.php:1349
+msgid "Changed"
+msgstr ""
+
+#: includes/Editor.php:1350
+msgid "My styles"
+msgstr ""
+
+#: includes/Editor.php:1351
+msgid "My style"
+msgstr ""
+
+#: includes/Editor.php:1352
+msgid "Search styles"
+msgstr ""
+
+#: includes/Editor.php:1353
+msgid "No style has this name."
+msgstr ""
+
+#: includes/Editor.php:1354
+msgid "Save the design of this gallery as a style, to use it in others."
+msgstr ""
+
+#: includes/Editor.php:1355
+msgid "Save as a style"
+msgstr ""
+
+#: includes/Editor.php:1356
+msgid "Update with this design"
+msgstr ""
+
+#. translators: %s: name of a style.
+#: includes/Editor.php:1358
+#, php-format
+msgid "Update %s"
+msgstr ""
+
+#. translators: %s: name of a style.
+#: includes/Editor.php:1360
+#, php-format
+msgid "%s has been updated."
+msgstr ""
+
+#. translators: %s: name of a style.
+#: includes/Editor.php:1362
+#, php-format
+msgid "%s has been deleted. Your galleries do not change."
+msgstr ""
+
+#: includes/Editor.php:1363
+msgid "Name of the style"
+msgstr ""
+
+#: includes/Editor.php:1364
+msgid "Not in this layout"
+msgstr ""
+
+#: includes/Editor.php:1365
+msgid "Change layout"
+msgstr ""
+
+#: includes/Editor.php:1366
+msgid "Not on any page"
+msgstr ""
+
+#: includes/Editor.php:1367
+msgid "How to see them"
+msgstr ""
+
+#: includes/Editor.php:1368
+msgid "List"
+msgstr ""
+
+#: includes/Editor.php:1369
+msgid "Publishing"
+msgstr ""
+
+#: includes/Editor.php:1370
+msgid "Text tile"
+msgstr ""
+
+#: includes/Editor.php:1371
+msgid "Link and button"
+msgstr ""
+
+#: includes/Editor.php:1372
+msgid "Look"
+msgstr ""
+
+#: includes/Editor.php:1373
+msgid "Sharing"
+msgstr ""
+
+#: includes/Editor.php:1374
+msgid "Other gallery plugins have galleries on this site."
+msgstr ""
+
+#. translators: %s: name of another gallery plugin
+#: includes/Editor.php:1376
+#, php-format
+msgid "%s has galleries on this site."
+msgstr ""
+
+#: includes/Editor.php:1377
+msgid "Size and categories"
+msgstr ""
+
+#: includes/Editor.php:1378
+msgid "This choice does not suit this layout, so the page shows the first one. Your choice is kept for the other layouts."
+msgstr ""
+
+#: includes/Editor.php:1379
+msgid "This effect does not suit this layout, so it shows none here. Your choice is kept for the other layouts."
+msgstr ""
+
+#: includes/Editor.php:1380
+msgid "This layout has no tiles to hover over, so it shows no effect. Your choice is kept for the other layouts."
+msgstr ""
+
+#: includes/Editor.php:1381
+msgid "Every layout remembers its own options."
+msgstr ""
+
+#. translators: %s: file name.
+#: includes/Editor.php:1383
+#, php-format
+msgid "Uploading %s"
+msgstr ""
+
+#. translators: %s: file name.
+#: includes/Editor.php:1385
+#, php-format
+msgid "Preparing %s…"
+msgstr ""
+
+#. translators: %d: number of files.
+#: includes/Editor.php:1387
+#, php-format
+msgid "Files added: %d"
+msgstr ""
+
+#: includes/Editor.php:1388
+msgid "The connection was interrupted."
+msgstr ""
+
+#: includes/Editor.php:1389
+msgid "Only photos, videos and audio can go in a gallery."
+msgstr ""
+
+#. translators: 1: size of the file, 2: largest size allowed.
+#: includes/Editor.php:1391
+#, php-format
+msgid "It is %1$s, and this site takes files up to %2$s."
+msgstr ""
+
+#: includes/Editor.php:1392
+msgid "This site could not prepare it: it may have too many pixels."
+msgstr ""
+
+#. translators: %s: file names.
+#: includes/Editor.php:1394
+#, php-format
+msgid "Too large for this site, so a smaller copy was added: %s"
+msgstr ""
+
+#: includes/Editor.php:1395
+msgid "Getting the cover of the video…"
+msgstr ""
+
+#: includes/Editor.php:1396
+msgid "The cover could not be found. You can choose one yourself."
+msgstr ""
+
+#: includes/Editor.php:1397
+msgid "Expand the panel"
+msgstr ""
+
+#: includes/Editor.php:1398
+msgid "Reduce the panel"
+msgstr ""
+
+#: includes/Editor.php:1399
+msgid "Back to WordPress"
+msgstr ""
+
+#: includes/Editor.php:1400
+msgid "Redo"
+msgstr ""
+
+#: includes/Editor.php:1401
+msgid "Computer"
+msgstr ""
+
+#: includes/Editor.php:1402
+msgid "Tablet"
+msgstr ""
+
+#: includes/Editor.php:1403
+msgid "Phone"
+msgstr ""
+
+#: includes/Editor.php:1404
+msgid "Preview size"
+msgstr ""
+
+#: includes/Editor.php:1405
+msgid "Preview"
+msgstr ""
+
+#: includes/Editor.php:1407 includes/Plugin.php:283
+msgid "Name of this gallery"
+msgstr ""
+
+#: includes/Editor.php:1408
+msgid "Design"
+msgstr ""
+
+#: includes/Editor.php:1411
+msgid "Use it"
+msgstr ""
+
+#: includes/Editor.php:1413 includes/Elementor.php:85
+msgid "Cancel"
+msgstr ""
+
+#: includes/Editor.php:1415
+msgid "This text may be hard to read on this background."
+msgstr ""
+
+#: includes/Editor.php:1417 includes/Elementor.php:76
+msgid "Choose the photos"
+msgstr ""
+
+#. translators: %d: how many
+#: includes/Editor.php:1420
+#, php-format
+msgid "Galleries: %d"
+msgstr ""
+
+#: includes/Editor.php:1421
+msgid "Not published yet"
+msgstr ""
+
+#: includes/Editor.php:1422
+msgid "Empty"
+msgstr ""
+
+#. translators: %d: number of photos.
+#. translators: %d: number of photos
+#: includes/Editor.php:1424 includes/Plugin.php:1388
+#, php-format
+msgid "%d photo"
+msgid_plural "%d photos"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of photos.
+#: includes/Editor.php:1426
+#, php-format
+msgid "%d photos"
+msgstr ""
+
+#. translators: %d: number of videos.
+#. translators: %d: number of videos
+#: includes/Editor.php:1428 includes/Plugin.php:1390
+#, php-format
+msgid "%d video"
+msgid_plural "%d videos"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of videos.
+#: includes/Editor.php:1430
+#, php-format
+msgid "%d videos"
+msgstr ""
+
+#. translators: %d: number of audio files.
+#: includes/Editor.php:1432
+#, php-format
+msgid "%d audio file"
+msgstr ""
+
+#. translators: %d: number of audio files.
+#: includes/Editor.php:1434
+#, php-format
+msgid "%d audio files"
+msgstr ""
+
+#. translators: %d: number of texts between the photos.
+#: includes/Editor.php:1436
+#, php-format
+msgid "%d text"
+msgstr ""
+
+#. translators: %d: number of texts between the photos.
+#: includes/Editor.php:1438
+#, php-format
+msgid "%d texts"
+msgstr ""
+
+#. translators: 1: gallery, 2: its position, 3: how many there are
+#: includes/Editor.php:1440
+#, php-format
+msgid "%1$s: %2$d of %3$d"
+msgstr ""
+
+#. translators: %s: name of a gallery
+#: includes/Editor.php:1442
+#, php-format
+msgid "%s is no longer in this folder."
+msgstr ""
+
+#: includes/Editor.php:1443
+msgid "Add galleries"
+msgstr ""
+
+#: includes/Editor.php:1444
+msgid "Photos go in a gallery. Open one of this folder, or create a new one."
+msgstr ""
+
+#: includes/Editor.php:1445
+msgid "Keeps galleries in order"
+msgstr ""
+
+#: includes/Editor.php:1446
+msgid "Photos, videos and audio"
+msgstr ""
+
+#: includes/Editor.php:1447
+msgid "A folder keeps several galleries together here, in the panel: add them, or create a new one."
+msgstr ""
+
+#: includes/Editor.php:1448
+msgid "Select something first."
+msgstr ""
+
+#: includes/Editor.php:1449
+msgid "Select none"
+msgstr ""
+
+#: includes/Editor.php:1450
+msgid "Add to a folder"
+msgstr ""
+
+#. translators: %d: how many
+#: includes/Editor.php:1452
+#, php-format
+msgid "Galleries added: %d"
+msgstr ""
+
+#. translators: %d: how many
+#: includes/Editor.php:1454
+#, php-format
+msgid "Galleries taken out of the folder: %d"
+msgstr ""
+
+#. translators: %d: how many
+#: includes/Editor.php:1456
+#, php-format
+msgid "In the trash: %d. Blocks that show them now show nothing."
+msgstr ""
+
+#. translators: %d: how many
+#: includes/Editor.php:1458
+#, php-format
+msgid "Brought back: %d"
+msgstr ""
+
+#. translators: %d: how many
+#: includes/Editor.php:1460
+#, php-format
+msgid "Delete for good? This cannot be undone. Galleries and folders: %d"
+msgstr ""
+
+#: includes/Editor.php:1461
+msgid "This HEIC photo could not be turned into JPEG, neither here nor by the site, and most browsers cannot show it. Open this panel in another browser, or export the photo as JPEG."
+msgstr ""
+
+#: includes/Editor.php:1463
+msgid "Back to the galleries"
+msgstr ""
+
+#: includes/Editor.php:1464
+msgid "Import"
+msgstr ""
+
+#. translators: %s: name of a plugin.
+#: includes/Editor.php:1466
+#, php-format
+msgid "Import from %s"
+msgstr ""
+
+#: includes/Editor.php:1467
+msgid "Import from another plugin"
+msgstr ""
+
+#: includes/Editor.php:1468
+msgid "Import from"
+msgstr ""
+
+#: includes/Editor.php:1469
+msgid "Already here"
+msgstr ""
+
+#: includes/Editor.php:1470
+msgid "Private"
+msgstr ""
+
+#: includes/Editor.php:1471
+msgid "To be finished"
+msgstr ""
+
+#. translators: %d: number of photos.
+#: includes/Editor.php:1473
+#, php-format
+msgid "Hidden photos: %d"
+msgstr ""
+
+#. translators: %s: name of a gallery.
+#: includes/Editor.php:1475
+#, php-format
+msgid "Importing %s…"
+msgstr ""
+
+#. translators: 1: photos copied so far, 2: how many photos there are.
+#: includes/Editor.php:1477
+#, php-format
+msgid "Photos: %1$d of %2$d"
+msgstr ""
+
+#: includes/Editor.php:1478
+msgid "Import finished"
+msgstr ""
+
+#: includes/Editor.php:1479
+msgid "Import stopped"
+msgstr ""
+
+#: includes/Editor.php:1480
+msgid "What has arrived stays. Start the import again to go on from there."
+msgstr ""
+
+#. translators: 1: number of galleries, 2: number of photos, 3: number of albums.
+#: includes/Editor.php:1482
+#, php-format
+msgid "Galleries: %1$d. Photos: %2$d. Folders: %3$d."
+msgstr ""
+
+#. translators: %d: number of photos.
+#: includes/Editor.php:1484
+#, php-format
+msgid "Photos not imported: %d"
+msgstr ""
+
+#. translators: %d: number of photos.
+#: includes/Editor.php:1486
+#, php-format
+msgid "Hidden photos, kept hidden: %d"
+msgstr ""
+
+#. translators: 1: name of a plugin, 2: "the pages with its shortcodes" or "the pages with its shortcodes and blocks".
+#: includes/Editor.php:1488
+#, php-format
+msgid "Look at the galleries first. Then you can turn %1$s off: %2$s will show these galleries. Do not delete its photos until you have checked your pages."
+msgstr ""
+
+#. translators: 1: name of a plugin, 2: "the pages with its shortcodes" or "the pages with its shortcodes and blocks".
+#: includes/Editor.php:1490
+#, php-format
+msgid "%1$s is off: %2$s show these galleries now. Do not delete its photos until you have checked your pages."
+msgstr ""
+
+#. translators: %d: number of captions and descriptions.
+#: includes/Editor.php:1492
+#, php-format
+msgid "Texts that stay out: %d"
+msgstr ""
+
+#: includes/Editor.php:1493
+msgid "A photo has one caption and one description, those of the media library. The ones it already had stay."
+msgstr ""
+
+#: includes/Editor.php:1494
+msgid "Not imported"
+msgstr ""
+
+#. translators: %d: number of videos and audio files.
+#: includes/Editor.php:1496
+#, php-format
+msgid "Videos and audio: %d"
+msgstr ""
+
+#: includes/Editor.php:1497
+msgid "This folder is empty"
+msgstr ""
+
+#: includes/Editor.php:1498
+msgid "Drop photos here"
+msgstr ""
+
+#. translators: 1: photos uploaded so far, 2: how many photos there are.
+#: includes/Editor.php:1500
+#, php-format
+msgid "Uploading %1$d of %2$d"
+msgstr ""
+
+#. translators: %s: file name.
+#: includes/Editor.php:1502
+#, php-format
+msgid "%s could not be uploaded."
+msgstr ""
+
+#: includes/Editor.php:1503
+msgid "Nothing to show yet"
+msgstr ""
+
+#: includes/Editor.php:1504
+msgid "Everything in it is hidden from the site."
+msgstr ""
+
+#: includes/Editor.php:1505
+msgid "This layout does not show texts: add photos, or choose another layout."
+msgstr ""
+
+#: includes/Editor.php:1506
+msgid "Add photos, videos or texts in Items to see it here."
+msgstr ""
+
+#: includes/Editor.php:1507
+msgid "Go to Items"
+msgstr ""
+
+#. translators: %d: number of photos.
+#: includes/Editor.php:1509
+#, php-format
+msgid "%d without a description"
+msgstr ""
+
+#: includes/Editor.php:1510
+msgid "Descriptions help people who use a screen reader, and search engines."
+msgstr ""
+
+#: includes/Editor.php:1511
+msgid "Show the first"
+msgstr ""
+
+#: includes/Editor.php:1512
+msgid "Web address"
+msgstr ""
+
+#: includes/Editor.php:1513
+msgid "Back to the published version?"
+msgstr ""
+
+#: includes/Editor.php:1514
+msgid "Write the texts"
+msgstr ""
+
+#: includes/Editor.php:1515
+msgid "To the start"
+msgstr ""
+
+#: includes/Editor.php:1516
+msgid "To the end"
+msgstr ""
+
+#: includes/Editor.php:1517
+msgid "Write them all"
+msgstr ""
+
+#: includes/Editor.php:1518
+msgid "One caption for all of them"
+msgstr ""
+
+#: includes/Editor.php:1519
+msgid "Give it to all"
+msgstr ""
+
+#: includes/Editor.php:1520
+msgid "No description"
+msgstr ""
+
+#. translators: 1: photo number, 2: description of the photo.
+#: includes/Editor.php:1522
+#, php-format
+msgid "Photo %1$d: %2$s"
+msgstr ""
+
+#: includes/Editor.php:1523
+msgid "Choose an item to edit it. Drag to change the order. Click it twice to see it in the lightbox."
+msgstr ""
+
+#: includes/Editor.php:1524
+msgid "Important point"
+msgstr ""
+
+#: includes/Editor.php:1525
+msgid "Click the face or the dish: that part is never cut off. Near the middle, a side or a corner it snaps there; hold Alt to place it freely."
+msgstr ""
+
+#: includes/Editor.php:1526
+msgid "Left to right"
+msgstr ""
+
+#: includes/Editor.php:1527
+msgid "Top to bottom"
+msgstr ""
+
+#: includes/Editor.php:1528
+msgid "Description (alt text)"
+msgstr ""
+
+#: includes/Editor.php:1529
+msgid "What does the image show?"
+msgstr ""
+
+#: includes/Editor.php:1530 includes/Plugin.php:416
+msgid "Caption"
+msgstr ""
+
+#: includes/Editor.php:1531
+msgid "Optional"
+msgstr ""
+
+#: includes/Editor.php:1532
+msgid "Link"
+msgstr ""
+
+#: includes/Editor.php:1533
+msgid "Opens this page instead of the photo."
+msgstr ""
+
+#: includes/Editor.php:1534
+msgid "Open in a new tab"
+msgstr ""
+
+#: includes/Editor.php:1535
+msgid "Choose"
+msgstr ""
+
+#: includes/Editor.php:1536
+msgid "Remove"
+msgstr ""
+
+#: includes/Editor.php:1537
+msgid "Move up"
+msgstr ""
+
+#: includes/Editor.php:1538
+msgid "Move down"
+msgstr ""
+
+#: includes/Editor.php:1539
+msgid "Move back one place"
+msgstr ""
+
+#: includes/Editor.php:1540
+msgid "Move forward one place"
+msgstr ""
+
+#: includes/Editor.php:1542
+msgid "Photo removed. You can undo it."
+msgstr ""
+
+#: includes/Editor.php:1543
+msgid "Cover"
+msgstr ""
+
+#: includes/Editor.php:1544
+msgid "Folder"
+msgstr ""
+
+#. translators: %d: number of photos.
+#: includes/Editor.php:1546 includes/Plugin.php:990
+#, php-format
+msgid "Photos: %d"
+msgstr ""
+
+#. translators: %d: number of items (photos, videos, texts…).
+#: includes/Editor.php:1548
+#, php-format
+msgid "Items: %d"
+msgstr ""
+
+#: includes/Editor.php:1549
+msgid "Size of the items"
+msgstr ""
+
+#: includes/Editor.php:1550
+msgid "In pixels"
+msgstr ""
+
+#: includes/Editor.php:1551 includes/Plugin.php:412
+msgid "Classic"
+msgstr ""
+
+#: includes/Editor.php:1552
+msgid "Moving"
+msgstr ""
+
+#: includes/Editor.php:1553
+msgid "Your photos"
+msgstr ""
+
+#: includes/Editor.php:1554
+msgid "All galleries"
+msgstr ""
+
+#: includes/Editor.php:1555
+msgid "Search title, caption, alt text or category"
+msgstr ""
+
+#: includes/Editor.php:1556
+msgid "In this gallery"
+msgstr ""
+
+#. translators: %s: names of the galleries a photo is in.
+#: includes/Editor.php:1558
+#, php-format
+msgid "In: %s"
+msgstr ""
+
+#. translators: %d: number of photos, more than one.
+#: includes/Editor.php:1560
+#, php-format
+msgid "Add %d photos"
+msgstr ""
+
+#: includes/Editor.php:1561
+msgid "Add 1 photo"
+msgstr ""
+
+#: includes/Editor.php:1562
+msgid "Show more"
+msgstr ""
+
+#: includes/Editor.php:1563
+msgid "No photos yet. Those you upload here, and those in your galleries, will be here."
+msgstr ""
+
+#: includes/Editor.php:1564
+msgid "Other media library photos"
+msgstr ""
+
+#: includes/Editor.php:1565
+msgid "Making the photos lighter…"
+msgstr ""
+
+#: includes/Editor.php:1566
+msgid "Change"
+msgstr ""
+
+#: includes/Editor.php:1567
+msgid "More"
+msgstr ""
+
+#: includes/Editor.php:1568
+msgid "Categories and search"
+msgstr ""
+
+#: includes/Editor.php:1569
+msgid "draft"
+msgstr ""
+
+#. translators: %s: title of a page.
+#: includes/Editor.php:1571
+#, php-format
+msgid "On: %s"
+msgstr ""
+
+#. translators: %d: number of pages.
+#: includes/Editor.php:1573
+#, php-format
+msgid "+%d more"
+msgstr ""
+
+#. translators: %s: name of a gallery.
+#: includes/Editor.php:1575
+#, php-format
+msgid "Move %s to the trash?"
+msgstr ""
+
+#: includes/Editor.php:1576
+msgid "These pages show it. After this they show nothing in its place, until you bring it back from the trash."
+msgstr ""
+
+#: includes/Editor.php:1577
+msgid "Move to the trash"
+msgstr ""
+
+#: includes/Editor.php:1578
+msgid "Columns"
+msgstr ""
+
+#: includes/Editor.php:1579 includes/Plugin.php:367
+msgid "Row height"
+msgstr ""
+
+#: includes/Editor.php:1580
+msgid "Space between the items"
+msgstr ""
+
+#: includes/Editor.php:1581
+msgid "More for this item"
+msgstr ""
+
+#: includes/Editor.php:1582
+msgid "What it shows"
+msgstr ""
+
+#: includes/Editor.php:1583
+msgid "How it moves"
+msgstr ""
+
+#: includes/Editor.php:1584
+msgid "Videos"
+msgstr ""
+
+#: includes/Editor.php:1585
+msgid "Share menu"
+msgstr ""
+
+#: includes/Editor.php:1586
+msgid "Add items first"
+msgstr ""
+
+#: includes/Editor.php:1587
+msgid "Items"
+msgstr ""
+
+#: includes/Editor.php:1588
+msgid "Add galleries first"
+msgstr ""
+
+#: includes/Editor.php:1589
+msgid "From the media library"
+msgstr ""
+
+#: includes/Editor.php:1590
+msgid "It is locked with a password, or packed in a way this cannot open."
+msgstr ""
+
+#: includes/Editor.php:1591
+msgid "This file could not be opened."
+msgstr ""
+
+#: includes/Editor.php:1592
+msgid "Make it a .zip file first: this kind of archive cannot be opened here."
+msgstr ""
+
+#. translators: %s: file name.
+#: includes/Editor.php:1594
+#, php-format
+msgid "Opening %s…"
+msgstr ""
+
+#. translators: 1: names of folders, 2: how many more.
+#: includes/Editor.php:1596
+#, php-format
+msgid "%1$s and %2$d more"
+msgstr ""
+
+#: includes/Editor.php:1597
+msgid "Use the folders as categories?"
+msgstr ""
+
+#. translators: 1: number of folders, 2: their names.
+#: includes/Editor.php:1599
+#, php-format
+msgid "These photos are in %1$d folders: %2$s."
+msgstr ""
+
+#: includes/Editor.php:1600
+msgid "Each folder becomes a category with its photos in it, so visitors can choose what to see."
+msgstr ""
+
+#: includes/Editor.php:1601
+msgid "Use the folders"
+msgstr ""
+
+#: includes/Editor.php:1602
+msgid "No, just add them"
+msgstr ""
+
+#: includes/Editor.php:1603
+msgid "Upload a folder"
+msgstr ""
+
+#: includes/Editor.php:1604
+msgid "These files are in this gallery already."
+msgstr ""
+
+#: includes/Editor.php:1605
+msgid "New gallery with these"
+msgstr ""
+
+#. translators: %d: number of files.
+#: includes/Editor.php:1607
+#, php-format
+msgid "%d file"
+msgstr ""
+
+#. translators: %d: number of files.
+#: includes/Editor.php:1609
+#, php-format
+msgid "%d files"
+msgstr ""
+
+#: includes/Editor.php:1611
+msgid "A text"
+msgstr ""
+
+#: includes/Editor.php:1612
+msgid "Drop them here, or choose where they come from."
+msgstr ""
+
+#: includes/Editor.php:1613
+msgid "See the gallery as on the site"
+msgstr ""
+
+#: includes/Editor.php:1614
+msgid "Back to the items"
+msgstr ""
+
+#: includes/Editor.php:1615
+msgid "Choose an item to see its details here."
+msgstr ""
+
+#: includes/Editor.php:1616
+msgid "Your photos go in the large space."
+msgstr ""
+
+#: includes/Editor.php:1617
+msgid "Or a video link (YouTube, Vimeo, Dailymotion or TikTok):"
+msgstr ""
+
+#: includes/Editor.php:1618
+msgid "Upload"
+msgstr ""
+
+#: includes/Editor.php:1619
+msgid "Media library"
+msgstr ""
+
+#: includes/Editor.php:1620
+msgid "Add photos, videos and audio"
+msgstr ""
+
+#: includes/Editor.php:1621
+msgid "Drop them here from your computer, or choose them."
+msgstr ""
+
+#: includes/Editor.php:1622
+msgid "Choose them from the media library."
+msgstr ""
+
+#: includes/Editor.php:1623
+msgid "Upload from your computer"
+msgstr ""
+
+#: includes/Editor.php:1624
+msgid "Choose from the media library"
+msgstr ""
+
+#: includes/Editor.php:1625
+msgid "Lightbox of these photos"
+msgstr ""
+
+#: includes/Editor.php:1626
+msgid "Only for the photos of posts and pages: each gallery keeps its own Lightbox."
+msgstr ""
+
+#: includes/Editor.php:1627
+msgid "What the large space shows"
+msgstr ""
+
+#: includes/Editor.php:1628
+msgid "See all"
+msgstr ""
+
+#: includes/Editor.php:1629
+msgid "Search the photos"
+msgstr ""
+
+#: includes/Editor.php:1630
+msgid "Back to the preview"
+msgstr ""
+
+#: includes/Editor.php:1632
+msgid "No photo matches."
+msgstr ""
+
+#: includes/Editor.php:1633
+msgid "Moved"
+msgstr ""
+
+#: includes/Editor.php:1634
+msgid "Left"
+msgstr ""
+
+#: includes/Editor.php:1635
+msgid "Right"
+msgstr ""
+
+#: includes/Editor.php:1636
+msgid "Top"
+msgstr ""
+
+#: includes/Editor.php:1637
+msgid "Bottom"
+msgstr ""
+
+#: includes/Editor.php:1638
+msgid "The four sides together"
+msgstr ""
+
+#: includes/Editor.php:1639
+msgid "As on the larger screen: write a number to change it here."
+msgstr ""
+
+#. translators: %d: number of photos.
+#: includes/Editor.php:1641
+#, php-format
+msgid "Hidden: %d"
+msgstr ""
+
+#. translators: %d: number of photos.
+#: includes/Editor.php:1643
+#, php-format
+msgid "Without description: %d"
+msgstr ""
+
+#: includes/Editor.php:1646
+msgid "Create a page with this gallery"
+msgstr ""
+
+#: includes/Editor.php:1647
+msgid "A draft page opens in the editor. Nothing is published until you say so."
+msgstr ""
+
+#: includes/Editor.php:1648
+msgid "In a page you already have"
+msgstr ""
+
+#: includes/Editor.php:1649
+msgid "Add the Taselo Gallery block in the editor and choose this gallery."
+msgstr ""
+
+#: includes/Editor.php:1650
+msgid "Shortcode"
+msgstr ""
+
+#: includes/Editor.php:1653
+msgid "The preview could not be loaded."
+msgstr ""
+
+#. translators: names of a gallery and an album
+#: includes/Editor.php:1655
+#, php-format
+msgid "%1$s is now in %2$s."
+msgstr ""
+
+#. translators: %s: name of a gallery
+#: includes/Editor.php:1657
+#, php-format
+msgid "%s is already in this folder."
+msgstr ""
+
+#. translators: %s: name of a gallery
+#: includes/Editor.php:1659
+#, php-format
+msgid "Folders of %s"
+msgstr ""
+
+#: includes/Editor.php:1660
+msgid "Folders…"
+msgstr ""
+
+#: includes/Editor.php:1661
+msgid "Automatic cover"
+msgstr ""
+
+#: includes/Editor.php:1662
+msgid "Change the cover"
+msgstr ""
+
+#: includes/Editor.php:1663
+msgid "Create a gallery first."
+msgstr ""
+
+#: includes/Editor.php:1664
+msgid "Create your first gallery: photos, videos and audio together."
+msgstr ""
+
+#: includes/Editor.php:1665
+msgid "Drag the cards to change their order, or onto “Galleries” to take them out."
+msgstr ""
+
+#: includes/Editor.php:1666
+msgid "Drag the cards to change their order. Drop a gallery onto a folder to put it inside."
+msgstr ""
+
+#: includes/Editor.php:1667
+msgid "Hold Alt and press the arrow keys to move it."
+msgstr ""
+
+#: includes/Editor.php:1668
+msgid "Design of the folder"
+msgstr ""
+
+#: includes/Editor.php:1669
+msgid "Name and cover in this folder"
+msgstr ""
+
+#: includes/Editor.php:1670
+msgid "No galleries yet"
+msgstr ""
+
+#: includes/Editor.php:1672
+msgid "Save"
+msgstr ""
+
+#: includes/Editor.php:1673
+msgid "Take out of the folder"
+msgstr ""
+
+#. translators: %s: name of a gallery
+#: includes/Editor.php:1675
+#, php-format
+msgid "The folders of %s have been changed."
+msgstr ""
+
+#: includes/Editor.php:1676 includes/Plugin.php:1085
+msgid "The first photos, and how many each click adds."
+msgstr ""
+
+#. translators: %s: name of a gallery
+#: includes/Editor.php:1678
+#, php-format
+msgid "The galleries of %s have been changed."
+msgstr ""
+
+#: includes/Editor.php:1679
+msgid "There are no folders yet."
+msgstr ""
+
+#: includes/Editor.php:1680
+msgid "What you arrange here is on your site at once."
+msgstr ""
+
+#: includes/Editor.php:1681 includes/Plugin.php:1086
+msgid "With 0, the photos are loaded 60 at a time."
+msgstr ""
+
+#. translators: %d: how many
+#: includes/Editor.php:1683
+#, php-format
+msgid "%d found"
+msgstr ""
+
+#. translators: 1: how many are selected, 2: how many of them are not on the screen
+#: includes/Editor.php:1685
+#, php-format
+msgid "%1$d selected, %2$d of them not shown now"
+msgstr ""
+
+#: includes/Editor.php:1686
+msgid "Folders"
+msgstr ""
+
+#: includes/Editor.php:1687 includes/Plugin.php:456 includes/Plugin.php:1836
+msgid "All"
+msgstr ""
+
+#: includes/Editor.php:1688
+msgid "Clear the search"
+msgstr ""
+
+#. translators: %s: name of another setting
+#: includes/Editor.php:1690
+#, php-format
+msgid "Depends on: %s"
+msgstr ""
+
+#: includes/Editor.php:1691
+msgid "Find a setting"
+msgstr ""
+
+#: includes/Editor.php:1692
+msgid "Name"
+msgstr ""
+
+#: includes/Editor.php:1693
+msgid "Newest changed"
+msgstr ""
+
+#: includes/Editor.php:1694
+msgid "No gallery or folder has this name."
+msgstr ""
+
+#: includes/Editor.php:1695
+msgid "No setting found."
+msgstr ""
+
+#: includes/Editor.php:1696
+msgid "Not with the layout in use"
+msgstr ""
+
+#: includes/Editor.php:1697
+msgid "Only you see this order. To move the cards, choose “Your order”."
+msgstr ""
+
+#. translators: %s: name of an album
+#: includes/Editor.php:1699
+#, php-format
+msgid "Open the folder %s"
+msgstr ""
+
+#: includes/Editor.php:1700 includes/Plugin.php:458
+msgid "Order"
+msgstr ""
+
+#: includes/Editor.php:1701
+msgid "Settings found"
+msgstr ""
+
+#: includes/Editor.php:1702
+msgid "Show galleries and folders"
+msgstr ""
+
+#: includes/Editor.php:1703
+msgid "To move the cards, choose “All”."
+msgstr ""
+
+#: includes/Editor.php:1704
+msgid "To move the cards, clear the search."
+msgstr ""
+
+#: includes/Editor.php:1705
+msgid "What to show"
+msgstr ""
+
+#: includes/Editor.php:1706
+msgid "When there are categories"
+msgstr ""
+
+#: includes/Editor.php:1707
+msgid "When there are videos"
+msgstr ""
+
+#: includes/Editor.php:1708
+msgid "Your order"
+msgstr ""
+
+#: includes/Editor.php:1709
+msgid "You are here"
+msgstr ""
+
+#: includes/Editor.php:1710
+msgid "Drop photos on the panel, or choose Add."
+msgstr ""
+
+#: includes/Editor.php:1711
+msgid "Choose how it looks"
+msgstr ""
+
+#: includes/Editor.php:1712
+msgid "In Design, choose a layout and the options you like."
+msgstr ""
+
+#: includes/Editor.php:1713
+msgid "Your site changes when you choose Publish."
+msgstr ""
+
+#: includes/Editor.php:1714
+msgid "Put it in a page"
+msgstr ""
+
+#: includes/Editor.php:1715
+msgid "In Use it, create a page with this gallery, or add the block to a page you have."
+msgstr ""
+
+#: includes/Editor.php:1716
+msgid "All the steps"
+msgstr ""
+
+#: includes/Editor.php:1717
+msgid "First steps"
+msgstr ""
+
+#: includes/Editor.php:1718
+msgid "Hide the first steps"
+msgstr ""
+
+#: includes/Editor.php:1719
+msgid "The first steps are hidden. Use it shows them again."
+msgstr ""
+
+#: includes/Editor.php:1720
+msgid "Go there"
+msgstr ""
+
+#: includes/Editor.php:1721
+msgid "Welcome to Taselo Gallery"
+msgstr ""
+
+#: includes/Editor.php:1722
+msgid "Four steps, and your gallery is on your site:"
+msgstr ""
+
+#: includes/Editor.php:1723
+msgid "The first steps stay at the top of the options, and tick themselves as you go."
+msgstr ""
+
+#: includes/Editor.php:1724
+msgid "Read the guide"
+msgstr ""
+
+#: includes/Editor.php:1725
+msgid "Start: add photos"
+msgstr ""
+
+#: includes/Editor.php:1727
+msgid "Show the first steps"
+msgstr ""
+
+#: includes/Editor.php:1728
+msgid "Done: this gallery is on your site."
+msgstr ""
+
+#: includes/Elementor.php:44 includes/Elementor.php:46
+#: includes/Elementor.php:81
+msgid "Turn into Taselo Gallery"
+msgstr ""
+
+#: includes/Elementor.php:49
+msgid "The same photos in a Taselo gallery, here: no gaps, more layouts and its lightbox."
+msgstr ""
+
+#: includes/Elementor.php:80 includes/Plugin.php:1116
+msgid "The gallery could not be saved."
+msgstr ""
+
+#: includes/Elementor.php:82
+msgid "Turn this gallery into a Taselo Gallery?"
+msgstr ""
+
+#: includes/Elementor.php:83
+msgid "The same photos, in the same place, in a new Taselo gallery. Ctrl+Z (Cmd+Z on a Mac) brings the old widget back."
+msgstr ""
+
+#: includes/Elementor.php:84
+msgid "This gallery has no photos yet."
+msgstr ""
+
+#: includes/Elementor_Widget.php:90 includes/Plugin.php:1108
+msgid "Choose photos"
+msgstr ""
+
+#: includes/Elementor_Widget.php:111 includes/Plugin.php:317
+msgid "Layout options"
+msgstr ""
+
+#: includes/Elementor_Widget.php:112
+msgid "Sizes and spacing"
+msgstr ""
+
+#: includes/Elementor_Widget.php:206
+msgid "Choose a gallery in the options of the widget, or create a new one there."
+msgstr ""
+
+#: includes/Envira.php:38
+msgid "Choose what to bring here. The photos stay in your media library, where they are: nothing is copied. Their order, links, layout and columns come too. Captions and descriptions written in Envira fill the empty ones of the media library. Nothing changes in Envira."
+msgstr ""
+
+#: includes/Envira.php:39
+msgid "Not imported: themes, the description of the gallery, and what only the paid Envira has: videos, albums, tags, passwords and galleries that fill themselves. Captions come as plain text."
+msgstr ""
+
+#: includes/Envira.php:40 includes/FooGallery.php:60 includes/Modula.php:63
+#: includes/NextGEN.php:62 includes/TenWeb.php:65
+msgid "the pages with its shortcodes and blocks"
+msgstr ""
+
+#: includes/Envira.php:64 includes/FooGallery.php:72 includes/Modula.php:112
+#: includes/TenWeb.php:109
+msgid "Its photos come from somewhere else: it cannot be imported."
+msgstr ""
+
+#. translators: %d: number of videos.
+#: includes/Envira.php:105
+#, php-format
+msgid "videos: %d (each photo links to its video)"
+msgstr ""
+
+#: includes/FooGallery.php:58
+msgid "Choose what to bring here. The photos stay in your media library, where they are: nothing is copied. Their order, links, layout, columns and the albums come too. Nothing changes in FooGallery."
+msgstr ""
+
+#: includes/FooGallery.php:59
+msgid "Not imported: hover effects, borders, buttons, pages, your CSS, and what only FooGallery Pro has: videos, tags and filters, products and photos that come from a folder or another service. In pages made with Elementor, replace the FooGallery widget with ours by hand."
+msgstr ""
+
+#: includes/FooGallery.php:107 includes/Modula.php:193
+msgid "its own CSS"
+msgstr ""
+
+#: includes/Hidden.php:42 includes/Plugin.php:246
+msgid "Hidden"
+msgstr ""
+
+#. translators: %s: name of a plugin.
+#: includes/Import.php:81
+#, php-format
+msgid "%s has nothing on this site."
+msgstr ""
+
+#. translators: %d: number of a gallery that has no name.
+#: includes/Library_Source.php:99
+#, php-format
+msgid "Gallery %d"
+msgstr ""
+
+#: includes/Library_Source.php:152
+msgid "It is not in the media library any more."
+msgstr ""
+
+#: includes/Library_Source.php:155
+msgid "It is not a photo, a video or an audio file."
+msgstr ""
+
+#: includes/Library_Source.php:161 includes/NextGEN.php:222
+#: includes/TenWeb.php:237
+msgid "The file is not there any more."
+msgstr ""
+
+#. translators: %d: number of a photo that is not there any more.
+#: includes/Library_Source.php:171
+#, php-format
+msgid "Photo %d"
+msgstr ""
+
+#: includes/Modula.php:61
+msgid "Choose what to bring here. The photos stay in your media library, where they are: nothing is copied. Their order, links, layout, columns and the texts between them come too. Captions and descriptions written in Modula fill the empty ones of the media library. Nothing changes in Modula."
+msgstr ""
+
+#: includes/Modula.php:62
+msgid "Not imported: hover effects, borders, the size of each tile, shortcodes inside a gallery, your CSS, and what only the paid Modula has: videos, albums, filters, passwords and watermarks. Captions come as plain text. In pages made with Elementor, replace the Modula widget with ours by hand."
+msgstr ""
+
+#. translators: %d: number of videos.
+#: includes/Modula.php:183
+#, php-format
+msgid "videos: %d"
+msgstr ""
+
+#. translators: %d: number of shortcodes inside a gallery.
+#: includes/Modula.php:187
+#, php-format
+msgid "shortcodes inside the gallery: %d"
+msgstr ""
+
+#: includes/Modula.php:190
+msgid "filters"
+msgstr ""
+
+#: includes/NextGEN.php:60
+msgid "Choose what to bring here. Photos are copied to the media library with their titles, descriptions and tags. Nothing changes in NextGEN."
+msgstr ""
+
+#: includes/NextGEN.php:61
+msgid "Albums become folders of the panel, with their galleries. An album inside another becomes one: its galleries join those of the album that holds it."
+msgstr ""
+
+#: includes/NextGEN.php:226 includes/TenWeb.php:241
+msgid "It could not be copied: the disk may be full."
+msgstr ""
+
+#: includes/Plugin.php:165 includes/Plugin.php:406
+msgid "Square"
+msgstr ""
+
+#: includes/Plugin.php:166
+msgid "4:3"
+msgstr ""
+
+#: includes/Plugin.php:167
+msgid "3:2"
+msgstr ""
+
+#: includes/Plugin.php:168
+msgid "16:9"
+msgstr ""
+
+#: includes/Plugin.php:169
+msgid "Portrait"
+msgstr ""
+
+#: includes/Plugin.php:170 includes/Plugin.php:202
+msgid "Original"
+msgstr ""
+
+#: includes/Plugin.php:179 includes/Plugin.php:451 includes/Plugin.php:452
+msgid "No animation"
+msgstr ""
+
+#: includes/Plugin.php:180 includes/Plugin.php:451
+msgid "Fade in"
+msgstr ""
+
+#: includes/Plugin.php:181 includes/Plugin.php:451
+msgid "Rise"
+msgstr ""
+
+#: includes/Plugin.php:182
+msgid "Grow"
+msgstr ""
+
+#: includes/Plugin.php:189 includes/Plugin.php:399
+msgid "None"
+msgstr ""
+
+#: includes/Plugin.php:190 includes/Plugin.php:430
+msgid "Zoom"
+msgstr ""
+
+#: includes/Plugin.php:191
+msgid "Lift"
+msgstr ""
+
+#: includes/Plugin.php:192
+msgid "Dim others"
+msgstr ""
+
+#: includes/Plugin.php:193
+msgid "Colour on hover"
+msgstr ""
+
+#: includes/Plugin.php:194
+msgid "Blur"
+msgstr ""
+
+#: includes/Plugin.php:203
+msgid "Black and white"
+msgstr ""
+
+#: includes/Plugin.php:204
+msgid "Sepia"
+msgstr ""
+
+#: includes/Plugin.php:205
+msgid "Warm"
+msgstr ""
+
+#: includes/Plugin.php:206
+msgid "Cool"
+msgstr ""
+
+#: includes/Plugin.php:240 includes/Plugin.php:987
+msgid "Email"
+msgstr ""
+
+#: includes/Plugin.php:247
+msgid "Below"
+msgstr ""
+
+#: includes/Plugin.php:248
+msgid "On hover"
+msgstr ""
+
+#: includes/Plugin.php:249
+msgid "On the image"
+msgstr ""
+
+#. translators: %d: how many layouts there are (8, or more with an add-on)
+#: includes/Plugin.php:273
+#, php-format
+msgid "Fast, beautiful galleries with no gaps: %d layouts, a design all your own and a lightbox for the photos."
+msgstr ""
+
+#: includes/Plugin.php:280
+msgid "gallery"
+msgstr ""
+
+#: includes/Plugin.php:316 includes/Plugin.php:362
+msgid "Layout"
+msgstr ""
+
+#: includes/Plugin.php:318
+msgid "Colours and frame"
+msgstr ""
+
+#: includes/Plugin.php:319
+msgid "Buttons"
+msgstr ""
+
+#: includes/Plugin.php:320
+msgid "Title and captions"
+msgstr ""
+
+#: includes/Plugin.php:321
+msgid "Effects"
+msgstr ""
+
+#: includes/Plugin.php:322
+msgid "Order and amount"
+msgstr ""
+
+#: includes/Plugin.php:323
+msgid "Filters for visitors"
+msgstr ""
+
+#: includes/Plugin.php:326
+msgid "Video and audio"
+msgstr ""
+
+#: includes/Plugin.php:330
+msgid "To the left"
+msgstr ""
+
+#: includes/Plugin.php:331
+msgid "To the right"
+msgstr ""
+
+#: includes/Plugin.php:364
+msgid "Columns (computer)"
+msgstr ""
+
+#: includes/Plugin.php:365
+msgid "Columns (tablet)"
+msgstr ""
+
+#: includes/Plugin.php:366
+msgid "Columns (phone)"
+msgstr ""
+
+#: includes/Plugin.php:368
+msgid "Row height (phone)"
+msgstr ""
+
+#: includes/Plugin.php:369
+msgid "Image shape"
+msgstr ""
+
+#: includes/Plugin.php:370
+msgid "Cut to fill the tile"
+msgstr ""
+
+#: includes/Plugin.php:370
+msgid "Photos in the tiles"
+msgstr ""
+
+#: includes/Plugin.php:370
+msgid "Show the whole photo"
+msgstr ""
+
+#: includes/Plugin.php:370
+msgid "With the whole photo, the important point does nothing."
+msgstr ""
+
+#: includes/Plugin.php:371
+msgid "Space between the photos"
+msgstr ""
+
+#: includes/Plugin.php:372
+msgid "Space between the photos (phone)"
+msgstr ""
+
+#: includes/Plugin.php:373
+msgid "Move by itself"
+msgstr ""
+
+#: includes/Plugin.php:374
+msgid "Seconds per step"
+msgstr ""
+
+#: includes/Plugin.php:375
+msgid "Direction"
+msgstr ""
+
+#: includes/Plugin.php:376
+msgid "Stop under the mouse pointer"
+msgstr ""
+
+#: includes/Plugin.php:380
+msgid "Pause button"
+msgstr ""
+
+#: includes/Plugin.php:383
+msgid "Under the photos, in the middle"
+msgstr ""
+
+#: includes/Plugin.php:384
+msgid "Under the photos, at the start"
+msgstr ""
+
+#: includes/Plugin.php:385
+msgid "Under the photos, at the end"
+msgstr ""
+
+#: includes/Plugin.php:386
+msgid "On the photos, in a corner"
+msgstr ""
+
+#: includes/Plugin.php:389
+msgid "Visitors can always stop what moves by itself: the button is never hidden."
+msgstr ""
+
+#: includes/Plugin.php:395
+msgid "Rounded corners"
+msgstr ""
+
+#: includes/Plugin.php:396
+msgid "Photo border"
+msgstr ""
+
+#: includes/Plugin.php:397
+msgid "Border colour"
+msgstr ""
+
+#: includes/Plugin.php:398
+msgid "No shadow"
+msgstr ""
+
+#: includes/Plugin.php:398
+msgid "Photo shadow"
+msgstr ""
+
+#: includes/Plugin.php:398
+msgid "Soft"
+msgstr ""
+
+#: includes/Plugin.php:398
+msgid "Strong"
+msgstr ""
+
+#: includes/Plugin.php:399
+msgid "Between the photos and the edge of the background."
+msgstr ""
+
+#: includes/Plugin.php:399
+msgid "Custom"
+msgstr ""
+
+#: includes/Plugin.php:399
+msgid "Space around the photos"
+msgstr ""
+
+#: includes/Plugin.php:400
+msgid "Space on each side"
+msgstr ""
+
+#: includes/Plugin.php:400
+msgid "Top, right, bottom, left, in pixels."
+msgstr ""
+
+#: includes/Plugin.php:402
+msgid "Colour"
+msgstr ""
+
+#: includes/Plugin.php:402
+msgid "Of the arrows, the pause button and the other buttons on the gallery, where its layout has them."
+msgstr ""
+
+#: includes/Plugin.php:404
+msgid "Transparency of the background"
+msgstr ""
+
+#: includes/Plugin.php:405
+msgid "Size"
+msgstr ""
+
+#: includes/Plugin.php:406
+msgid "Round"
+msgstr ""
+
+#: includes/Plugin.php:406
+msgid "Shape"
+msgstr ""
+
+#: includes/Plugin.php:407
+msgid "Always"
+msgstr ""
+
+#: includes/Plugin.php:407
+msgid "On phones and tablets they always show."
+msgstr ""
+
+#: includes/Plugin.php:407
+msgid "When they show"
+msgstr ""
+
+#: includes/Plugin.php:407
+msgid "With the mouse on it"
+msgstr ""
+
+#: includes/Plugin.php:409
+msgid "Optional, shown above the photos."
+msgstr ""
+
+#: includes/Plugin.php:410
+msgid "Optional, shown under the title."
+msgstr ""
+
+#: includes/Plugin.php:410
+msgid "Short text"
+msgstr ""
+
+#: includes/Plugin.php:411
+msgid "Heading 2"
+msgstr ""
+
+#: includes/Plugin.php:411
+msgid "Heading 3"
+msgstr ""
+
+#: includes/Plugin.php:411
+msgid "Heading 4"
+msgstr ""
+
+#: includes/Plugin.php:411
+msgid "Plain text"
+msgstr ""
+
+#: includes/Plugin.php:411
+msgid "Title level"
+msgstr ""
+
+#: includes/Plugin.php:412
+msgid "From your theme"
+msgstr ""
+
+#: includes/Plugin.php:412
+msgid "Modern"
+msgstr ""
+
+#: includes/Plugin.php:412
+msgid "Title font"
+msgstr ""
+
+#: includes/Plugin.php:412
+msgid "Typewriter"
+msgstr ""
+
+#: includes/Plugin.php:413
+msgid "Title size"
+msgstr ""
+
+#: includes/Plugin.php:414
+msgid "Title position"
+msgstr ""
+
+#: includes/Plugin.php:415 includes/Plugin.php:448
+msgid "Captions"
+msgstr ""
+
+#: includes/Plugin.php:416
+msgid "Alt text"
+msgstr ""
+
+#: includes/Plugin.php:416
+msgid "Image title"
+msgstr ""
+
+#: includes/Plugin.php:416
+msgid "Text of the captions"
+msgstr ""
+
+#: includes/Plugin.php:417
+msgid "Caption size"
+msgstr ""
+
+#: includes/Plugin.php:418
+msgid "Caption position"
+msgstr ""
+
+#: includes/Plugin.php:421
+msgid "Show the original on hover"
+msgstr ""
+
+#: includes/Plugin.php:422
+msgid "Keep the colour in the lightbox"
+msgstr ""
+
+#: includes/Plugin.php:424
+msgid "Hover effect"
+msgstr ""
+
+#: includes/Plugin.php:425
+msgid "Never shown to visitors who prefer less motion."
+msgstr ""
+
+#: includes/Plugin.php:425
+msgid "When photos appear"
+msgstr ""
+
+#: includes/Plugin.php:427
+msgid "Our controls under YouTube and Vimeo videos"
+msgstr ""
+
+#: includes/Plugin.php:427
+msgid "The same controls as your own videos. YouTube also keeps its own."
+msgstr ""
+
+#: includes/Plugin.php:428
+msgid "Open photos in the lightbox"
+msgstr ""
+
+#: includes/Plugin.php:429
+msgid "Thumbnails"
+msgstr ""
+
+#: includes/Plugin.php:431
+msgid "Slideshow"
+msgstr ""
+
+#: includes/Plugin.php:432
+msgid "Seconds per photo"
+msgstr ""
+
+#: includes/Plugin.php:433
+msgid "A button copies the link. On a phone or a tablet it opens the share menu of the device."
+msgstr ""
+
+#: includes/Plugin.php:433
+msgid "Link to each photo"
+msgstr ""
+
+#. translators: %s: a service, such as WhatsApp.
+#: includes/Plugin.php:439
+#, php-format
+msgid "Share menu: %s"
+msgstr ""
+
+#: includes/Plugin.php:440
+msgid "On computers, the link button opens a menu with the services you choose. Nothing is loaded from them."
+msgstr ""
+
+#: includes/Plugin.php:449
+msgid "Camera data"
+msgstr ""
+
+#: includes/Plugin.php:449
+msgid "Camera, lens, focal length, aperture, exposure time and ISO, when the file has them. Never the place."
+msgstr ""
+
+#: includes/Plugin.php:450
+msgid "Blurred photo in the background"
+msgstr ""
+
+#: includes/Plugin.php:451
+msgid "Grow from the page"
+msgstr ""
+
+#: includes/Plugin.php:451
+msgid "How photos open"
+msgstr ""
+
+#: includes/Plugin.php:452
+msgid "Fade"
+msgstr ""
+
+#: includes/Plugin.php:452
+msgid "From one photo to the next"
+msgstr ""
+
+#: includes/Plugin.php:452
+msgid "Nothing moves for visitors who prefer less motion."
+msgstr ""
+
+#: includes/Plugin.php:452
+msgid "Slide"
+msgstr ""
+
+#: includes/Plugin.php:454
+msgid "Show the filters"
+msgstr ""
+
+#: includes/Plugin.php:454
+msgid "They appear when the gallery has categories."
+msgstr ""
+
+#: includes/Plugin.php:456
+msgid "Text for all the photos"
+msgstr ""
+
+#: includes/Plugin.php:458
+msgid "As arranged"
+msgstr ""
+
+#: includes/Plugin.php:458
+msgid "By file name"
+msgstr ""
+
+#: includes/Plugin.php:458
+msgid "By title"
+msgstr ""
+
+#: includes/Plugin.php:458
+msgid "Newest first"
+msgstr ""
+
+#: includes/Plugin.php:458
+msgid "Oldest first"
+msgstr ""
+
+#: includes/Plugin.php:458
+msgid "Random"
+msgstr ""
+
+#: includes/Plugin.php:458
+msgid "Reversed"
+msgstr ""
+
+#: includes/Plugin.php:459
+msgid "Show only one cover"
+msgstr ""
+
+#: includes/Plugin.php:459
+msgid "The page shows one photo. With Open photos in the lightbox on, a click on it opens the whole gallery."
+msgstr ""
+
+#: includes/Plugin.php:460
+msgid "Show first"
+msgstr ""
+
+#: includes/Plugin.php:460
+msgid "With 0 every photo is shown. Galleries with more than 200 are loaded in parts."
+msgstr ""
+
+#: includes/Plugin.php:461
+msgid "Show more ({n})"
+msgstr ""
+
+#: includes/Plugin.php:461
+msgid "Text of the button"
+msgstr ""
+
+#: includes/Plugin.php:461
+msgid "Write {n} where you want the number of photos left. For example: More photos: {n}"
+msgstr ""
+
+#: includes/Plugin.php:985
+msgid "Share this photo"
+msgstr ""
+
+#: includes/Plugin.php:986
+msgid "Copy the link"
+msgstr ""
+
+#: includes/Plugin.php:992
+msgid "Video player"
+msgstr ""
+
+#: includes/Plugin.php:995
+msgid "Seek"
+msgstr ""
+
+#: includes/Plugin.php:996
+msgid "Playback speed"
+msgstr ""
+
+#: includes/Plugin.php:997
+msgid "Mute"
+msgstr ""
+
+#: includes/Plugin.php:998
+msgid "Unmute"
+msgstr ""
+
+#: includes/Plugin.php:999
+msgid "Volume"
+msgstr ""
+
+#: includes/Plugin.php:1000
+msgid "Fill the screen"
+msgstr ""
+
+#: includes/Plugin.php:1001
+msgid "Sound"
+msgstr ""
+
+#: includes/Plugin.php:1015
+msgid "Edit gallery"
+msgstr ""
+
+#: includes/Plugin.php:1110
+msgid "Choose the photos of a new gallery, or use one you already have."
+msgstr ""
+
+#: includes/Plugin.php:1111
+msgid "Use a gallery you already have"
+msgstr ""
+
+#: includes/Plugin.php:1113
+msgid "Or show a gallery you already have"
+msgstr ""
+
+#: includes/Plugin.php:1114
+msgid "All your galleries"
+msgstr ""
+
+#. translators: %s: how many photos, after the description of the cover when there is one
+#: includes/Plugin.php:1399
+#, php-format
+msgid "Open the gallery: %s"
+msgstr ""
+
+#: includes/Plugin.php:1505
+msgid "This gallery has no images yet. Add them in Taselo → Gallery."
+msgstr ""
+
+#: includes/Plugin.php:1591
+msgid "Next images"
+msgstr ""
+
+#: includes/Plugin.php:1591
+msgid "Previous images"
+msgstr ""
+
+#. translators: %d: number of photos not shown yet.
+#: includes/Plugin.php:1606
+#, php-format
+msgid "Show more (%d)"
+msgid_plural "Show more (%d)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Plugin.php:1851
+msgid "Show only"
+msgstr ""
+
+#: includes/Plugin.php:1953
+msgid "Gallery, scroll sideways"
+msgstr ""
+
+#. translators: 1: image number, 2: number of images
+#: includes/Plugin.php:2096
+#, php-format
+msgid "Open image %1$d of %2$d"
+msgstr ""
+
+#: includes/Plugin.php:2210
+msgid "Play audio"
+msgstr ""
+
+#. translators: %s: caption of the audio
+#: includes/Plugin.php:2210
+#, php-format
+msgid "Play audio: %s"
+msgstr ""
+
+#: includes/Plugin.php:2212
+msgid "Play video"
+msgstr ""
+
+#. translators: %s: video caption
+#: includes/Plugin.php:2212
+#, php-format
+msgid "Play video: %s"
+msgstr ""
+
+#: includes/TenWeb.php:63
+msgid "Choose what to bring here. Photos are copied to the media library with their titles, descriptions, links and tags; YouTube, Vimeo and Dailymotion videos come as videos. Nothing changes in Photo Gallery."
+msgstr ""
+
+#: includes/TenWeb.php:64
+msgid "Not imported: themes, comments, ratings, watermarks, and photos or posts from Instagram, Facebook or Flickr. Albums become folders of the panel, with their galleries; an album inside another becomes one."
+msgstr ""
+
+#: includes/TenWeb.php:233
+msgid "It is on Instagram, Facebook or Flickr: only photos and videos of the gallery itself come."
+msgstr ""
+
+#: includes/TenWeb.php:237
+msgid "It is on another site: only the photos of this site are copied."
+msgstr ""
+
+#. translators: %d: number of photos and posts.
+#: includes/TenWeb.php:401
+#, php-format
+msgid "photos and posts from Instagram, Facebook or Flickr: %d"
+msgstr ""
+
+#: includes/Uses.php:60
+msgid "(no title)"
+msgstr ""
+
+#: includes/Yours.php:180
+msgid "Taselo Gallery files"
+msgstr ""
+
+#: layouts/bento/layout.php:12
+msgid "Bento"
+msgstr ""
+
+#: layouts/carousel/layout.php:12
+msgid "Carousel"
+msgstr ""
+
+#: layouts/curtains/layout.php:12
+msgid "Curtains"
+msgstr ""
+
+#: layouts/curtains/layout.php:37
+msgid "Photos in a row"
+msgstr ""
+
+#: layouts/curtains/layout.php:38
+msgid "Height"
+msgstr ""
+
+#: layouts/curtains/layout.php:38
+msgid "Set it"
+msgstr ""
+
+#: layouts/curtains/layout.php:38
+msgid "The whole screen"
+msgstr ""
+
+#: layouts/curtains/layout.php:39
+msgid "Height in pixels"
+msgstr ""
+
+#: layouts/grid/layout.php:12
+msgid "Grid"
+msgstr ""
+
+#: layouts/justified/layout.php:12
+msgid "Justified"
+msgstr ""
+
+#: layouts/masonry/layout.php:12
+msgid "Masonry"
+msgstr ""
+
+#: layouts/showcase/layout.php:12
+msgid "Showcase"
+msgstr ""
+
+#: layouts/wide/layout.php:12
+msgid "Wide first"
+msgstr ""
+
+#. Plugin Name of the plugin
+msgid "Taselo Gallery"
+msgstr ""
+
+#. Description of the plugin
+msgid "Fast, beautiful galleries from your media library, with no gaps: eight layouts, a design all your own and a lightbox for the photos."
+msgstr ""
