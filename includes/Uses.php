@@ -55,10 +55,15 @@ final class Uses {
 					$found = array_merge( $found, self::in_elementor( $elements ) );
 				}
 			}
+			// For who is not logged in WordPress gives no link: the list is kept for everybody, so it has the address itself.
+			$edit = (string) get_edit_post_link( $id, 'raw' );
+			if ( '' === $edit ) {
+				$edit = admin_url( 'post.php?post=' . $id . '&action=edit' );
+			}
 			foreach ( array_unique( $found ) as $gallery ) {
 				$out[ $gallery ][] = array(
 					'title'  => '' !== $post->post_title ? $post->post_title : __( '(no title)', 'taselo-gallery' ),
-					'edit'   => (string) get_edit_post_link( $id, 'raw' ),
+					'edit'   => $edit,
 					'status' => 'publish' === $post->post_status ? '' : $post->post_status,
 				);
 			}
