@@ -87,11 +87,14 @@ Every JavaScript and CSS file in this plugin is its own human-readable source co
 
 * `assets/js/` – the panel (`tsl-editor.js`), the block, the Elementor widget and the gallery in the page.
 * `assets/engine/` – the lightbox, the web component of the gallery and the Taselo Hub screen. They are shared with other Taselo plugins and copied here as they are.
-* `assets/css/` – the styles. `tsl-tokens.css` is the list of colours and sizes of the design of Taselo, written as plain CSS custom properties.
+* `assets/css/` – the styles.
 * `framework/` – the PHP shared with other Taselo plugins, copied here with its namespace and text domain changed to this plugin's (`Taselo\Gallery\Framework`, `taselo-gallery`).
 * `layouts/` – the PHP and CSS of each layout.
 
-The only generated file is `languages/taselo-gallery.pot`, the list of the texts to translate, made by `xgettext` (GNU gettext) from the PHP files: `xgettext --language=PHP --from-code=UTF-8 --keyword=__ --keyword=_e --keyword=esc_html__ --keyword=esc_attr__ --keyword=_n:1,2 --keyword=_x:1,2c -o languages/taselo-gallery.pot $(find . -name "*.php")`, or `wp i18n make-pot . languages/taselo-gallery.pot` with WP-CLI.
+Two files are written by a tool, and both are plain text:
+
+* `assets/css/tsl-tokens.css` – the colours, type and sizes of the design of Taselo, as CSS custom properties. Its source (`tokens/tokens.json`) and the script that writes it (`tokens/tokens.py`, Python 3) are in the repository on GitHub: change the JSON and run `python3 tokens/tokens.py`.
+* `languages/taselo-gallery.pot` – the list of the texts to translate, made from the PHP files with `xgettext` (GNU gettext). WP-CLI makes the same list: `wp i18n make-pot . languages/taselo-gallery.pot`.
 
 == External services ==
 

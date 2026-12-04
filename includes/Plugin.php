@@ -837,6 +837,9 @@ final class Plugin extends Framework\Plugin {
 		if ( ! $panel && in_array( $handle, $sheets->done, true ) ) {
 			return '';
 		}
+		if ( self::instance()->late_style( $handle, $panel ) ) {
+			return ''; // the gallery is being printed (show()): WordPress prints its CSS before it
+		}
 		ob_start();
 		$sheets->do_items( array( $handle ) );
 		if ( $panel ) {

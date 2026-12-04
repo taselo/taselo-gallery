@@ -205,6 +205,41 @@ abstract class Plugin {
 		$this->block()->show( $attributes, $wrapper );
 	}
 
+	/** @var array<string, bool>|null Style sheets the view being printed needs (handle => print it again next time). */
+	private ?array $late = null;
+
+	/**
+	 * While show() prints the view, a style sheet it needs after the head of the page is not put in its HTML:
+	 * it is kept here, and WordPress prints it before the view (print_late_styles()).
+	 *
+	 * @return bool Whether it was kept: if not, the caller puts it in the HTML as before.
+	 */
+	public function late_style( string $handle, bool $again = false ): bool {
+		if ( null === $this->late ) {
+			return false;
+		}
+		$this->late[ $handle ] = $again;
+		return true;
+	}
+
+	/** From here, the style sheets of the view are kept for print_late_styles(). */
+	public function keep_late_styles(): void {
+		$this->late = array();
+	}
+
+	/** Prints the style sheets kept, as WordPress prints its own, and stops keeping them. */
+	public function print_late_styles(): void {
+		$late       = (array) $this->late;
+		$this->late = null;
+		if ( ! $late ) {
+			return;
+		}
+		$sheets = wp_styles();
+		$sheets->do_items( array_keys( $late ) );
+		// Those asked for again (the panel draws them each time) are not marked as printed.
+		$sheets->done = array_values( array_diff( $sheets->done, array_keys( array_filter( $late ) ) ) );
+	}
+
 	/**
 	 * Is another Taselo plugin active? Plugins register themselves at plugins_loaded,
 	 * so call this from init or later (rendering, admin screens).

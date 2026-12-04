@@ -198,13 +198,17 @@ final class Block {
 
 	/**
 	 * The view printed where it is echoed (a widget of a page builder), escaped as it goes out: its HTML through
-	 * wp_kses() with the tags and attributes it is made of, its data as WordPress prints an inline script.
+	 * wp_kses() with the tags and attributes it is made of, its data as WordPress prints an inline script, and the
+	 * style sheets it needs as WordPress prints its own.
 	 *
 	 * @param array<string, mixed> $attributes Block attributes or shortcode values.
 	 */
 	public function show( array $attributes = array(), string $wrapper = '' ): void {
+		// The style sheets it needs here (after the head of the page) are printed by WordPress, not put in its HTML.
+		$this->plugin->keep_late_styles();
 		$parts   = $this->parts( $attributes, $wrapper );
 		$allowed = $this->allowed_html();
+		$this->plugin->print_late_styles();
 		if ( ! isset( $parts['data'] ) ) {
 			echo wp_kses( $parts['html'], $allowed );
 			return;
@@ -263,6 +267,10 @@ final class Block {
 			'section'  => array(),
 			'figure'   => array(),
 			'figcaption' => array(),
+			'bdi'      => array(),
+			'bdo'      => array(),
+			'wbr'      => array(),
+			'time'     => array( 'datetime' => true ),
 		);
 		$out = wp_kses_allowed_html( 'post' );
 		foreach ( $tags as $tag => $attributes ) {

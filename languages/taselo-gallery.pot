@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: taselo-gallery 1.0.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/taselo-gallery\n"
-"POT-Creation-Date: 2026-12-04 21:54+0000\n"
+"POT-Creation-Date: 2026-12-04 22:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: framework/Admin_Page.php:67 framework/Hub.php:152 framework/Options.php:50
+#: framework/Admin_Page.php:67 framework/Hub.php:202 framework/Options.php:50
 #: includes/Editor.php:1412
 msgid "Settings"
 msgstr ""
@@ -31,7 +31,7 @@ msgstr ""
 msgid "All changes saved"
 msgstr ""
 
-#: framework/Admin_Page.php:104 framework/Hub.php:42 includes/Editor.php:1652
+#: framework/Admin_Page.php:104 framework/Hub.php:92 includes/Editor.php:1652
 msgid "Copied"
 msgstr ""
 
@@ -59,11 +59,11 @@ msgstr ""
 msgid "Taselo help"
 msgstr ""
 
-#: framework/Admin_Page.php:160 framework/Hub.php:245
+#: framework/Admin_Page.php:160 framework/Hub.php:295
 msgid "Docs"
 msgstr ""
 
-#: framework/Admin_Page.php:161 framework/Hub.php:246
+#: framework/Admin_Page.php:161 framework/Hub.php:296
 msgid "Support"
 msgstr ""
 
@@ -80,11 +80,11 @@ msgid "Content"
 msgstr ""
 
 #: framework/Block.php:123 includes/Elementor_Widget.php:91
-#: includes/Plugin.php:1109
+#: includes/Plugin.php:1112
 msgid "Edit the gallery"
 msgstr ""
 
-#: framework/Block.php:124 includes/Plugin.php:988
+#: framework/Block.php:124 includes/Plugin.php:991
 msgid "(opens in a new tab)"
 msgstr ""
 
@@ -140,11 +140,11 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: framework/Block.php:162 includes/Editor.php:1234 includes/Plugin.php:2213
+#: framework/Block.php:162 includes/Editor.php:1234 includes/Plugin.php:2216
 msgid "Video"
 msgstr ""
 
-#: framework/Block.php:163 includes/Editor.php:1235 includes/Plugin.php:2213
+#: framework/Block.php:163 includes/Editor.php:1235 includes/Plugin.php:2216
 msgid "Audio"
 msgstr ""
 
@@ -193,71 +193,71 @@ msgstr ""
 msgid "Go to photo %d"
 msgstr ""
 
-#: framework/Block.php:295
+#: framework/Block.php:303
 msgid "This content has been deleted. Restore it or choose another one. Visitors do not see this message."
 msgstr ""
 
-#: framework/Hub.php:43
+#: framework/Hub.php:93
 msgid "Start the animation"
 msgstr ""
 
-#: framework/Hub.php:44 framework/Hub.php:115
+#: framework/Hub.php:94 framework/Hub.php:165
 msgid "Stop the animation"
 msgstr ""
 
-#: framework/Hub.php:45
+#: framework/Hub.php:95
 msgid "Play the animation again"
 msgstr ""
 
-#: framework/Hub.php:69
+#: framework/Hub.php:119
 msgid "Your site, piece by piece."
 msgstr ""
 
 #. translators: %d: number of Taselo plugins.
-#: framework/Hub.php:73
+#: framework/Hub.php:123
 #, php-format
 msgid "%d piece in place."
 msgid_plural "%d pieces in place."
 msgstr[0] ""
 msgstr[1] ""
 
-#: framework/Hub.php:80
+#: framework/Hub.php:130
 msgid "Your Taselo plugins"
 msgstr ""
 
-#: framework/Hub.php:147 includes/Editor.php:1671
+#: framework/Hub.php:197 includes/Editor.php:1671
 msgid "Open"
 msgstr ""
 
 #. translators: %d: number of features.
-#: framework/Hub.php:224
+#: framework/Hub.php:274
 #, php-format
 msgid "See everything (%d more)"
 msgid_plural "See everything (%d more)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: framework/Hub.php:242 includes/Editor.php:1726
+#: framework/Hub.php:292 includes/Editor.php:1726
 msgid "Help"
 msgstr ""
 
-#: framework/Hub.php:243
+#: framework/Hub.php:293
 msgid "Guides for every plugin, and a person who answers."
 msgstr ""
 
-#: framework/Hub.php:251 includes/Editor.php:1631
+#: framework/Hub.php:301 includes/Editor.php:1631
 msgid "Show"
 msgstr ""
 
-#: framework/Hub.php:251
+#: framework/Hub.php:301
 msgid "Technical summary"
 msgstr ""
 
-#: framework/Hub.php:252
+#: framework/Hub.php:302
 msgid "For a support request: versions only, nothing about you. It is sent only if you paste it."
 msgstr ""
 
-#: framework/Hub.php:254 includes/Editor.php:1651
+#: framework/Hub.php:304 includes/Editor.php:1651
 msgid "Copy"
 msgstr ""
 
@@ -568,7 +568,7 @@ msgid "As in the gallery"
 msgstr ""
 
 #: includes/Bricks_Element.php:57 includes/Builders.php:64
-#: includes/Elementor_Widget.php:77 includes/Plugin.php:1112
+#: includes/Elementor_Widget.php:77 includes/Plugin.php:1115
 msgid "Choose a gallery"
 msgstr ""
 
@@ -596,7 +596,7 @@ msgstr ""
 
 #: includes/Editor.php:642 includes/Editor.php:784 includes/Editor.php:1296
 #: includes/Elementor.php:79 includes/Elementor_Widget.php:92
-#: includes/Plugin.php:282 includes/Plugin.php:1115
+#: includes/Plugin.php:282 includes/Plugin.php:1118
 msgid "New gallery"
 msgstr ""
 
@@ -851,11 +851,11 @@ msgstr ""
 msgid "Style of the button"
 msgstr ""
 
-#: includes/Editor.php:1197 includes/Plugin.php:993 includes/Plugin.php:1589
+#: includes/Editor.php:1197 includes/Plugin.php:996 includes/Plugin.php:1592
 msgid "Play"
 msgstr ""
 
-#: includes/Editor.php:1198 includes/Plugin.php:994 includes/Plugin.php:1589
+#: includes/Editor.php:1198 includes/Plugin.php:997 includes/Plugin.php:1592
 msgid "Pause"
 msgstr ""
 
@@ -1662,7 +1662,7 @@ msgstr ""
 
 #. translators: %d: number of photos.
 #. translators: %d: number of photos
-#: includes/Editor.php:1424 includes/Plugin.php:1388
+#: includes/Editor.php:1424 includes/Plugin.php:1391
 #, php-format
 msgid "%d photo"
 msgid_plural "%d photos"
@@ -1677,7 +1677,7 @@ msgstr ""
 
 #. translators: %d: number of videos.
 #. translators: %d: number of videos
-#: includes/Editor.php:1428 includes/Plugin.php:1390
+#: includes/Editor.php:1428 includes/Plugin.php:1393
 #, php-format
 msgid "%d video"
 msgid_plural "%d videos"
@@ -2087,7 +2087,7 @@ msgid "Folder"
 msgstr ""
 
 #. translators: %d: number of photos.
-#: includes/Editor.php:1546 includes/Plugin.php:990
+#: includes/Editor.php:1546 includes/Plugin.php:993
 #, php-format
 msgid "Photos: %d"
 msgstr ""
@@ -2546,7 +2546,7 @@ msgstr ""
 msgid "The folders of %s have been changed."
 msgstr ""
 
-#: includes/Editor.php:1676 includes/Plugin.php:1085
+#: includes/Editor.php:1676 includes/Plugin.php:1088
 msgid "The first photos, and how many each click adds."
 msgstr ""
 
@@ -2564,7 +2564,7 @@ msgstr ""
 msgid "What you arrange here is on your site at once."
 msgstr ""
 
-#: includes/Editor.php:1681 includes/Plugin.php:1086
+#: includes/Editor.php:1681 includes/Plugin.php:1089
 msgid "With 0, the photos are loaded 60 at a time."
 msgstr ""
 
@@ -2584,7 +2584,7 @@ msgstr ""
 msgid "Folders"
 msgstr ""
 
-#: includes/Editor.php:1687 includes/Plugin.php:456 includes/Plugin.php:1836
+#: includes/Editor.php:1687 includes/Plugin.php:456 includes/Plugin.php:1839
 msgid "All"
 msgstr ""
 
@@ -2753,7 +2753,7 @@ msgstr ""
 msgid "The same photos in a Taselo gallery, here: no gaps, more layouts and its lightbox."
 msgstr ""
 
-#: includes/Elementor.php:80 includes/Plugin.php:1116
+#: includes/Elementor.php:80 includes/Plugin.php:1119
 msgid "The gallery could not be saved."
 msgstr ""
 
@@ -2769,7 +2769,7 @@ msgstr ""
 msgid "This gallery has no photos yet."
 msgstr ""
 
-#: includes/Elementor_Widget.php:90 includes/Plugin.php:1108
+#: includes/Elementor_Widget.php:90 includes/Plugin.php:1111
 msgid "Choose photos"
 msgstr ""
 
@@ -2972,7 +2972,7 @@ msgstr ""
 msgid "Cool"
 msgstr ""
 
-#: includes/Plugin.php:240 includes/Plugin.php:987
+#: includes/Plugin.php:240 includes/Plugin.php:990
 msgid "Email"
 msgstr ""
 
@@ -3456,122 +3456,122 @@ msgstr ""
 msgid "Write {n} where you want the number of photos left. For example: More photos: {n}"
 msgstr ""
 
-#: includes/Plugin.php:985
+#: includes/Plugin.php:988
 msgid "Share this photo"
 msgstr ""
 
-#: includes/Plugin.php:986
+#: includes/Plugin.php:989
 msgid "Copy the link"
 msgstr ""
 
-#: includes/Plugin.php:992
+#: includes/Plugin.php:995
 msgid "Video player"
 msgstr ""
 
-#: includes/Plugin.php:995
+#: includes/Plugin.php:998
 msgid "Seek"
 msgstr ""
 
-#: includes/Plugin.php:996
+#: includes/Plugin.php:999
 msgid "Playback speed"
 msgstr ""
 
-#: includes/Plugin.php:997
+#: includes/Plugin.php:1000
 msgid "Mute"
 msgstr ""
 
-#: includes/Plugin.php:998
+#: includes/Plugin.php:1001
 msgid "Unmute"
 msgstr ""
 
-#: includes/Plugin.php:999
+#: includes/Plugin.php:1002
 msgid "Volume"
 msgstr ""
 
-#: includes/Plugin.php:1000
+#: includes/Plugin.php:1003
 msgid "Fill the screen"
 msgstr ""
 
-#: includes/Plugin.php:1001
+#: includes/Plugin.php:1004
 msgid "Sound"
 msgstr ""
 
-#: includes/Plugin.php:1015
+#: includes/Plugin.php:1018
 msgid "Edit gallery"
 msgstr ""
 
-#: includes/Plugin.php:1110
+#: includes/Plugin.php:1113
 msgid "Choose the photos of a new gallery, or use one you already have."
 msgstr ""
 
-#: includes/Plugin.php:1111
+#: includes/Plugin.php:1114
 msgid "Use a gallery you already have"
 msgstr ""
 
-#: includes/Plugin.php:1113
+#: includes/Plugin.php:1116
 msgid "Or show a gallery you already have"
 msgstr ""
 
-#: includes/Plugin.php:1114
+#: includes/Plugin.php:1117
 msgid "All your galleries"
 msgstr ""
 
 #. translators: %s: how many photos, after the description of the cover when there is one
-#: includes/Plugin.php:1399
+#: includes/Plugin.php:1402
 #, php-format
 msgid "Open the gallery: %s"
 msgstr ""
 
-#: includes/Plugin.php:1505
+#: includes/Plugin.php:1508
 msgid "This gallery has no images yet. Add them in Taselo → Gallery."
 msgstr ""
 
-#: includes/Plugin.php:1591
+#: includes/Plugin.php:1594
 msgid "Next images"
 msgstr ""
 
-#: includes/Plugin.php:1591
+#: includes/Plugin.php:1594
 msgid "Previous images"
 msgstr ""
 
 #. translators: %d: number of photos not shown yet.
-#: includes/Plugin.php:1606
+#: includes/Plugin.php:1609
 #, php-format
 msgid "Show more (%d)"
 msgid_plural "Show more (%d)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Plugin.php:1851
+#: includes/Plugin.php:1854
 msgid "Show only"
 msgstr ""
 
-#: includes/Plugin.php:1953
+#: includes/Plugin.php:1956
 msgid "Gallery, scroll sideways"
 msgstr ""
 
 #. translators: 1: image number, 2: number of images
-#: includes/Plugin.php:2096
+#: includes/Plugin.php:2099
 #, php-format
 msgid "Open image %1$d of %2$d"
 msgstr ""
 
-#: includes/Plugin.php:2210
+#: includes/Plugin.php:2213
 msgid "Play audio"
 msgstr ""
 
 #. translators: %s: caption of the audio
-#: includes/Plugin.php:2210
+#: includes/Plugin.php:2213
 #, php-format
 msgid "Play audio: %s"
 msgstr ""
 
-#: includes/Plugin.php:2212
+#: includes/Plugin.php:2215
 msgid "Play video"
 msgstr ""
 
 #. translators: %s: video caption
-#: includes/Plugin.php:2212
+#: includes/Plugin.php:2215
 #, php-format
 msgid "Play video: %s"
 msgstr ""

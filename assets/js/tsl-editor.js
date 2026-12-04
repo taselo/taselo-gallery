@@ -976,7 +976,18 @@
 			left.length ? h( 'div', { class: 'tsl-s-trouble' }, h( 'b', { text: t( 'Not imported' ) } ), lines( left ) ) : null,
 			kept.length ? h( 'div', { class: 'tsl-s-trouble' }, h( 'b', { text: t( 'Texts that stay out: %d', kept.length ) } ), h( 'p', { text: t( 'A photo has one caption and one description, those of the media library. The ones it already had stay.' ) } ), lines( kept ) ) : null,
 			hidden && ! stopped ? h( 'p', { class: 'tsl-s-help', text: t( 'Hidden photos, kept hidden: %d', hidden ) } ) : null,
-			h( 'p', { class: 'tsl-s-help', text: stopped ? t( 'What has arrived stays. Start the import again to go on from there.' ) : t( all.active ? 'Look at the galleries first. Then you can turn %1$s off: %2$s will show these galleries. Do not delete its photos until you have checked your pages.' : '%1$s is off: %2$s show these galleries now. Do not delete its photos until you have checked your pages.', all.name, all.words.off ) } ),
+			h( 'p', {
+				class: 'tsl-s-help',
+				text: stopped
+					? t( 'What has arrived stays. Start the import again to go on from there.' )
+					: t(
+						all.active
+							? 'Look at the galleries first. Then you can turn %1$s off: %2$s will show these galleries. Do not delete its photos until you have checked your pages.'
+							: '%1$s is off: %2$s show these galleries now. Do not delete its photos until you have checked your pages.',
+						all.name,
+						all.words.off
+					),
+			} ),
 		].filter( Boolean ) );
 	}
 	/** The settings of the whole site, for administrators: two choices, saved together. */
@@ -1389,7 +1400,13 @@
 			if ( layoutNote ) {
 				const off = offHere( String( valueOf( c.key ) ) );
 				layoutNote.hidden = ! noHover() && ! off;
-				layoutNote.textContent = noHover() ? t( 'This layout has no tiles to hover over, so it shows no effect. Your choice is kept for the other layouts.' ) : ! off ? '' : 'hover' === c.key || 'enter' === c.key ? t( 'This effect does not suit this layout, so it shows none here. Your choice is kept for the other layouts.' ) : t( 'This choice does not suit this layout, so the page shows the first one. Your choice is kept for the other layouts.' );
+				layoutNote.textContent = noHover()
+					? t( 'This layout has no tiles to hover over, so it shows no effect. Your choice is kept for the other layouts.' )
+					: ! off
+						? ''
+						: 'hover' === c.key || 'enter' === c.key
+							? t( 'This effect does not suit this layout, so it shows none here. Your choice is kept for the other layouts.' )
+							: t( 'This choice does not suit this layout, so the page shows the first one. Your choice is kept for the other layouts.' );
 			}
 		};
 
@@ -3369,7 +3386,19 @@
 		// Where the words sit: nine points, as on the tile.
 		const aid = 'tsl-s-x-' + ++uid;
 		const PLACES = [ [ 'top', 'Top' ], [ 'middle', 'Middle' ], [ 'bottom', 'Bottom' ] ].flatMap( ( [ v, vn ] ) => [ [ 'start', 'left' ], [ 'center', 'centre' ], [ 'end', 'right' ] ].map( ( [ a, an ] ) => [ v, a, 'middle' === v && 'center' === a ? t( 'Centre' ) : t( vn + ' ' + an ) ] ) );
-		const align = h( 'div', { class: 'tsl-s-nine', role: 'group', 'aria-labelledby': aid }, PLACES.map( ( [ v, a, label ] ) => h( 'button', { type: 'button', 'data-v': v, 'data-a': a, 'aria-label': label, title: label, onclick: () => change( () => ( S.data.items = S.data.items.map( ( one ) => ( keyOf( one ) === key ? Object.assign( {}, one, { valign: v, align: a } ) : one ) ) ), key + 'place' ) }, h( 'span' ) ) ) );
+		const putAt = ( v, a ) => change(
+			() => ( S.data.items = S.data.items.map( ( one ) => ( keyOf( one ) === key ? Object.assign( {}, one, { valign: v, align: a } ) : one ) ) ),
+			key + 'place'
+		);
+		const align = h(
+			'div',
+			{ class: 'tsl-s-nine', role: 'group', 'aria-labelledby': aid },
+			PLACES.map( ( [ v, a, label ] ) => h(
+				'button',
+				{ type: 'button', 'data-v': v, 'data-a': a, 'aria-label': label, title: label, onclick: () => putAt( v, a ) },
+				h( 'span' )
+			) )
+		);
 		watchers.push( () => align.querySelectorAll( 'button' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.v === ( now2().valign || 'middle' ) && b.dataset.a === ( now2().align || 'start' ) ) ) ) );
 		// The look of the button.
 		const look = choice( t( 'Style of the button' ), 'btn', [ [ 'outline', 'Outline' ], [ 'solid', 'Filled' ] ], 'outline' );
@@ -4843,7 +4872,19 @@
 	function drawFound() {
 		const text = settingInput.value;
 		results = findSettings( text );
-		foundList.replaceChildren( ...results.map( ( s, i ) => h( 'li', { role: 'option', id: 'tsl-s-found-' + i, class: s.to ? 'is-away' : '', 'aria-selected': 'false', onclick: () => takeFound( i ), onpointermove: () => chosen !== i && point( i ) }, h( 'b', { text: s.label } ), h( 'small', { text: [ tabName( s.tab ), s.panel !== tabName( s.tab ) ? s.panel : '', s.to ? reason( s ) : '' ].filter( Boolean ).join( ' · ' ) } ) ) ) );
+		foundList.replaceChildren( ...results.map( ( s, i ) => h(
+			'li',
+			{
+				role: 'option',
+				id: 'tsl-s-found-' + i,
+				class: s.to ? 'is-away' : '',
+				'aria-selected': 'false',
+				onclick: () => takeFound( i ),
+				onpointermove: () => chosen !== i && point( i ),
+			},
+			h( 'b', { text: s.label } ),
+			h( 'small', { text: [ tabName( s.tab ), s.panel !== tabName( s.tab ) ? s.panel : '', s.to ? reason( s ) : '' ].filter( Boolean ).join( ' · ' ) } )
+		) ) );
 		foundList.hidden = ! results.length;
 		foundNone.hidden = !! results.length;
 		showFound( !! text.trim() );

@@ -135,6 +135,9 @@ final class Layouts {
 		if ( ! wp_style_is( $handle, 'registered' ) || in_array( $handle, $sheets->done, true ) ) {
 			return '';
 		}
+		if ( Plugin::instance()->late_style( $handle ) ) {
+			return ''; // the gallery is being printed (show()): WordPress prints the sheet before it
+		}
 		ob_start();
 		$sheets->do_items( array( $handle ) ); // with the style of a layout it wears; then not again in the footer
 		return (string) ob_get_clean();
