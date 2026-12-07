@@ -164,13 +164,15 @@ Administrators and editors.
 
 1. A gallery on a site: the showcase layout, with categories and no gaps.
 2. The panel: the real gallery on one side, the layouts and their options on the other.
-3. The lightbox, with zoom, slideshow, thumbnails and a link for each photo.
+3. The lightbox, with zoom, slideshow, thumbnails, a link for each photo and a download button.
 4. Eight layouts: grid, bento, masonry, justified, showcase, wide first, curtains and carousel.
-5. My styles: a design saved with a name, ready for your other galleries.
-6. On a phone: the gallery, one category and the lightbox.
-7. The important point, the description and the caption of a photo, all in one place.
-8. In the block editor, where you see the same gallery as on your site.
+5. An album on a page: a cover for each gallery, with its name, a line of your own and how many photos it has. A click opens that gallery.
+6. Categories as bands in Items: drag photos from one to another, and see the categories of each photo.
+7. On a phone: the gallery, one category and the lightbox.
+8. My styles: a design saved with a name, ready for your other galleries.
 9. Your own videos among your photos, with a badge on the page, played in the lightbox.
+10. The important point, the description and the caption of a photo, all in one place.
+11. In the block editor, where you see the same gallery as on your site.
 
 == Changelog ==
 
