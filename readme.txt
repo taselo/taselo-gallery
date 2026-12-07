@@ -42,7 +42,7 @@ Taselo Gallery turns your photos into a fast, good-looking gallery in a few clic
 * **Photos from anywhere** – upload a whole folder, or a .zip, .tar or .tgz file (as Google Takeout makes them), and its folders can become categories. In the media library of WordPress, choose files and add them to a gallery, or make a new one with them. Your photos shows the photos of all your galleries, kept in a folder of their own, to use them again.
 * **A link for each photo** – send a click to a page instead of the lightbox.
 * **My styles** – save the design of a gallery with a name, and give it to your other galleries in one click.
-* **Five photo colours** – original, black and white, sepia, warm, cool and vivid. The files never change, and the original can appear on hover.
+* **Six photo colours** – original, black and white, sepia, warm, cool and vivid. The files never change, and the original can appear on hover.
 * **Important point** – click the face or the dish, and that part stays visible when a photo is cropped.
 * **Right on every screen** – different columns, spaces and row heights on computer, tablet and phone.
 * **Five effects** – zoom, lift, dim the others, colour on hover and blur, and photos that fade, rise or grow as they appear.
