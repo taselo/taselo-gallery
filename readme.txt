@@ -1,4 +1,4 @@
-=== Taselo Gallery ===
+=== Taselo Gallery – Photo Gallery, Masonry, Albums & Lightbox ===
 Contributors: taselo
 Tags: gallery, image gallery, photo gallery, masonry, lightbox
 Requires at least: 6.5
@@ -8,7 +8,7 @@ Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Fast, beautiful galleries with no gaps: eight layouts, full control of the design and a lightbox for mouse, keyboard and touch.
+Photo gallery with no gaps: masonry, justified, grid and carousel layouts, albums, video gallery and a fast lightbox. Free, with no limits.
 
 == Description ==
 
