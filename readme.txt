@@ -14,6 +14,8 @@ Photo gallery with no gaps: masonry, justified, grid and carousel layouts, album
 
 Taselo Gallery turns your photos into a fast, good-looking gallery in a few clicks. Choose images from your media library, pick a layout and add the gallery anywhere with the "Taselo Gallery" block or a shortcode.
 
+https://www.youtube.com/watch?v=FSyBG_R4BRg
+
 **Everything below is free.** No upgrade banners, no limits on galleries or images.
 
 = What makes it different =
