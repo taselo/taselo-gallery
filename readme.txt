@@ -16,53 +16,66 @@ Taselo Gallery turns your photos into a fast, good-looking gallery in a few clic
 
 **Everything below is free.** No upgrade banners, no limits on galleries or images.
 
-= Features =
+= What makes it different =
 
-* **Unlimited galleries** – each chosen per block.
-* **Eight layouts** – grid, bento, masonry, justified rows, showcase, wide first, curtains and carousel.
 * **No gaps** – whatever the number of photos, every row and column is filled to the edge. The layout is plain CSS, so nothing moves while the page loads.
 * **A panel you understand at once** – the real gallery on one side, clear choices on the other. Everything saves itself in a draft, everything can be undone, and your site changes when you choose Publish. See it as on a computer, a tablet or a phone, and drag the photos right in the preview.
-* **Yours to change** – colours, borders, shadows, text sizes, effects and the lightbox.
-* **Lightbox for every image of the site** – with one switch in Settings, the photos in your posts and pages, and the galleries of WordPress, open in the same lightbox: zoom, arrows, swipes and the keyboard. The page gets one small script; the lightbox comes with the first click.
-* **Videos and audio** – your own video and audio files, and YouTube, Vimeo, Dailymotion and TikTok videos, mixed with your photos in any order and played in the lightbox. A video without a cover shows its first picture.
-* **In the block editor too** – choose or upload photos without leaving the page, and turn any WordPress gallery into a Taselo one.
-* **Sites in more than one language** – with WPML or Polylang, the words of each gallery (title, texts between the photos, captions of videos, categories, names in a folder, links) are translated where those plugins translate words, and every page shows them in its language. The photos take their alt text and caption from their translation in the media library.
-* **In Divi and Bricks too** – a Divi module and a Bricks element of their own: choose a gallery, and every option of the block is there, in Content and Design (Style in Bricks). Each one follows the gallery until you change it for that page.
-* **In Elementor too** – a widget of its own, with the same options (Content and Style, as Elementor has them), a button to choose the photos and another to open the panel. A Basic Gallery, Image Carousel or Gallery widget of Elementor becomes a Taselo Gallery with one button, in the same place, with the same photos.
-* **Filters** – give your photos categories, and visitors choose one. The gallery rearranges itself with no gaps. As many categories as you like.
-* **Thousands of photos** – large galleries load in parts, with a button. Each part has a real address, so it works without JavaScript too.
-* **Nothing is lost** – deleted galleries go to a trash, and can be brought back.
-* **Where each gallery is** – the list of galleries says which pages show each one, and asks before one of them goes to the trash.
-* **Hidden photos** – keep a photo in the gallery, with its texts and place, but not on the site.
-* **Galleries with a password** – visitors see a form instead of the photos, and the photos once they write the password, remembered for ten days. A new password asks again. Who can change the gallery always sees it, with a note. A gallery with a password is not in the sitemaps, nor in what the page loads later.
-* **From one site to another** – export galleries or albums to a file, and import it on another site of yours: the galleries come with their photos, texts, categories and design. The photos are copied into the media library of the new site.
-* **Many photos at once** – select, move, remove or put in a category. On a tablet or phone, hold a photo and drag it.
-* **Albums** – bring galleries together: on the page an album shows a cover for each gallery, with its name, the number of its photos and a line of your own, and a click opens that gallery. Each gallery has its own address, so the Back button and shared links work, without JavaScript too. In the panel, albums keep your galleries in order, as many as they are.
-* **AI assistants** – Claude, ChatGPT or Cursor can make, fill and change your galleries when you ask in words: Taselo Gallery adds what it can do to the abilities of WordPress (6.9 or later), shown by the one connector of your site, such as the MCP Adapter plugin. Every change goes in the draft; nothing is deleted for good.
-* **Photos from anywhere** – upload a whole folder, or a .zip, .tar or .tgz file (as Google Takeout makes them), and its folders can become categories. In the media library of WordPress, choose files and add them to a gallery, or make a new one with them. Your photos shows the photos of all your galleries, kept in a folder of their own, to use them again.
-* **A link for each photo** – send a click to a page instead of the lightbox.
-* **My styles** – save the design of a gallery with a name, and give it to your other galleries in one click.
-* **Six photo colours** – original, black and white, sepia, warm, cool and vivid. The files never change, and the original can appear on hover.
+* **Eight layouts** – grid, bento, masonry, justified rows, showcase, wide first, curtains and carousel.
 * **Important point** – click the face or the dish, and that part stays visible when a photo is cropped.
-* **Right on every screen** – different columns, spaces and row heights on computer, tablet and phone.
+* **A size for each photo** – drag a corner or a side of a photo in the preview, up to 3 columns wide and 3 rows high in Grid and Bento (2 wide in Masonry): the others slide to fill the space, with no gaps on any screen.
+* **Lightbox** – zoom by button, double click or pinch, thumbnails, slideshow with pause, swipe and keyboard. Photos and videos grow from the page into the lightbox and photos go back to their place, or open in another way you choose. Every photo has its own link, on a phone a button opens the share menu, on a computer it copies the link or opens a menu with the services you choose, a download button can save the photo, and the Back button closes the lightbox.
+* **Fast by design** – responsive image sizes, lazy loading and a few kilobytes of code, loaded only where a gallery appears.
+
+= Design =
+
+* **Yours to change** – colours, borders, shadows, text sizes, effects and the lightbox.
+* **Six photo colours** – original, black and white, sepia, warm, cool and vivid. The files never change, and the original can appear on hover.
 * **Five effects** – zoom, lift, dim the others, colour on hover and blur, and photos that fade, rise or grow as they appear.
-* **Order** – as you arrange them, newest, oldest, by title, by file name or random.
+* **A filter for one photo** – or the same for the whole gallery.
+* **Right on every screen** – different columns, spaces and row heights on computer, tablet and phone.
+* **Whole photos in equal tiles** – if you do not want them cut.
 * **Captions** – hidden, below the image, on the image or on hover.
 * **Title** – an optional title above the photos.
-* **Lightbox** – zoom by button, double click or pinch, thumbnails, slideshow with pause, swipe and keyboard. Photos and videos grow from the page into the lightbox and photos go back to their place, or open in another way you choose. Every photo has its own link, on a phone a button opens the share menu, on a computer it copies the link or opens a menu with the services you choose, a download button can save the photo, and the Back button closes the lightbox.
-* **A size for each photo** – drag a corner or a side of a photo in the preview, up to 3 columns wide and 3 rows high in Grid and Bento (2 wide in Masonry): the others slide to fill the space, with no gaps on any screen.
-* **Whole photos in equal tiles** – if you do not want them cut.
-* **One cover** – one photo on the page that opens the whole gallery.
-* **A filter for one photo** – or the same for the whole gallery.
 * **Texts between the photos** – a tile with a title, a text and a button. It grows with its text and is never cut.
-* **Described to search engines** – each gallery and its photos in schema.org data, with the credit and copyright written in the photos.
-* **Find anything** – search among galleries and albums, and among the settings.
+* **My styles** – save the design of a gallery with a name, and give it to your other galleries in one click.
 * **Your own CSS** – for one gallery only, if you know it.
-* **Camera data** – camera, lens, aperture, time and ISO under the photo, if you like. Never the place.
-* **Found by search engines** – the photos of your galleries are in the sitemaps of WordPress, Yoast SEO and Rank Math.
-* **"Show more" or page numbers** – show the first few images, then one more group with each click, or one page at a time with its numbers under the photos. Both work with or without JavaScript.
+
+= Photos and videos =
+
+* **Videos and audio** – your own video and audio files, and YouTube, Vimeo, Dailymotion and TikTok videos, mixed with your photos in any order and played in the lightbox. A video without a cover shows its first picture.
+* **Photos from anywhere** – upload a whole folder, or a .zip, .tar or .tgz file (as Google Takeout makes them), and its folders can become categories. In the media library of WordPress, choose files and add them to a gallery, or make a new one with them. Your photos shows the photos of all your galleries, kept in a folder of their own, to use them again.
+* **Many photos at once** – select, move, remove or put in a category. On a tablet or phone, hold a photo and drag it.
 * **Alt text and captions in one place** – edit them right in the panel, with a reminder for photos that have no description, and a warning when a text is hard to read on its background. Changes are saved in your media library.
-* **Fast by design** – responsive image sizes, lazy loading and a few kilobytes of code, loaded only where a gallery appears.
+* **Hidden photos** – keep a photo in the gallery, with its texts and place, but not on the site.
+* **Camera data** – camera, lens, aperture, time and ISO under the photo, if you like. Never the place.
+* **Order** – as you arrange them, newest, oldest, by title, by file name or random.
+
+= For your visitors =
+
+* **Filters** – give your photos categories, and visitors choose one. The gallery rearranges itself with no gaps. As many categories as you like.
+* **Albums** – bring galleries together: on the page an album shows a cover for each gallery, with its name, the number of its photos and a line of your own, and a click opens that gallery. Each gallery has its own address, so the Back button and shared links work, without JavaScript too. In the panel, albums keep your galleries in order, as many as they are.
+* **Galleries with a password** – visitors see a form instead of the photos, and the photos once they write the password, remembered for ten days. A new password asks again. Who can change the gallery always sees it, with a note. A gallery with a password is not in the sitemaps, nor in what the page loads later.
+* **"Show more" or page numbers** – show the first few images, then one more group with each click, or one page at a time with its numbers under the photos. Both work with or without JavaScript. Galleries of thousands of photos load in parts, each with its own address.
+* **One cover** – one photo on the page that opens the whole gallery.
+* **A link for each photo** – send a click to a page instead of the lightbox.
+* **Lightbox for every image of the site** – with one switch in Settings, the photos in your posts and pages, and the galleries of WordPress, open in the same lightbox: zoom, arrows, swipes and the keyboard. The page gets one small script; the lightbox comes with the first click.
+
+= Wherever you build =
+
+* **In the block editor too** – choose or upload photos without leaving the page, and turn any WordPress gallery into a Taselo one.
+* **In Elementor too** – a widget of its own, with the same options (Content and Style, as Elementor has them), a button to choose the photos and another to open the panel. A Basic Gallery, Image Carousel or Gallery widget of Elementor becomes a Taselo Gallery with one button, in the same place, with the same photos.
+* **In Divi and Bricks too** – a Divi module and a Bricks element of their own: choose a gallery, and every option of the block is there, in Content and Design (Style in Bricks). Each one follows the gallery until you change it for that page.
+* **Sites in more than one language** – with WPML or Polylang, the words of each gallery (title, texts between the photos, captions of videos, categories, names in an album, links) are translated where those plugins translate words, and every page shows them in its language. The photos take their alt text and caption from their translation in the media library.
+* **AI assistants** – Claude, ChatGPT or Cursor can make, fill and change your galleries when you ask in words: Taselo Gallery adds what it can do to the abilities of WordPress (6.9 or later), shown by the one connector of your site, such as the MCP Adapter plugin. Every change goes in the draft; nothing is deleted for good.
+
+= Safe, and easy to find =
+
+* **Nothing is lost** – deleted galleries go to a trash, and can be brought back.
+* **Where each gallery is** – the list of galleries says which pages show each one, and asks before one of them goes to the trash.
+* **From one site to another** – export galleries or albums to a file, and import it on another site of yours: the galleries come with their photos, texts, categories and design. The photos are copied into the media library of the new site.
+* **Find anything** – search among galleries and albums, and among the settings.
+* **Described to search engines** – each gallery and its photos in schema.org data, with the credit and copyright written in the photos.
+* **Found by search engines** – the photos of your galleries are in the sitemaps of WordPress, Yoast SEO and Rank Math.
 * **Accessible** – keyboard and screen-reader friendly, and calm for visitors who prefer less motion.
 
 = Coming from another plugin =
