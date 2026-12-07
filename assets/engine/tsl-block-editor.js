@@ -245,7 +245,11 @@
 						el(
 							'div',
 							{ style: { display: 'grid', gap: '16px' } },
-							shown.map( ( c ) => controlUI( c, attributes[ c.key ], inherit[ c.key ], ( v ) => change( c, v ) ) )
+							// The first option of a group has the group's name over it, as in the gallery's own panel; hidden, its name goes with it.
+							shown.reduce( ( list, c ) => list.concat(
+								c.part ? [ el( 'h3', { key: 'part-' + c.key, style: { margin: list.length ? '8px 0 -4px' : '0 0 -4px', fontSize: '13px', fontWeight: 600, lineHeight: 1.4 } }, c.part ) ] : [],
+								[ controlUI( c, attributes[ c.key ], inherit[ c.key ], ( v ) => change( c, v ) ) ]
+							), [] )
 						),
 						changed
 							? el(

@@ -2,7 +2,7 @@
 /**
  * Brings galleries here from other gallery plugins: one way for all, and one Source for each plugin.
  *
- * Nothing of the other plugin is changed or deleted. The photos come a few at a time, so a server that stops can go
+ * Nothing of the other plugin is changed or deleted (the galleries of WordPress itself are in the pages: see Native). The photos come a few at a time, so a server that stops can go
  * on from there. When the other plugin is off, its shortcodes and blocks in the pages show the galleries brought here.
  *
  * @package Taselo\Gallery
@@ -25,7 +25,7 @@ final class Import {
 	/** @return array<string, Source> */
 	public static function sources( Plugin $plugin ): array {
 		if ( ! self::$sources ) {
-			foreach ( array( new NextGEN( $plugin ), new FooGallery( $plugin ), new Modula( $plugin ), new Envira( $plugin ), new TenWeb( $plugin ) ) as $source ) {
+			foreach ( array( new NextGEN( $plugin ), new FooGallery( $plugin ), new Modula( $plugin ), new Envira( $plugin ), new TenWeb( $plugin ), new Native( $plugin ) ) as $source ) {
 				self::$sources[ $source->key() ] = $source;
 			}
 		}
@@ -152,6 +152,7 @@ final class Import {
 		}
 		if ( $whole ) {
 			$source->put( 'd', $from, '1' );
+			$source->brought( $from, $id );
 		}
 		return array(
 			'id'     => $id,

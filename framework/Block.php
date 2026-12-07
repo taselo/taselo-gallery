@@ -157,6 +157,8 @@ final class Block {
 		$strings = array(
 			'Lightbox' => __( 'Lightbox', 'taselo-gallery' ),
 			'Close'        => __( 'Close', 'taselo-gallery' ),
+			'This photo could not be loaded' => __( 'This photo could not be loaded', 'taselo-gallery' ),
+			'The photos could not be loaded. Try again.' => __( 'The photos could not be loaded. Try again.', 'taselo-gallery' ),
 			'Previous'     => __( 'Previous', 'taselo-gallery' ),
 			'Next'         => __( 'Next', 'taselo-gallery' ),
 			'Video'        => __( 'Video', 'taselo-gallery' ),

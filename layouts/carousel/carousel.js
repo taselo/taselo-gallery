@@ -16,9 +16,11 @@
 		const update = () => {
 			const max = list.scrollWidth - list.clientWidth - 2;
 			const at = Math.abs( list.scrollLeft );
-			prev.disabled = at <= 2;
-			next.disabled = at >= max;
+			// At an end an arrow is off, not disabled: a disabled button would drop the keyboard's focus, and the arrow keys with it.
+			prev.setAttribute( 'aria-disabled', String( at <= 2 ) );
+			next.setAttribute( 'aria-disabled', String( at >= max ) );
 		};
+		const off = ( arrow ) => arrow.getAttribute( 'aria-disabled' ) === 'true';
 		const go = ( dir, around ) => {
 			const max = list.scrollWidth - list.clientWidth - 2;
 			if ( dir > 0 && Math.abs( list.scrollLeft ) >= max ) {
@@ -42,8 +44,9 @@
 		};
 		// In right-to-left pages the list scrolls the other way.
 		const rtl = getComputedStyle( list ).direction === 'rtl' ? -1 : 1;
-		prev.addEventListener( 'click', () => go( -1 ) );
-		next.addEventListener( 'click', () => go( 1 ) );
+		// A press on an arrow that is off does nothing. A click made by a script (a layout that moves by itself) goes round.
+		prev.addEventListener( 'click', ( e ) => ( off( prev ) ? ! e.isTrusted && go( -1, true ) : go( -1 ) ) );
+		next.addEventListener( 'click', ( e ) => ( ! off( next ) || ! e.isTrusted ) && go( 1 ) );
 		list.addEventListener( 'scroll', update, { passive: true } );
 		// With the mouse, the strip is dragged like with a finger; a drag is not a click on a photo.
 		let drag = null;
@@ -133,10 +136,24 @@
 			}
 			gal.addEventListener( 'focusin', () => byTab() && pause() );
 			gal.addEventListener( 'focusout', resume );
+			// A finger on the photos holds them, and for a moment after it lifts: a touch has no mouseenter, and its
+			// pointer events end as soon as the strip scrolls, so the touch itself is followed.
+			let held = false;
+			let lift = 0;
+			gal.addEventListener( 'touchstart', () => {
+				clearTimeout( lift );
+				held = true;
+			}, { passive: true } );
+			[ 'touchend', 'touchcancel' ].forEach( ( type ) => gal.addEventListener( type, ( e ) => {
+				if ( ! e.touches.length ) {
+					clearTimeout( lift );
+					lift = setTimeout( () => ( held = false ), 2500 );
+				}
+			}, { passive: true } ) );
 			const tick = setInterval( () => {
 				if ( ! gal.isConnected ) {
 					clearInterval( tick );
-				} else if ( ! paused && ! stopped && ! document.hidden ) {
+				} else if ( ! paused && ! held && ! stopped && ! document.hidden && ! document.querySelector( 'dialog[open]' ) ) { // not behind an open lightbox
 					go( gal.dataset.direction === 'back' ? -1 : 1, true );
 				}
 			}, Number( gal.dataset.autoplay ) * 1000 );

@@ -78,10 +78,12 @@ final class Leave {
 		foreach ( array( 'data', 'styles', 'trash', 'home', 'nextgen', 'foogallery', 'modula', 'envira', 'leave', 'everywhere', 'everywhere_lightbox' ) as $name ) {
 			delete_option( 'taselo_gallery_' . $name );
 		}
-		// One option for each gallery: its draft.
-		$found = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'taselo_gallery_draft_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- once, when the plugin is deleted.
-		array_map( 'delete_option', $found );
-		foreach ( array( 'focus', 'cover_of', 'lens', 'nextgen', 'crc' ) as $name ) {
+		// One option for each gallery: its draft; and for each user, an import from another site not finished.
+		foreach ( array( 'taselo_gallery_draft_', 'taselo_gallery_transfer_' ) as $begins ) {
+			$found = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( $begins ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- once, when the plugin is deleted.
+			array_map( 'delete_option', $found );
+		}
+		foreach ( array( 'focus', 'cover_of', 'lens', 'nextgen', 'crc', 'from' ) as $name ) {
 			delete_post_meta_by_key( '_taselo_' . $name );
 		}
 		/** For what an add-on keeps. */

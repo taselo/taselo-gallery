@@ -2,7 +2,8 @@
 /**
  * No lock-in. When the plugin is switched off, every gallery in the site's pages becomes a
  * normal WordPress gallery (photos, captions, videos, then the texts), in Elementor too. So do the shortcodes and blocks
- * of the plugins that galleries came from, which this plugin was showing because those are off (see Import). When it is switched on again, the galleries that nobody
+ * of the plugins that galleries came from, which this plugin was showing because those are off (see Import). A gallery
+ * with a password does not: nobody sees it while the plugin is off. When it is switched on again, the galleries that nobody
  * changed in the meantime become what they were.
  *
  * Updates do not go through here: WordPress does not call these hooks for an update.
@@ -417,6 +418,9 @@ final class Handover {
 		}
 		$id     = $store->resolve( $wanted );
 		$saved  = $store->data( $id );
+		if ( Lock::has( $saved ) ) {
+			return array(); // A gallery with a password does not become one that everybody sees.
+		}
 		$ids    = 'album' === ( $saved['kind'] ?? '' ) ? (array) ( $saved['albums'] ?? array() ) : array( $id );
 		$out    = array();
 		foreach ( $ids as $one ) {
@@ -424,6 +428,9 @@ final class Handover {
 				continue;
 			}
 			$data  = $store->data( $one );
+			if ( Lock::has( $data ) ) {
+				continue;
+			}
 			$seen  = array_flip( $plugin->shown_keys( $data ) );
 			$data  = Items::only( $data, static fn( string $key ): bool => isset( $seen[ $key ] ) ); // what is hidden stays out of the page
 			$opts  = Framework\Options::resolve( $plugin->options(), $one === $id ? $attrs : array(), $data );

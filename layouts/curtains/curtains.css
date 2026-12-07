@@ -8,7 +8,7 @@
 	height: min(var(--tsl-blind), calc(var(--tsl-screen, 100svh) * var(--tsl-blind-most, 0.8)));
 }
 .tsl-gal--flow.tsl-gal--curtains.is-drawn .tsl-gal__item {
-	flex: 0 0 calc((100% - (var(--n) - 1) * var(--tsl-gap)) * var(--share, 1) - 0.05px);
+	flex: 1 0 calc((100% - (var(--n) - 1) * var(--tsl-gap)) * var(--share, 1) - 0.05px); /* grows by the pixels taken off, so the row ends at the edge */
 	transition: flex-basis 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .tsl-gal--curtains .tsl-gal__fig {

@@ -23,6 +23,7 @@
  * of those values. 'reset_if' => [ key, [ values ] ]: the same for the whole option, which goes back to its default.
  * 'still_if' => [ key, [ values ] ], with 'still_help': the option stays in the panel, grey, while the rule holds.
  * 'label_by' => [ layout => words ]: its name in those layouts (the pages of a Book, the slides of a Presentation).
+ * 'part' => words: the option opens a group of the panel, with those words over it as its name.
  * 'nearest' => [ value => other value ]: what a value that is no longer (or not yet) there stands for.
  *
  * @package Taselo\Gallery\Framework
@@ -66,6 +67,7 @@ final class Options {
 					'still_if' => null,
 					'label_by' => null,
 					'still_help' => '',
+					'part'    => '',
 				),
 				$c
 			);
@@ -204,7 +206,8 @@ final class Options {
 				'nullable' => $c['nullable'],
 				'ui'       => $c['ui'],
 			) + ( null !== $c['still_if'] ? array( 'still_if' => $c['still_if'], 'still_help' => $c['still_help'] ) : array() )
-				+ ( $c['label_by'] ? array( 'label_by' => (object) $c['label_by'] ) : array() ); // its words in some layouts
+				+ ( $c['label_by'] ? array( 'label_by' => (object) $c['label_by'] ) : array() ) // its words in some layouts
+				+ ( '' !== $c['part'] ? array( 'part' => $c['part'] ) : array() ); // the name of the group it opens
 		}
 		return $out;
 	}

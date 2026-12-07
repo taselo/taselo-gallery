@@ -183,7 +183,7 @@
 	background: var(--v-btn-on);
 	color: var(--v-ink);
 }
-.tsl-lightbox .tsl-lightbox__btn[aria-pressed="true"] {
+.tsl-lightbox .tsl-lightbox__btn:is(.is-on, [aria-pressed="true"]) {
 	background: var(--v-ink);
 	color: var(--v-bg);
 }
@@ -200,8 +200,9 @@
 	stroke-linecap: round;
 	stroke-linejoin: round;
 }
-.tsl-lightbox__btn[aria-pressed="true"] :is(.is-plus, .is-play),
-.tsl-lightbox__btn[aria-pressed="false"] .is-pause {
+/* Zoom and slideshow: on with a class, their name says the rest. */
+.tsl-lightbox__btn:is(.is-on, [aria-pressed="true"]) :is(.is-plus, .is-play),
+.tsl-lightbox__btn:not(.is-on, [aria-pressed="true"]) .is-pause {
 	display: none;
 }
 .tsl-lightbox :is(button, .tsl-lightbox__stage):focus-visible {
@@ -257,6 +258,28 @@
 	opacity: 1;
 }
 /* The picture of the page grows into the photo, and goes back: the rest of the lightbox fades around it. */
+/* A photo on its way: its small picture, out of focus, in its place. One that does not come: a line that says so. */
+.tsl-lightbox .tsl-lightbox__wait {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	margin: auto;
+	border-radius: 4px;
+	background: center / cover no-repeat;
+	filter: blur(14px);
+	opacity: 0.7;
+	pointer-events: none;
+	animation: tsl-lightbox-in 0.25s ease-out;
+}
+.tsl-lightbox .tsl-lightbox__sorry {
+	max-width: 30em;
+	margin: 0;
+	padding: 16px;
+	color: inherit;
+	font-size: 17px;
+	text-align: center;
+	opacity: 0.85;
+}
 .tsl-lightbox .tsl-lightbox__ghost {
 	position: absolute;
 	z-index: 1;
@@ -573,10 +596,18 @@
 	.tsl-lightbox:not(.is-light) .tsl-lightbox__nav {
 		background: rgba(0, 0, 0, 0.67);
 	}
+	/* A long caption scrolls in its own room, and leaves the photo most of the screen. */
 	.tsl-lightbox .tsl-lightbox__caption {
 		min-height: 64px;
-		padding-inline: 76px;
+		max-height: 30vh;
+		max-height: 30dvh;
+		overflow-y: auto;
+		overscroll-behavior: contain;
 		font-size: 16px;
+	}
+	/* Room for the arrows beside it, only when there are any. */
+	.tsl-lightbox:not(.is-single) .tsl-lightbox__caption {
+		padding-inline: 76px;
 	}
 	.tsl-lightbox .tsl-lightbox__nav {
 		inset-block-end: 84px;
@@ -584,6 +615,28 @@
 	.tsl-lightbox .tsl-lightbox__thumb {
 		width: 52px;
 		height: 52px;
+	}
+}
+/* The narrowest phones: with every button on, the bar is wider than the screen. Less air and buttons of 44px,
+   still wide enough for a finger; the count never breaks in the middle and is the one that gives way. */
+@media (max-width: 400px) {
+	.tsl-lightbox__bar {
+		gap: 8px;
+		padding: 8px;
+	}
+	.tsl-lightbox__tools {
+		gap: 2px;
+	}
+	.tsl-lightbox .tsl-lightbox__tools .tsl-lightbox__btn {
+		width: 44px;
+		height: 44px;
+	}
+	.tsl-lightbox .tsl-lightbox__count {
+		min-width: 0;
+		overflow: hidden;
+		font-size: 14px;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 }
 /* Phones held sideways: the photo gets the room. */
@@ -603,9 +656,14 @@
 	.tsl-lightbox[open] {
 		grid-template-rows: minmax(0, 1fr) auto;
 	}
+	/* A long caption scrolls here too: sideways the screen is low, and the photo keeps most of it. */
 	.tsl-lightbox .tsl-lightbox__caption {
 		min-height: 0;
+		max-height: 30vh;
+		max-height: 30dvh;
 		padding: 4px 16px;
+		overflow-y: auto;
+		overscroll-behavior: contain;
 		font-size: 14px;
 	}
 	.tsl-lightbox .tsl-lightbox__nav {
@@ -652,7 +710,7 @@
 	.tsl-lightbox.tsl-lightbox.tsl-lightbox .tsl-lightbox__btn:hover {
 		border-color: Highlight;
 	}
-	.tsl-lightbox.tsl-lightbox.tsl-lightbox .tsl-lightbox__btn[aria-pressed="true"] {
+	.tsl-lightbox.tsl-lightbox.tsl-lightbox .tsl-lightbox__btn:is(.is-on, [aria-pressed="true"]) {
 		forced-color-adjust: none;
 		border-color: Highlight;
 		background: Highlight;

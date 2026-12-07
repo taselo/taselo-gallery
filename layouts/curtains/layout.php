@@ -12,7 +12,7 @@ return array(
 	'label' => __( 'Curtains', 'taselo-gallery' ),
 	'family' => 'moving', // its group in the panel
 	'order' => 155, // its place, among the layouts of add-ons too
-	'is'    => array( 'own_caption', 'no_enter', 'no_shadow', 'no_shop' ),
+	'is'    => array( 'own_caption', 'no_enter', 'no_shadow', 'no_shop', 'no_spots' ),
 	'devices' => array( 'computer', 'tablet', 'phone' ), // where it can be chosen (on phones it changes its shape: see its css and js)
 	'off'   => array( 'hover' => array( 'lift', 'tilt' ) ),
 	// Its own values and data: photos in a row, and the height of a row.

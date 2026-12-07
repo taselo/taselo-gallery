@@ -61,7 +61,7 @@ final class TenWeb extends Source {
 	public function words(): array {
 		return array(
 			'intro' => __( 'Choose what to bring here. Photos are copied to the media library with their titles, descriptions, links and tags; YouTube, Vimeo and Dailymotion videos come as videos. Nothing changes in Photo Gallery.', 'taselo-gallery' ),
-			'not'   => __( 'Not imported: themes, comments, ratings, watermarks, and photos or posts from Instagram, Facebook or Flickr. Albums become folders of the panel, with their galleries; an album inside another becomes one.', 'taselo-gallery' ),
+			'not'   => __( 'Not imported: themes, comments, ratings, watermarks, and photos or posts from Instagram, Facebook or Flickr. Albums stay albums, with their galleries; an album inside another becomes one.', 'taselo-gallery' ),
 			'off'   => __( 'the pages with its shortcodes and blocks', 'taselo-gallery' ),
 		);
 	}

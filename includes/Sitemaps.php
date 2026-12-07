@@ -90,6 +90,9 @@ final class Sitemaps {
 			return array(); // Deleted: the page shows nothing there.
 		}
 		$data = $this->plugin->store()->data( $gallery );
+		if ( Lock::has( $data ) ) {
+			return array(); // Behind a password: search engines do not see it either.
+		}
 		if ( 'album' !== ( $data['kind'] ?? '' ) ) {
 			// Hidden photos are not on the page: not in the sitemap either.
 			$hidden = array_map( static fn( $k ) => absint( substr( (string) $k, 1 ) ), array_filter( (array) ( $data['hidden'] ?? array() ), static fn( $k ) => 'i' === ( (string) $k )[0] ) );

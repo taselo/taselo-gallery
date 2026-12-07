@@ -7,6 +7,7 @@
  *  - the script of the gallery's layout (layouts/<key>/<key>.js), started by its name
  *  - "Show more" moves the focus to the first new photo (it opens without JavaScript too)
  *  - images fade in once loaded
+ *  - an album shows its covers, then the gallery chosen, each at its own address (#album-…)
  * In the universal widget (no server HTML) it renders a grid from the JSON data.
  *
  * Other scripts join in before this one: window.taseloGallery = [ ( kit ) => ( { … } ) ], each with any
@@ -75,6 +76,57 @@
 
 	const kit = { byTab, written, editing, reduceMotion, lasting };
 
+	/* Album: covers first, then the chosen gallery. Each gallery has its own address
+	   (#album-…), so Back and shared links work; without JavaScript CSS does the same. */
+	function wireAlbum( album ) {
+		album.classList.add( 'is-js' );
+		const covers = album.querySelector( '.tsl-album__covers' );
+		const galleries = [ ...album.querySelectorAll( '.tsl-album__gallery' ) ];
+		let first = true;
+		const show = ( focus ) => {
+			const id = location.hash.slice( 1 );
+			const photo = /^photo-\d+$/.test( id ) && album.querySelector( 'a[data-id="' + id.slice( 6 ) + '"]' );
+			const on = galleries.find( ( g ) => g.id === id || ( photo && g.contains( photo ) ) );
+			const swap = () => {
+				galleries.forEach( ( g ) => g.classList.toggle( 'is-open', g === on ) );
+				covers.hidden = !! on;
+				if ( focus ) {
+					( on || covers ).focus( { preventScroll: true } );
+					album.scrollIntoView( { block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' } );
+				}
+			};
+			// Covers and gallery fade one into the other (also with Back), where movement is welcome: not on arrival, not when nothing changes.
+			const soft = ! first && ! reduceMotion() && ! document.hidden && galleries.some( ( g ) => g.classList.contains( 'is-open' ) !== ( g === on ) );
+			first = false;
+			if ( soft && document.startViewTransition ) {
+				const going = document.startViewTransition( swap );
+				// A fade the browser gives up (the tab goes away, another one starts) is not an error: the swap has happened all the same.
+				[ going.ready, going.finished ].forEach( ( p ) => p && p.catch( () => {} ) );
+			} else {
+				swap();
+				if ( soft ) {
+					album.classList.remove( 'is-swapped' );
+					void album.offsetWidth; // the fade starts again
+					album.classList.add( 'is-swapped' );
+				}
+			}
+		};
+		album.addEventListener( 'click', ( e ) => {
+			const a = e.target.closest( 'a.tsl-gal__cover, a.tsl-album__back' );
+			if ( ! a || e.metaKey || e.ctrlKey || e.shiftKey ) {
+				return;
+			}
+			e.preventDefault();
+			try {
+				// What other scripts keep there stays: without its own mark WordPress reloads the page on Back.
+				history.pushState( Object.assign( {}, history.state, { taseloAlbum: 1 } ), '', a.matches( '.tsl-album__back' ) ? location.pathname + location.search : a.getAttribute( 'href' ) );
+			} catch ( err ) {}
+			show( true );
+		} );
+		[ 'popstate', 'hashchange' ].forEach( ( type ) => lasting( album, window, type, () => ! document.querySelector( 'dialog.tsl-lightbox' ) && show() ) );
+		show();
+	}
+
 	/* The layouts with a script of their own (layouts/<key>/<key>.js) start here, each by its name. */
 	const started = new Map();
 	const waiting = new Map();
@@ -108,6 +160,51 @@
 		}
 		return null;
 	};
+
+	/* A large gallery by page number: each number shows its photos in place of the others. */
+	function numbered( { gal, set, view, state, nav, get, run, take, leave, draft } ) {
+		const numbers = ( at ) => {
+			const last = Math.ceil( state.total / set.per );
+			const n = nav();
+			if ( ! n ) {
+				return;
+			}
+			n.hidden = last < 2;
+			const word = ( n.querySelector( '.screen-reader-text' ) || {} ).textContent || '';
+			let prev = 0;
+			n.replaceChildren( ...[ ...new Set( [ 1, at - 1, at, at + 1, last ] ) ].filter( ( x ) => x >= 1 && x <= last ).flatMap( ( x ) => {
+				const a = Object.assign( document.createElement( 'a' ), { className: 'tsl-gal__page', href: '#' } );
+				a.dataset.page = x;
+				const hidden = Object.assign( document.createElement( 'span' ), { className: 'screen-reader-text', textContent: word } );
+				a.append( hidden, String( x ) );
+				if ( x === at ) {
+					a.setAttribute( 'aria-current', 'page' );
+				}
+				const dots = prev && x > prev + 1 ? [ Object.assign( document.createElement( 'span' ), { textContent: '…', ariaHidden: 'true' } ) ] : [];
+				prev = x;
+				return dots.concat( a );
+			} ) );
+		};
+		const page = ( n ) => run( async () => {
+			take( await get( ( n - 1 ) * set.per ), true );
+			numbers( n );
+		} );
+		const click = ( num ) => {
+			page( Number( num.dataset.page ) ).then( () => {
+				const top = gal.getBoundingClientRect().top;
+				const behavior = reduceMotion() ? 'auto' : 'smooth';
+				if ( top < 0 || top > window.innerHeight ) {
+					// In the panel only the preview scrolls, not the panel around it.
+					draft ? window.scrollBy( { top: top - 24, behavior } ) : gal.scrollIntoView( { block: 'start', behavior } );
+				}
+				const now = view.querySelector( '[aria-current="page"]' );
+				if ( now ) {
+					now.focus( { preventScroll: true } );
+				}
+			} ).catch( () => leave( num ) );
+		};
+		return { click, page: numbers, whole: true };
+	}
 
 	/* Words in a tile that does not grow with them (a shape, a card, a cover): when they do not fit, their letters
 	   get smaller, a pixel at a time, down to 11 px, so nothing is cut. Again whenever the tile changes size. */
@@ -193,6 +290,11 @@
 
 		wire() {
 			this.querySelectorAll( '.tsl-gal' ).forEach( ( gal ) => this.wireOne( gal ) );
+			const album = this.querySelector( '[data-album]' );
+			if ( album && ! album.dataset.wired ) {
+				album.dataset.wired = '1';
+				wireAlbum( album );
+			}
 			ask( 'page', this );
 		}
 
@@ -230,6 +332,15 @@
 			const wanted = /^#photo-(\d+)$/.exec( location.hash );
 			const linked = wanted && ! document.querySelector( 'dialog.tsl-lightbox' ) && this.inside( gal ).querySelector( 'a[data-id="' + wanted[ 1 ] + '"]' );
 			const show = () => ( gal.dataset.all ? this.viewAll( gal, linked ) : this.view( gal, linked ) );
+			// The photo is further on in a large gallery, among those that come a part at a time: they are brought until it is there.
+			if ( wanted && ! linked && ! document.querySelector( 'a[data-id="' + wanted[ 1 ] + '"]' ) && ! window.taseloGalleryPart ) {
+				const none = () => {};
+				if ( gal.dataset.all ) {
+					this.viewAll( gal, null, false, wanted[ 1 ] ).catch( none );
+				} else if ( gal.taseloPages ) {
+					gal.taseloPages.seek( wanted[ 1 ] ).then( ( a ) => a && ! document.querySelector( 'dialog.tsl-lightbox' ) && this.view( gal, a ) ).catch( none );
+				}
+			}
 			const waits = linked && ask( 'waits', linked );
 			if ( waits && document.readyState !== 'complete' ) {
 				// What shows it is still on its way.
@@ -355,10 +466,26 @@
 			const layout = JSON.parse( gal.dataset.layout || '{}' );
 			const inside = ( tags, now ) => ! now.length || ( own ? own.inside( tags, now ) : tags.includes( now[ 0 ] ) );
 			let chosen = [];
+			const press = () => buttons.forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.filter ? chosen.includes( b.dataset.filter ) : ! chosen.length ) ) );
 			const run = async ( next ) => {
+				const before = chosen;
 				chosen = next;
-				buttons.forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.filter ? chosen.includes( b.dataset.filter ) : ! chosen.length ) ) );
-				const shown = gal.dataset.paged ? await gal.taseloPages.filter( chosen ) : this.filterHere( gal, chosen, inside, layout );
+				press();
+				let shown = null;
+				try {
+					shown = gal.dataset.paged ? await gal.taseloPages.filter( chosen ) : await this.filterHere( gal, chosen, inside, layout );
+				} catch ( e ) {
+					// The photos did not come: the buttons say again what is on the page, and the visitor is told.
+					if ( chosen === next ) {
+						chosen = before;
+						press();
+						status.textContent = t( 'The photos could not be loaded. Try again.' );
+					}
+					return;
+				}
+				if ( shown === null ) {
+					return; // another choice came while the photos were leaving: that one says the rest
+				}
 				status.textContent = t( 'Photos: %d', shown );
 				gal.dispatchEvent( new CustomEvent( 'tsl:filter', { bubbles: true, detail: { filters: chosen } } ) );
 			};
@@ -376,7 +503,7 @@
 			} );
 		}
 
-		filterHere( gal, chosen, inside, layout ) {
+		async filterHere( gal, chosen, inside, layout ) {
 			if ( ! gal.taseloTiles ) {
 				gal.taseloTiles = [ ...gal.querySelectorAll( '.tsl-gal__list' ) ].map( ( ul ) => ( {
 					ul,
@@ -385,6 +512,18 @@
 					items: [ ...ul.children ].filter( ( li ) => li.matches( '.tsl-gal__item:not(.is-copy)' ) ).map( ( li ) => ( { li, css: li.style.cssText, ratio: parseFloat( li.style.getPropertyValue( '--r' ) ) || 1, size: li.dataset.size || '', words: li.dataset.words ? li.dataset.words.split( ',' ).map( Number ) : null, tags: ( li.dataset.tags || '' ).split( ' ' ) } ) ),
 				} ) );
 			}
+			// The photos that leave fade away first; then the others take their places. → null when another choice came meanwhile.
+			const turn = ( gal.taseloTurn = ( gal.taseloTurn || 0 ) + 1 );
+			const tiles = gal.taseloTiles.flatMap( ( list ) => list.items );
+			const going = tiles.filter( ( x ) => ! x.li.hidden && x.li.offsetWidth && ! inside( x.tags, chosen ) );
+			tiles.forEach( ( x ) => x.li.classList.toggle( 'is-leaving', going.includes( x ) ) );
+			if ( going.length && ! reduceMotion() && ! document.hidden ) {
+				await new Promise( ( done ) => setTimeout( done, 200 ) );
+				if ( turn !== gal.taseloTurn ) {
+					return null;
+				}
+			}
+			tiles.forEach( ( x ) => x.li.classList.remove( 'is-leaving' ) );
 			const placed = gal.classList.contains( 'tsl-gal--placed' );
 			const rests = gal.querySelectorAll( '.tsl-gal__rest' );
 			gal.classList.add( 'is-filtering' );
@@ -529,7 +668,9 @@
 					own.click( num );
 				}
 			} );
-			const own = ask( 'pages', this, { gal, set, view, state, nav, get, run, take, more, leave, draft } );
+			const own = set.mode === 'numbers' && ! gal.classList.contains( 'tsl-gal--drawn' )
+				? numbered( { gal, set, view, state, nav, get, run, take, leave, draft } )
+				: ask( 'pages', this, { gal, set, view, state, nav, get, run, take, more, leave, draft } );
 			gal.taseloPages = {
 				more,
 				get total() {
@@ -538,10 +679,40 @@
 				get next() {
 					return state.next;
 				},
+				/** A photo a link asks for, among those not yet here: its part is brought, and its link given. */
+				async seek( id ) {
+					const has = () => view.querySelector( 'a[data-id="' + id + '"]' );
+					if ( own && own.whole ) {
+						// By page number: the pages are looked into one by one, and only the one with the photo is shown.
+						for ( let from = set.per, n = 2; from < state.total && n <= 40; from += set.per, n++ ) {
+							const r = await get( from );
+							if ( r.html.includes( 'data-id="' + id + '"' ) ) {
+								await run( async () => {
+									take( r, true );
+									if ( own.page ) {
+										own.page( n );
+									}
+								} );
+								break;
+							}
+						}
+						return has();
+					}
+					for ( let i = 0; i < 40 && ! has() && state.next < state.total; i++ ) {
+						await more();
+					}
+					return has();
+				},
 				async filter( tags ) {
 					const total = await run( async () => {
+						const before = state.tags;
 						state.tags = tags;
-						take( await get( 0 ), true );
+						try {
+							take( await get( 0 ), true );
+						} catch ( e ) {
+							state.tags = before; // "Show more" goes on with the photos that are here
+							throw e;
+						}
 						if ( own && own.page ) {
 							own.page( 1 );
 						}
@@ -591,10 +762,11 @@
 		}
 
 		/* One cover for the whole gallery: the lightbox, from the first photo or from a linked one. */
-		viewAll( gal, linked, grows ) {
+		async viewAll( gal, linked, grows, wanted ) {
 			const cover = gal.querySelector( 'a.tsl-gal__one' );
 			if ( ! window.TaseloLightbox ) {
-				lightbox().then( () => this.viewAll( gal, linked, grows ), () => ( window.location.href = cover.href ) );
+				// A photo only looked for (wanted) may not be of this gallery: then nothing opens, and no one is sent away.
+				lightbox().then( () => this.viewAll( gal, linked, grows, wanted ), () => ( wanted ? null : ( window.location.href = cover.href ) ) );
 				return;
 			}
 			const set = JSON.parse( gal.dataset.all );
@@ -618,7 +790,26 @@
 					return all( links( box.content ) );
 				};
 			}
-			window.TaseloLightbox.open( all( here ), Math.max( 0, here.indexOf( linked ) ), cover, options );
+			let list = all( here );
+			let at = Math.max( 0, here.indexOf( linked ) );
+			if ( wanted ) {
+				// A link to a photo further on: the parts before it are brought first.
+				at = -1;
+				for ( let i = 0; i < 40 && at < 0 && next < set.total; i++ ) {
+					const r = await this.part( set, next, [] );
+					const box = document.createElement( 'template' );
+					box.innerHTML = r.html;
+					next = r.next;
+					const fresh = links( box.content );
+					const found = fresh.findIndex( ( a ) => a.dataset.id === wanted );
+					at = found < 0 ? -1 : list.length + found;
+					list = list.concat( all( fresh ) );
+				}
+				if ( at < 0 || document.querySelector( 'dialog.tsl-lightbox' ) ) {
+					return;
+				}
+			}
+			window.TaseloLightbox.open( list, at, cover, options );
 		}
 
 		/* The lightbox, with every photo and video of this gallery. */

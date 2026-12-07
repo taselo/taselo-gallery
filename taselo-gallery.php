@@ -3,7 +3,7 @@
  * Plugin Name:       Taselo Gallery
  * Plugin URI:        https://taselo.com/gallery
  * Description:       Fast, beautiful galleries from your media library, with no gaps: eight layouts, a design all your own and a lightbox for the photos.
- * Version:           1.0.2
+ * Version:           1.1.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            Taselo
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const TASELO_GALLERY_VERSION = '1.0.2';
+const TASELO_GALLERY_VERSION = '1.1.0';
 const TASELO_GALLERY_FILE    = __FILE__;
 
 /** What add-ons can rely on: it grows when they would need to change. */

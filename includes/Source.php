@@ -41,7 +41,7 @@ abstract class Source {
 	/**
 	 * What is brought and what is not, for the owner.
 	 *
-	 * @return array{intro: string, not: string, off: string}
+	 * @return array{intro: string, not: string, off: string, done?: string} Done: what to say once the galleries have come.
 	 */
 	abstract public function words(): array;
 
@@ -104,6 +104,9 @@ abstract class Source {
 	public function open( int $id ): bool {
 		return true;
 	}
+
+	/** A gallery has come whole as our gallery $id. */
+	public function brought( int $from, string $id ): void {}
 
 	/** Something that needs its own way to be shown. Null: the usual one. */
 	public function special( string $tag, array $atts, string $content ): ?string {

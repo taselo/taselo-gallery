@@ -58,7 +58,7 @@ final class NextGEN extends Source {
 	public function words(): array {
 		return array(
 			'intro' => __( 'Choose what to bring here. Photos are copied to the media library with their titles, descriptions and tags. Nothing changes in NextGEN.', 'taselo-gallery' ),
-			'not'   => __( 'Albums become folders of the panel, with their galleries. An album inside another becomes one: its galleries join those of the album that holds it.', 'taselo-gallery' ),
+			'not'   => __( 'Albums stay albums, with their galleries. An album inside another becomes one: its galleries join those of the album that holds it.', 'taselo-gallery' ),
 			'off'   => __( 'the pages with its shortcodes and blocks', 'taselo-gallery' ),
 		);
 	}

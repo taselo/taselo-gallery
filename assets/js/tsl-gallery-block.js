@@ -59,10 +59,11 @@
 			let help = window.taseloGalleryHelp ? window.taseloGalleryHelp( c, { t, valueOf, facts } ) : null;
 			if ( typeof help !== 'string' ) {
 				help = c.help;
+				const numbers = valueOf( 'paging' ) === 'numbers';
 				if ( c.key === 'limit' && Number( valueOf( 'limit' ) ) ) {
-					help = t( 'The first photos, and how many each click adds.' );
+					help = t( numbers ? 'Photos on each page.' : 'The first photos, and how many each click adds.' );
 				} else if ( c.key === 'limit' && facts._many ) {
-					help = t( 'With 0, the photos are loaded 60 at a time.' );
+					help = t( numbers ? 'With 0, each page has 60 photos.' : 'With 0, the photos are loaded 60 at a time.' );
 				}
 			}
 			return Object.assign( {}, c, { help } );
@@ -93,12 +94,22 @@
 					.catch( error )
 					.finally( () => setBusy( false ) );
 			};
-			const change = ( ids ) => {
+			// The gallery is one thing, the same on every page that shows it: the change is on the site at once,
+			// whether this page is saved or not. So it is said, with a way back to the photos of before.
+			const change = ( ids, back ) => {
+				const before = ( galleries[ collection ] || {} ).photos || [];
 				setBusy( true );
 				api( { path: PATH + '/photos', method: 'POST', data: { collection, photos: ids } } )
 					.then( ( r ) => {
 						galleries[ collection ] = Object.assign( {}, galleries[ collection ], { kind: 'photos', photos: r.photos } );
-						setRefresh( refresh + 1 );
+						setRefresh( ( n ) => n + 1 );
+						if ( ! back ) {
+							wp.data.dispatch( 'core/notices' ).createSuccessNotice( t( 'The gallery now shows these photos on every page it is in.' ), {
+								type: 'snackbar',
+								explicitDismiss: true,
+								actions: [ { label: t( 'Undo' ), onClick: () => change( before, true ) } ],
+							} );
+						}
 					} )
 					.catch( error )
 					.finally( () => setBusy( false ) );

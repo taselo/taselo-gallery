@@ -4,7 +4,8 @@
  *
  *   TaseloLightbox.open( items, index, opener, options? )
  *   options.more = async () => more items, [] when there are none; options.total = how many in all.
- *   options = { thumbs, zoom, slideshow, share, captions, info, ambient, seconds }
+ *   options = { thumbs, zoom, slideshow, share, download, captions, info, ambient, seconds }
+ *   options.download = a button that saves the file of the photo (not of a YouTube or Vimeo video).
  *   options.open = how it opens: grow (from options.from, a picture on the page), fade, rise or none.
  *   options.change = from one photo to the next: fade, slide or none.
  *   options.networks = services in the share menu, when the device has no share menu of its own:
@@ -42,7 +43,7 @@
 	}
 
 	const MAX_ZOOM = 4;
-	const DEFAULTS = { thumbs: true, zoom: true, slideshow: true, share: true, captions: true, info: false, ambient: true, seconds: 4, open: 'grow', change: 'fade', networks: [] };
+	const DEFAULTS = { thumbs: true, zoom: true, slideshow: true, share: true, download: false, captions: true, info: false, ambient: true, seconds: 4, open: 'grow', change: 'fade', networks: [] };
 
 	/** Seconds from "90", "90s", "1m30s" or "1h2m3s" (a start time in a link): 0 when there is none. */
 	function seconds( text ) {
@@ -87,6 +88,7 @@
 		play: '<path class="is-play" d="M8 5v14l11-7z"/><path class="is-pause" d="M8 5v14M16 5v14"/>',
 		share: '<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
 		sheet: '<path d="M12 15V4M8 8l4-4 4 4M7 12H5.5v8h13v-8H17"/>',
+		save: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
 		close: '<path d="M6 6l12 12M18 6L6 18"/>',
 		prev: '<path d="M15 5l-7 7 7 7"/>',
 		next: '<path d="M9 5l7 7-7 7"/>',
@@ -195,6 +197,7 @@
 		const networks = sheet || ! Array.isArray( o.networks ) ? [] : [ ...new Set( o.networks ) ].filter( ( n ) => Object.hasOwn( NETWORKS, n ) );
 		const shareBtn = sheet || networks.length ? button( 'sheet', t( 'Share this photo' ) ) : button( 'share', t( 'Copy the link to this photo' ) );
 		const menu = networks.length ? el( 'div', 'tsl-lightbox__networks', { hidden: true, id: 'tsl-share-' + ++menus } ) : null;
+		const saveBtn = button( 'save', t( 'Download' ) );
 		const closeBtn = button( 'close', t( 'Close' ) );
 		const prevBtn = button( 'prev', t( 'Previous' ), ' tsl-lightbox__nav' );
 		const nextBtn = button( 'next', t( 'Next' ), ' tsl-lightbox__nav' );
@@ -206,12 +209,11 @@
 		const adds = [].concat( window.taseloLightboxParts || [] );
 		const status = el( 'p', 'tsl-lightbox__status' );
 		status.setAttribute( 'role', 'status' );
-		[ zoomBtn, playBtn ].forEach( ( b ) => b.setAttribute( 'aria-pressed', 'false' ) );
 		const v = { dialog, stage, options: o, items, el, t, picture, parseVideo, show: ( i ) => show( i ), get index() {
 			return index;
 		} };
 
-		tools.append( ...( o.zoom ? [ zoomBtn ] : [] ), ...( many && o.slideshow ? [ playBtn ] : [] ), ...( o.share ? [ shareBtn ] : [] ), ...( o.share && menu ? [ menu ] : [] ), ...adds.flatMap( ( x ) => ( x.tools ? x.tools( v ) : [] ) ), closeBtn );
+		tools.append( ...( o.zoom ? [ zoomBtn ] : [] ), ...( many && o.slideshow ? [ playBtn ] : [] ), ...( o.share ? [ shareBtn ] : [] ), ...( o.share && menu ? [ menu ] : [] ), ...( o.download ? [ saveBtn ] : [] ), ...adds.flatMap( ( x ) => ( x.tools ? x.tools( v ) : [] ) ), closeBtn );
 		bar.append( count, tools );
 		adds.forEach( ( x ) => x.start && x.start( v ) );
 		dialog.append( ...( o.ambient ? [ ambient ] : [] ), bar, stage, ...( many ? [ prevBtn, nextBtn ] : [] ), caption, ...( many && o.thumbs ? [ strip ] : [] ), toast, status );
@@ -332,7 +334,7 @@
 			const on = scale > 1;
 			stage.classList.toggle( 'is-zoomed', on );
 			stage.tabIndex = on ? 0 : -1;
-			zoomBtn.setAttribute( 'aria-pressed', String( on ) );
+			zoomBtn.classList.toggle( 'is-on', on ); // its name says what it does now: not a pressed button too
 			zoomBtn.setAttribute( 'aria-label', on ? t( 'Zoom out' ) : t( 'Zoom in' ) );
 			zoomBtn.title = zoomBtn.getAttribute( 'aria-label' );
 			size();
@@ -397,7 +399,7 @@
 		function shrink( img, box ) {
 			const place = placeOf( items[ index ].tile );
 			if ( ! place ) {
-				return;
+				return false;
 			}
 			const exit = el( 'div', 'tsl-lightbox-exit' );
 			const pic = el( 'img', '', { alt: '', src: img.currentSrc || img.src } );
@@ -418,6 +420,27 @@
 			move.finished.then( gone, gone );
 			setTimeout( gone, 800 ); // also when the page stops moving in the meantime
 			window.addEventListener( 'resize', gone ); // its place is another one now
+			return true;
+		}
+
+		/** No place to go back to (a video, a zoomed photo, a tile out of sight): what was seen fades away over the page. */
+		function fade( img, box ) {
+			if ( calm() || o.open === 'none' || ! dialog.animate ) {
+				return;
+			}
+			const exit = el( 'div', 'tsl-lightbox-exit' );
+			exit.setAttribute( 'aria-hidden', 'true' );
+			exit.style.setProperty( '--v-bg', box.back );
+			exit.append( el( 'div', '' ) );
+			if ( img ) {
+				const pic = el( 'img', '', { alt: '', src: img.currentSrc || img.src } );
+				Object.assign( pic.style, boxAt( box, '4px' ), { filter: box.filter } );
+				exit.append( pic );
+			}
+			document.body.append( exit );
+			const gone = () => exit.remove();
+			exit.animate( [ { opacity: 1 }, { opacity: 0 } ], { duration: 200, easing: 'ease-out', fill: 'forwards' } ).finished.then( gone, gone );
+			setTimeout( gone, 800 );
 		}
 
 		/** The photo before goes away while the next one comes. */
@@ -454,6 +477,10 @@
 			if ( i < 0 && items.length < total() ) {
 				i = 0;
 			}
+			// The photo already there (Previous on the only one seen, Home on the first, its own thumbnail): it stays, without a blink.
+			if ( ( i + items.length ) % items.length === index && stage.firstChild ) {
+				return;
+			}
 			const way = Math.sign( i - index ) * rtl;
 			index = ( i + items.length ) % items.length;
 			const it = items[ index ];
@@ -467,10 +494,11 @@
 			stage.scrollTo( 0, 0 );
 			current = null;
 			scale = 1;
-			zoomBtn.setAttribute( 'aria-pressed', 'false' );
+			zoomBtn.classList.remove( 'is-on' );
 			zoomBtn.setAttribute( 'aria-label', t( 'Zoom in' ) );
 			zoomBtn.title = zoomBtn.getAttribute( 'aria-label' );
 			shareBtn.classList.toggle( 'is-off', ! it.hash );
+			saveBtn.classList.toggle( 'is-off', it.type === 'video' && !! ( parseVideo( it.src ) || {} ).id ); // a video of YouTube or Vimeo is not a file
 			adds.forEach( ( x ) => x.change && x.change( v, it ) );
 			adds.some( ( x ) => ( held = ( x.stage && x.stage( v, it ) ) || null ) );
 
@@ -526,7 +554,44 @@
 					}
 				}
 				const shown = current;
+				// While the photo is on its way its small picture, out of focus, holds its place: the stage is never empty.
+				const small = shown === img && ! ghost && ! dialog.classList.contains( 'is-hold' ) && ( it.thumb || ( it.tile && ( it.tile.currentSrc || it.tile.src ) ) );
+				let wait = 0;
+				let veil = null;
+				if ( small ) {
+					wait = setTimeout( () => {
+						if ( shown === current && ! shown.classList.contains( 'is-in' ) ) {
+							veil = el( 'div', 'tsl-lightbox__wait' );
+							veil.setAttribute( 'aria-hidden', 'true' );
+							Object.assign( veil.style, { width: shown.style.width, height: shown.style.height, backgroundImage: 'url(' + JSON.stringify( String( small ) ) + ')' } );
+							stage.prepend( veil );
+						}
+					}, 150 ); // a photo already here comes before
+				}
+				// It goes once the photo has faded in over it.
+				const unveil = ( after ) => {
+					const old = veil;
+					clearTimeout( wait );
+					veil = null;
+					if ( old ) {
+						setTimeout( () => old.remove(), after );
+					}
+				};
+				// A photo that does not come: said in its place and to a screen reader. The slideshow goes on.
+				img.addEventListener( 'error', () => {
+					unveil( 0 );
+					if ( shown !== img || shown !== current || ! shown.isConnected ) {
+						return;
+					}
+					settle();
+					const sorry = el( 'p', 'tsl-lightbox__sorry', { textContent: t( 'This photo could not be loaded' ) } );
+					shown.replaceWith( sorry );
+					current = null;
+					zoomBtn.classList.add( 'is-off' );
+					status.textContent = [ count.textContent, sorry.textContent ].filter( Boolean ).join( '. ' );
+				}, { once: true } );
 				const reveal = () => {
+					unveil( 300 );
 					if ( shown === current ) {
 						size();
 					}
@@ -590,7 +655,7 @@
 		function stop() {
 			clearInterval( timer );
 			timer = 0;
-			playBtn.setAttribute( 'aria-pressed', 'false' );
+			playBtn.classList.remove( 'is-on' );
 			playBtn.setAttribute( 'aria-label', t( 'Play slideshow' ) );
 			playBtn.title = playBtn.getAttribute( 'aria-label' );
 			status.removeAttribute( 'aria-live' );
@@ -618,7 +683,7 @@
 					show( index + 1 );
 				}
 			}, Math.max( 2, o.seconds ) * 1000 );
-			playBtn.setAttribute( 'aria-pressed', 'true' );
+			playBtn.classList.add( 'is-on' );
 			playBtn.setAttribute( 'aria-label', t( 'Pause slideshow' ) );
 			playBtn.title = playBtn.getAttribute( 'aria-label' );
 			status.setAttribute( 'aria-live', 'off' ); // a screen reader is not interrupted at every photo
@@ -778,6 +843,49 @@
 		nextBtn.addEventListener( 'click', () => go( 1 ) );
 		zoomBtn.addEventListener( 'click', () => toggleZoom() );
 		playBtn.addEventListener( 'click', () => ( timer ? stop() : play() ) );
+		// A link pressed for the visitor: it saves the file, or opens it in a new tab.
+		const follow = ( props ) => {
+			const a = el( 'a', '', props );
+			( dialog.isConnected ? dialog : document.body ).append( a );
+			a.click();
+			a.remove();
+		};
+		let saving = false; // one download at a time: a second press while the file comes does nothing
+		saveBtn.addEventListener( 'click', () => {
+			const it = items[ index ];
+			let url = null;
+			try {
+				url = new URL( it.src, location.href );
+			} catch ( e ) {}
+			// A file of this site, or anything that is not a photo (a video can be very big): the browser saves it by itself.
+			if ( ! url || url.origin === location.origin || it.type !== 'image' || ! window.fetch ) {
+				follow( { href: it.src, download: '' } );
+				return;
+			}
+			if ( saving ) {
+				return;
+			}
+			// A file of another site (a CDN): there the browser does not listen to "download" and would open the photo.
+			// So it is read first and saved from here, with its own name. Not from the cache: a copy kept from
+			// the page may have come without the permission to be read, though the other site gives it.
+			saving = true;
+			let name = 'photo';
+			try {
+				name = decodeURIComponent( url.pathname.split( '/' ).pop() ) || name;
+			} catch ( e ) {}
+			fetch( url.href, { mode: 'cors', credentials: 'omit', cache: 'no-store' } )
+				.then( ( r ) => ( r.ok ? r.blob() : Promise.reject() ) )
+				.then( ( blob ) => {
+					const href = URL.createObjectURL( blob );
+					follow( { href, download: name } );
+					setTimeout( () => URL.revokeObjectURL( href ), 10000 ); // the browser needs a moment to start saving
+				} )
+				// The other site does not let it be read: the photo opens in a new tab, to be saved from there.
+				.catch( () => follow( { href: url.href, target: '_blank', rel: 'noopener' } ) )
+				.then( () => {
+					saving = false;
+				} );
+		} );
 		shareBtn.addEventListener( 'click', () => ( ! menu ? share() : menu.hidden ? openMenu() : closeMenu() ) );
 		closeBtn.addEventListener( 'click', close );
 		const onPic = ( e ) => e.target === current;
@@ -908,6 +1016,11 @@
 			const pic = o.open === 'grow' && scale === 1 && current && items[ index ].tile ? ( ghost ? ghost.firstChild : current.matches( 'img' ) ? current : current.querySelector( 'img' ) ) : null;
 			const r = ! quiet && pic && pic.complete && pic.naturalWidth ? pic.getBoundingClientRect() : null;
 			const box = r && r.width ? { left: r.left, top: r.top, width: r.width, height: r.height, filter: getComputedStyle( ! ghost && current.matches( '.tsl-lightbox__photo' ) ? current : pic ).filter, back: getComputedStyle( dialog ).backgroundColor } : null;
+			// When it cannot go back there, the photo as it is seen now (zoomed too) fades with the lightbox:
+			// not one the browser has already closed by itself, there is nothing left on screen to fade.
+			const seen = ! box && ! quiet && current && current.matches( 'img.is-in' ) ? current : null;
+			const sr = seen ? seen.getBoundingClientRect() : null;
+			const last = quiet || ! dialog.open ? null : box || Object.assign( { back: getComputedStyle( dialog ).backgroundColor }, seen ? { left: sr.left, top: sr.top, width: sr.width, height: sr.height, filter: getComputedStyle( seen ).filter } : {} );
 			if ( dialog.open ) {
 				dialog.close();
 			}
@@ -923,8 +1036,8 @@
 			// The page scrolls again: in the panel's preview too, where the lightbox was only shown.
 			document.documentElement.style.overflow = quiet && 'hidden' === overflow ? '' : overflow;
 			dialog.remove();
-			if ( box ) {
-				shrink( pic, box );
+			if ( ! ( box && shrink( pic, box ) ) && last ) {
+				fade( box ? pic : seen, last );
 			}
 			if ( ! quiet && opener && opener.isConnected && opener.focus ) {
 				opener.focus( { preventScroll: true } );

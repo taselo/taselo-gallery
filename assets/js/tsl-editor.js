@@ -11,6 +11,258 @@
  * Other scripts join in before this one: window.taseloGalleryPanel = [ ( kit ) => ( { … } ) ]. The kit is
  * what this file shares (see "For add-ons" at the end); what comes back is called by its name, as X.name.
  */
+
+/**
+ * Albums in the panel: the galleries an album shows, in order, with a name, a caption and a cover of their own
+ * in it. It joins tsl-editor.js as the add-ons do (window.taseloGalleryPanel), before it starts.
+ */
+( function () {
+	'use strict';
+
+	( window.taseloGalleryPanel = window.taseloGalleryPanel || [] ).push( ( K ) => {
+	const { D, S, api, t, speak, h, btn, iconBtn, change, go, ask, askTicks, menuOf, closeActions, toast, later, know, library, refresh, state, picture, panel } = K;
+	let uid = 8000; // The ids of the panel itself begin at 1, those of Pro at 9000.
+
+	/** The name, caption and cover of a gallery in one album. */
+	function askEntry( g, e, done ) {
+		const value = Object.assign( { name: '', caption: '', cover: 0 }, e );
+		let thumb = thumbOf( value.cover ) || value.thumb || '';
+		const field = ( label, key, max, hint ) => {
+			const fid = 'tsl-s-e-' + ++uid;
+			return h( 'div', { class: 'tsl-s-field' }, h( 'label', { class: 'tsl-s-label', for: fid, text: label } ), h( 'input', { type: 'text', class: 'tsl-s-input', id: fid, maxlength: max, placeholder: hint, value: value[ key ], oninput: ( ev ) => ( value[ key ] = ev.target.value ) } ) );
+		};
+		const cover = h( 'div', { class: 'tsl-s-before' } );
+		const draw = () => cover.replaceChildren( ...[
+			thumb ? h( 'img', { src: thumb, alt: '' } ) : '',
+			btn( t( 'Choose' ), { onclick: () => {
+				box.close(); // the library opens above the page, not above a window
+				library( { title: t( 'Cover' ), multiple: false }, ( [ a ] ) => {
+					know( a );
+					askEntry( g, Object.assign( value, { cover: a.id, thumb: thumbOf( a.id ) } ), done );
+				}, () => askEntry( g, value, done ) );
+			} } ),
+			value.cover ? btn( t( 'Remove' ), { onclick: () => {
+				value.cover = 0;
+				thumb = '';
+				draw();
+			} } ) : '',
+		].filter( Boolean ) );
+		draw();
+		const box = ask( g.name, [
+			h( 'p', { class: 'tsl-s-help', text: t( 'Only in this album: the gallery does not change.' ) } ),
+			field( t( 'Name in this album' ), 'name', 60, g.name ), field( t( 'Caption' ), 'caption', 200, t( 'Optional' ) ),
+			h( 'div', { class: 'tsl-s-field' }, h( 'span', { class: 'tsl-s-label', text: t( 'Cover' ) } ), cover ),
+		], () => done( { name: value.name.trim(), caption: value.caption.trim(), cover: value.cover } ) );
+	}
+	/* Albums: the galleries they show, in order ------------------------------------------------ */
+	const galleryOf = ( id ) => D.others.find( ( g ) => g.id === id );
+	const entryOf = ( id ) => ( S.data.entries || {} )[ id ] || {};
+	const entryName = ( g ) => entryOf( g.id ).name || g.name;
+	const thumbOf = ( id ) => ( id && S.photos[ id ] ? S.photos[ id ].thumb : '' );
+	const entryThumb = ( g ) => thumbOf( entryOf( g.id ).cover ) || g.thumb;
+	const inside = () => S.data.albums.map( galleryOf ).filter( Boolean );
+	function setEntry( id, patch, key ) {
+		change( () => {
+			const next = Object.assign( {}, S.data.entries );
+			next[ id ] = Object.assign( { name: '', caption: '', cover: 0 }, next[ id ], patch );
+			S.data.entries = next;
+		}, 'entry' + id + key );
+	}
+	/** Puts one gallery in the place of another. */
+	function moveEntry( id, target ) {
+		const to = S.data.albums.indexOf( target );
+		if ( id === target || to < 0 || ! S.data.albums.includes( id ) ) {
+			return;
+		}
+		change( () => {
+			const list = S.data.albums.filter( ( x ) => x !== id );
+			list.splice( to, 0, id );
+			S.data.albums = list;
+		} );
+		refresh( true );
+		const all = inside();
+		speak( t( '%1$s: %2$d of %3$d', entryName( galleryOf( id ) ), all.findIndex( ( g ) => g.id === id ) + 1, all.length ) );
+	}
+	function openEntry( id ) {
+		const g = galleryOf( id );
+		if ( g ) {
+			askEntry( g, entryOf( id ), ( e ) => {
+				setEntry( id, e, 'all' + Date.now() );
+				refresh( true );
+			} );
+		}
+	}
+	/** Drags the rows of a list: with the mouse from anywhere, with a finger from the handle. */
+	function dragRows( list, done ) {
+		list.addEventListener( 'pointerdown', ( e ) => {
+			const li = e.target.closest( 'li' );
+			const grip = e.target.closest( '.tsl-s-grip' );
+			if ( ! li || e.button !== 0 || ( ! grip && ( e.pointerType !== 'mouse' || e.target.closest( 'button, a, input, .tsl-s-entry' ) ) ) ) {
+				return;
+			}
+			const rows = [ ...list.children ];
+			const boxes = rows.map( ( r ) => r.getBoundingClientRect() );
+			const from = rows.indexOf( li );
+			const gap = rows.length > 1 ? boxes[ 1 ].top - boxes[ 0 ].bottom : 0;
+			const start = panel.scrollTop;
+			let to = from;
+			let moving = false;
+			const move = ( ev ) => {
+				const by = ev.clientY - e.clientY + panel.scrollTop - start;
+				if ( ev.pointerId !== e.pointerId || ( ! moving && Math.abs( by ) < 5 ) ) {
+					return;
+				}
+				ev.preventDefault();
+				moving = true;
+				list.classList.add( 'is-sorting' );
+				li.classList.add( 'is-held' );
+				li.style.transform = 'translateY(' + by + 'px)';
+				to = from;
+				boxes.forEach( ( r, k ) => {
+					const middle = r.top + r.height / 2;
+					if ( k > from && boxes[ from ].bottom + by > middle ) {
+						to = k;
+					} else if ( k < from && to >= from && boxes[ from ].top + by < middle ) {
+						to = k;
+					}
+				} );
+				const room = boxes[ from ].height + gap;
+				rows.forEach( ( r, k ) => k !== from && ( r.style.transform = k > from && k <= to ? 'translateY(' + -room + 'px)' : k < from && k >= to ? 'translateY(' + room + 'px)' : '' ) );
+				const p = panel.getBoundingClientRect();
+				panel.scrollTop += ev.clientY < p.top + 40 ? -10 : ev.clientY > p.bottom - 40 ? 10 : 0;
+			};
+			const end = ( keep ) => {
+				document.removeEventListener( 'pointermove', move );
+				document.removeEventListener( 'pointerup', up );
+				document.removeEventListener( 'pointercancel', stop );
+				document.removeEventListener( 'keydown', key, true );
+				list.classList.remove( 'is-sorting' );
+				li.classList.remove( 'is-held' );
+				rows.forEach( ( r ) => ( r.style.transform = '' ) );
+				if ( keep && moving && to !== from ) {
+					done( rows[ from ].dataset.gallery, rows[ to ].dataset.gallery );
+				}
+			};
+			const up = ( ev ) => ev.pointerId === e.pointerId && end( true );
+			const stop = () => end( false );
+			const key = ( ev ) => {
+				if ( ev.key === 'Escape' ) {
+					ev.preventDefault();
+					ev.stopPropagation();
+					end( false );
+				}
+			};
+			document.addEventListener( 'pointermove', move, { passive: false } );
+			document.addEventListener( 'pointerup', up );
+			document.addEventListener( 'pointercancel', stop );
+			document.addEventListener( 'keydown', key, true );
+		} );
+	}
+	function takeOut( g ) {
+		const before = S.data.albums;
+		const kept = entryOf( g.id );
+		change( () => ( S.data.albums = S.data.albums.filter( ( x ) => x !== g.id ) ) );
+		refresh( true );
+		toast( t( '%s is no longer in this album.', g.name ), () => {
+			change( () => {
+				S.data.albums = before;
+				S.data.entries = Object.assign( {}, S.data.entries, { [ g.id ]: kept } );
+			} );
+			refresh( true );
+		} );
+	}
+	function entryRow( g, i, all ) {
+		const name = entryName( g );
+		const li = h( 'li', { 'data-gallery': g.id } );
+		const more = iconBtn( t( 'Actions for %s', name ), 'more', { class: 'tsl-s-icon tsl-s-icon--sm tsl-s-menu__more', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'data-tool': 'edit-' + g.id, onclick: () => ( K.acting && K.acting.button === more ? closeActions( true ) : menuOf( li, panel, more, name, [
+			[ t( 'Open' ), 'open', () => go( g.id, D.collection ) ],
+			[ t( 'Name and cover in this album' ), 'pencil', () => openEntry( g.id ) ],
+			i > 0 && [ t( 'Move up' ), 'up', () => moveEntry( g.id, all[ i - 1 ].id ) ],
+			i < all.length - 1 && [ t( 'Move down' ), 'down', () => moveEntry( g.id, all[ i + 1 ].id ) ],
+			[ t( 'Take out of the album' ), 'close', () => takeOut( g ) ],
+		] ) ) } );
+		li.append( h( 'div', { class: 'tsl-s-albums__row' },
+			all.length > 1 ? iconBtn( t( 'Move %s', name ), 'grip', { class: 'tsl-s-icon tsl-s-icon--sm tsl-s-grip', 'data-tool': 'grip-' + g.id, onkeydown: ( e ) => {
+				const to = { ArrowUp: i - 1, ArrowLeft: i - 1, ArrowDown: i + 1, ArrowRight: i + 1, Home: 0, End: all.length - 1 }[ e.key ];
+				if ( to !== undefined ) {
+					e.preventDefault();
+					if ( all[ to ] ) {
+						moveEntry( g.id, all[ to ].id );
+					}
+				}
+			} } ) : null,
+			picture( entryThumb( g ) ), h( 'span', { class: 'tsl-s-albums__what' }, h( 'b', { text: name } ), h( 'small', { text: state( g ) } ) ), more
+		) );
+		return li;
+	}
+	const addEntries = () => askTicks( t( 'Add galleries' ), D.others.map( ( g ) => [ g.id, g.name, state( g ), g.thumb, S.data.albums.includes( g.id ) ] ), ( ids ) => {
+		change( () => ( S.data.albums = S.data.albums.filter( ( id ) => ids.includes( id ) || ! galleryOf( id ) ).concat( ids.filter( ( id ) => ! S.data.albums.includes( id ) ) ) ) );
+		refresh( true );
+	}, t( 'Create a gallery first.' ) );
+	/** A new gallery, already in this album. */
+	async function newEntry() {
+		if ( K.opening ) {
+			return;
+		}
+		K.opening = true;
+		try {
+			const r = await api( { path: D.path + '/create', method: 'POST', data: { name: t( 'New gallery' ) } } );
+			change( () => ( S.data.albums = S.data.albums.concat( r.id ) ) );
+			later( { text: '%s is ready. You can change its name now.', name: r.name, made: r.id, from: '' } );
+			await go( r.id, D.collection );
+		} catch ( e ) {
+			fail( e );
+		}
+		K.opening = false;
+	}
+	/** Photos of a gallery that had become an album: out of sight until now. */
+	async function rescue() {
+		try {
+			const r = await api( { path: D.path + '/create', method: 'POST', data: { name: S.name, data: S.data } } );
+			change( () => Object.assign( S.data, { items: [], hidden: [], categories: [], before: {}, links: {}, tagged: {}, sizes: {}, tones: {} } ) );
+			K.update( r );
+			toast( t( 'The photos are now in %s.', r.name ) );
+		} catch ( e ) {
+			fail( e );
+		}
+	}
+	function albumBox() {
+		const all = inside();
+		const out = [];
+		if ( S.data.items.length ) {
+			out.push( h( 'div', { class: 'tsl-s-tip' }, h( 'p', { text: t( 'Photos kept in this album, which visitors cannot see: %d', S.data.items.length ) } ), btn( t( 'Move them to a new gallery' ), { onclick: rescue } ) ) );
+		}
+		if ( all.length ) {
+			const list = h( 'ul', { class: 'tsl-s-albums' }, all.map( entryRow ) );
+			dragRows( list, moveEntry );
+			out.push( h( 'h3', { text: t( 'In this album' ) + ' (' + all.length + ')' } ), all.length > 1 ? h( 'p', { class: 'tsl-s-help', text: t( 'Drag to change the order, or use the arrow keys on the handle.' ) } ) : '', list );
+		} else {
+			out.push( h( 'p', { class: 'tsl-s-help', text: t( 'An album shows a cover for each gallery you choose.' ) } ) );
+		}
+		out.push( h( 'div', { class: 'tsl-s-mine' }, btn( t( 'Add galleries' ), { class: 'tsl-s-btn tsl-s-btn--main', 'data-tool': 'add', onclick: addEntries }, 'plus' ), btn( t( 'New gallery' ), { onclick: newEntry } ) ) );
+		return out.filter( Boolean );
+	}
+	return {
+		album: albumBox,
+		askEntry,
+		hollow: ( main ) => ( S.data.albums.length ? [
+			h( 'h2', { text: t( 'The galleries of this album are still empty' ) } ), h( 'p', { text: t( 'Add photos to them and publish: their covers will appear here.' ) } ),
+		] : [
+			h( 'h2', { text: t( 'This album is empty' ) } ), h( 'p', { text: t( 'An album brings several galleries together: add them, or create a new one here. To show just a few photos, one gallery is enough.' ) } ),
+			D.others.length ? main( t( 'Add galleries' ), () => addEntries(), 'plus' ) : main( t( 'New gallery' ), () => newEntry(), 'plus' ),
+		] ),
+		covers( m ) {
+			if ( m.pick && m.pick[ 0 ] === 'a' && S.data.albums.includes( m.pick.slice( 1 ) ) ) {
+				openEntry( m.pick.slice( 1 ) );
+			}
+			if ( m.move && m.move.every( ( k ) => k[ 0 ] === 'a' ) ) {
+				moveEntry( m.move[ 0 ].slice( 1 ), m.move[ 1 ].slice( 1 ) );
+			}
+		},
+	};
+	} );
+}() );
+
 ( function () {
 	'use strict';
 
@@ -94,6 +346,8 @@
 		copy: 'M9 9h11v11H9zM15 9V4H4v11h5',
 		panel: 'M4 5h16v14H4zM15 5v14',
 		refresh: 'M20 11a8 8 0 1 0-2 6M20 5v6h-6',
+		export: 'M12 15V3M7 8l5-5 5 5M4 14v6h16v-6',
+		import: 'M12 3v12M7 10l5 5 5-5M4 14v6h16v-6',
 		trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
 		list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
 		gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
@@ -377,7 +631,9 @@
 		const main = ( label, onclick, ico ) => btn( label, { class: 'tsl-s-btn tsl-s-btn--main', onclick }, ico );
 		// An empty gallery stays in Media, on its wall: here it has something, but nothing the site would show. Why, and the way back.
 		const keys = S.data.items ? itemKeys() : [];
-		const why = keys.length && keys.every( isHidden ) ? t( 'Everything in it is hidden from the site.' )
+		// A gallery that fills itself and finds nothing: what it looks for (an add-on says it), not "add photos".
+		const why = fillsItself() ? ( X.emptyFeed && X.emptyFeed() ) || t( 'It fills itself, and finds nothing to show yet.' )
+			: keys.length && keys.every( isHidden ) ? t( 'Everything in it is hidden from the site.' )
 			: keys.length && keys.every( textOf ) && D.noText.includes( S.data.layout ) ? t( 'This layout does not show texts: add photos, or choose another layout.' )
 			: t( 'Add photos, videos or texts in Items to see it here.' );
 		hollow.replaceChildren( ...( ! ( album && X.hollow ) ? [
@@ -512,16 +768,17 @@
 		const w = stage.clientWidth - parseFloat( style.paddingLeft ) * 2;
 		const hgt = stage.clientHeight - parseFloat( style.paddingTop ) * 2;
 		const width = S.device === 'computer' ? Math.max( WIDTH.computer, Math.floor( w ) ) : WIDTH[ S.device ];
-		const scale = Math.min( 1, w / width );
+		const side = Math.min( width, Math.floor( w ) ); // whole pixels, and the scale from them: the scaled frame covers the screen exactly, with no white line at the edge
+		const scale = side / width;
 		const screen = stage.firstChild;
 		// As tall as the gallery, in the middle: no empty page under it. The frame keeps the whole height,
 		// so a gallery as tall as the screen measures the screen, not itself.
 		const shown = S.tall ? Math.min( hgt, Math.floor( S.tall * scale ) - 1 ) : hgt; // a pixel less: the scaled edge of the gallery blends with the page under it
-		screen.style.width = Math.round( width * scale ) + 'px';
+		screen.style.width = side + 'px';
 		screen.style.height = Math.round( shown ) + 'px';
 		screen.style.marginTop = Math.max( 0, Math.round( ( hgt - shown ) / 2 ) ) + 'px';
 		frame.style.width = width + 'px';
-		frame.style.height = Math.round( hgt / scale ) + 'px';
+		frame.style.height = Math.ceil( hgt / scale ) + 'px'; // never shorter than the screen once scaled
 		frame.style.transform = scale < 1 ? 'scale(' + scale + ')' : 'none';
 	}
 	new ResizeObserver( fit ).observe( stage );
@@ -593,6 +850,8 @@
 		if ( deleted || ! ( pending || saving ) || await flush() || deleted ) {
 			job( t( 'Loading…' ), { delay: 300 } );
 			location.href = addressOf( id, album );
+		} else {
+			notSaved(); // nothing is left behind unsaved
 		}
 	};
 	function closeActions( focus ) {
@@ -645,19 +904,40 @@
 			},
 		}, props ) ) );
 	}
-	/** A window for one thing: title, what is inside, and what Save does (or nothing to save). */
-	function ask( title, content, save, label ) {
+	/**
+	 * A window for one thing: title, what is inside, and what Save does (or nothing to save).
+	 * wait: Save sends something, and the window stays until it is saved; if that fails it says why, and nothing written is lost.
+	 */
+	function ask( title, content, save, label, wait ) {
 		const id = 'tsl-s-ask-' + ++uid;
 		const back = document.activeElement;
 		const tool = back && back.dataset ? back.dataset.tool : '';
-		const box = h( 'dialog', { class: 'tsl-s-ask', 'aria-labelledby': id }, h( 'form', { method: 'dialog', onsubmit: ( e ) => {
+		const wrong = h( 'p', { class: 'tsl-s-help tsl-s-ask__wrong', role: 'alert', hidden: true } );
+		let busy = false;
+		const box = h( 'dialog', { class: 'tsl-s-ask', 'aria-labelledby': id }, h( 'form', { method: 'dialog', onsubmit: async ( e ) => {
 			e.preventDefault();
+			if ( wait ) {
+				if ( busy ) {
+					return;
+				}
+				busy = true;
+				wrong.hidden = true;
+				try {
+					await save();
+					box.close();
+				} catch ( err ) {
+					wrong.hidden = false;
+					wrong.textContent = failText( err );
+				}
+				busy = false;
+				return;
+			}
 			box.close();
 			if ( save ) {
 				save();
 			}
 		} }, h( 'div', { class: 'tsl-s-ask__head' }, h( 'h2', { id, text: title } ), iconBtn( t( 'Close' ), 'close', { onclick: () => box.close() } ) ),
-			h( 'div', { class: 'tsl-s-ask__in' }, content ),
+			h( 'div', { class: 'tsl-s-ask__in' }, content, wait ? wrong : null ),
 			h( 'div', { class: 'tsl-s-ask__foot' }, save ? btn( t( 'Cancel' ), { onclick: () => box.close() } ) : null, h( 'button', { type: 'submit', class: 'tsl-s-btn tsl-s-btn--main', text: label || t( save ? 'Save' : 'Close' ) } ) )
 		) );
 		box.addEventListener( 'close', () => {
@@ -741,6 +1021,9 @@
 	}
 	async function duplicate( g ) {
 		if ( ( pending || saving ) && ! await flush() ) {
+			if ( ! deleted ) {
+				notSaved();
+			}
 			return;
 		}
 		await open( '/copy', { id: g.id }, '' );
@@ -790,7 +1073,7 @@
 			later( { text: '%s is ready. You can change its name now.', name: r.name, made: r.id, from, start } );
 			go( r.id );
 		} catch ( e ) {
-			toast( t( 'It did not work. Try again.' ) );
+			fail( e );
 		}
 		wait.end();
 		opening = false;
@@ -810,7 +1093,7 @@
 			update( r );
 			toast( t( '%s is in the trash. Blocks that show it now show nothing.', g.name ), () => bringBack( { id: r.key, name: g.name }, true ) );
 		} catch ( e ) {
-			toast( t( 'It did not work. Try again.' ) );
+			fail( e );
 		}
 	}
 	const others = () => ( { others: galleries.filter( ( g ) => g.id !== D.collection && g.kind !== 'album' && ! g.blank ) } );
@@ -832,7 +1115,7 @@
 				go( r.id );
 			}
 		} catch ( e ) {
-			toast( t( 'It did not work. Try again.' ) );
+			fail( e );
 		}
 	}
 	/** Several together: move to the trash, bring back, delete for good. */
@@ -843,7 +1126,7 @@
 			update( r );
 			return r;
 		} catch ( e ) {
-			toast( t( 'It did not work. Try again.' ) );
+			fail( e );
 			return null;
 		}
 	}
@@ -980,7 +1263,7 @@
 				class: 'tsl-s-help',
 				text: stopped
 					? t( 'What has arrived stays. Start the import again to go on from there.' )
-					: t(
+					: all.words.done || t(
 						all.active
 							? 'Look at the galleries first. Then you can turn %1$s off: %2$s will show these galleries. Do not delete its photos until you have checked your pages.'
 							: '%1$s is off: %2$s show these galleries now. Do not delete its photos until you have checked your pages.',
@@ -990,6 +1273,126 @@
 			} ),
 		].filter( Boolean ) );
 	}
+	/* From one site to another ----------------------------------------------------------- */
+	const transfer = ( data ) => api( { path: D.path + '/transfer', method: 'POST', data } );
+	const notOurs = () => t( 'This is not a file of Taselo Gallery. Export it again from the other site.' );
+	/** A file with the galleries chosen and the addresses of their photos, saved by the browser. */
+	async function exportFile( ids ) {
+		const wait = job( t( 'Loading…' ), { delay: 300 } );
+		try {
+			const file = await api( { path: D.path + '/export?ids=' + encodeURIComponent( ids.join( ',' ) ) } );
+			const a = h( 'a', { href: URL.createObjectURL( new Blob( [ JSON.stringify( file ) ], { type: 'application/json' } ) ), download: 'taselo-galleries-' + new Date().toISOString().slice( 0, 10 ) + '.json', hidden: true } );
+			document.body.append( a );
+			a.click();
+			a.remove();
+			setTimeout( () => URL.revokeObjectURL( a.href ), 10000 );
+			picked = null;
+			drawHome();
+			toast( t( 'Exported: %d. On the other site, choose Import galleries from a file on the page of the galleries.', file.galleries.length ) );
+		} catch ( e ) {
+			toast( ( e && e.message ) || t( 'It did not work. Try again.' ) );
+		} finally {
+			wait.end();
+		}
+	}
+	/** A file made on another site: what it holds, then the galleries here. */
+	function importFile() {
+		const input = h( 'input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => {
+			const chosen = input.files[ 0 ];
+			input.remove();
+			if ( ! chosen ) {
+				return;
+			}
+			let file;
+			try {
+				file = JSON.parse( await chosen.text() );
+			} catch ( e ) {
+				toast( notOurs() );
+				return;
+			}
+			const wait = job( t( 'Loading…' ), { delay: 300 } );
+			let r;
+			try {
+				r = await transfer( { action: 'start', file } );
+			} catch ( e ) {
+				toast( ( e && e.message ) || notOurs() );
+				return;
+			} finally {
+				wait.end();
+			}
+			const albums = r.galleries.filter( ( g ) => g.kind === 'album' ).length;
+			ask( t( 'Import galleries from a file' ), [
+				h( 'p', { text: t( 'Galleries: %1$d. Photos: %2$d. Albums: %3$d.', r.galleries.length - albums, r.photos, albums ) } ),
+				h( 'ul', { class: 'tsl-s-help' }, r.galleries.map( ( g ) => h( 'li', { text: g.name } ) ) ),
+				h( 'p', { class: 'tsl-s-help', text: t( 'The photos are copied to your media library from the other site, which must be online. A photo that is here already is not copied again.' ) } ),
+			], () => bringFile( r ), t( 'Import' ) );
+		} } );
+		document.body.append( input );
+		input.click();
+	}
+	async function bringFile( r ) {
+		let stopped = false;
+		let why = '';
+		let seen = 0;
+		let made = { galleries: 0, albums: 0, missing: [] };
+		const again = async ( data, tries = 3 ) => {
+			try {
+				return await transfer( data );
+			} catch ( e ) {
+				if ( tries < 2 ) {
+					throw e;
+				}
+				await new Promise( ( w ) => setTimeout( w, 1500 ) );
+				return again( data, tries - 1 );
+			}
+		};
+		const card = job( t( 'Import galleries from a file' ), { stop: () => ( stopped = true ) } );
+		covering++; // leaving the page asks first
+		try {
+			let left = r.photos;
+			while ( left && ! stopped ) {
+				card.say( t( 'Copying the photos…' ), t( 'Photos: %1$d of %2$d', seen, r.photos ), r.photos ? seen / r.photos : null );
+				const x = await again( { action: 'photos' } );
+				seen += x.done;
+				left = x.left;
+				if ( ! x.done ) {
+					break;
+				}
+			}
+			if ( ! stopped ) {
+				card.say( t( 'Making the galleries…' ), '', null );
+				made = await again( { action: 'galleries' } );
+			}
+		} catch ( e ) {
+			stopped = true;
+			why = ( e && e.message ) || '';
+		}
+		covering--;
+		card.end();
+		if ( ! HOME && ! stopped ) {
+			// From an empty gallery, which may be the first of them now: to the page of the galleries, which says how it went.
+			try {
+				sessionStorage.setItem( BROUGHT, JSON.stringify( { made, seen } ) );
+			} catch ( e ) {}
+			location.assign( addressOf( '', '' ) );
+			return;
+		}
+		try {
+			galleries = ( await api( { path: D.path + '/organise', method: 'POST', data: {} } ) ).galleries;
+		} catch ( e ) {}
+		HOME && drawHome();
+		broughtFile( made, seen, stopped, why );
+	}
+	const BROUGHT = 'taseloGalleryBrought';
+	function broughtFile( made, seen, stopped = false, why = '' ) {
+		ask( t( stopped ? 'Import stopped' : 'Import finished' ), [
+			why ? h( 'p', { class: 'tsl-s-trouble', text: why } ) : null,
+			stopped ? null : h( 'p', { text: t( 'Galleries: %1$d. Photos: %2$d. Albums: %3$d.', made.galleries, seen, made.albums ) } ),
+			made.missing.length ? h( 'div', { class: 'tsl-s-trouble' }, h( 'b', { text: t( 'Photos not imported: %d', made.missing.length ) } ), h( 'ul', {}, made.missing.map( ( [ name, text ] ) => h( 'li', { text: name + ': ' + text } ) ) ) ) : null,
+			h( 'p', { class: 'tsl-s-help', text: stopped ? t( 'The photos that have arrived stay in your media library. Import the file again to go on: they are not copied twice.' ) : t( 'The galleries are published. Put them in your pages with the block or the shortcode.' ) } ),
+		].filter( Boolean ) );
+	}
+
 	/** The settings of the whole site, for administrators: two choices, saved together. */
 	function openSettings() {
 		const now = D.settings;
@@ -1067,13 +1470,9 @@
 			leave,
 		].filter( Boolean ), async () => {
 			const next = Object.assign( { everywhere: every.checked, lightbox: vals, leave: leave.querySelector( 'input:checked' ).value === '1', side: Number( sides.querySelector( 'input:checked' ).value ) }, more ? more.read() : {} );
-			try {
-				D.settings = await api( { path: D.path + '/settings', method: 'POST', data: next } );
-				toast( t( 'Saved' ) );
-			} catch ( e ) {
-				toast( t( 'It did not work. Try again.' ) );
-			}
-		} );
+			D.settings = await api( { path: D.path + '/settings', method: 'POST', data: next } );
+			toast( t( 'Saved' ) );
+		}, '', true );
 		every.focus();
 	}
 	function askTrash() {
@@ -1134,6 +1533,11 @@
 	const KEY = 'taseloGalleryMessage-' + D.user;
 	let toastTimer = 0;
 	let onceChanged = null;
+	/** Why it did not work: the words of the server when it gave some, or only that it did not. */
+	const failText = ( e ) => ( e && e.code && typeof e.message === 'string' && e.message && ! [ 'fetch_error', 'invalid_json' ].includes( e.code ) ? e.message : t( 'It did not work. Try again.' ) );
+	const fail = ( e ) => toast( failText( e ) );
+	/** Leaving waits for the save: when that fails, it says so instead of doing nothing. */
+	const notSaved = () => toast( t( 'Not saved yet. Check the connection and try again.' ) );
 	function toast( text, back ) {
 		clearTimeout( toastTimer );
 		onceChanged = null;
@@ -1215,7 +1619,7 @@
 					await api( { path: D.path + '/trash', method: 'POST', data: { id: r.key, action: 'delete' } } );
 					go( m.from );
 				} catch ( e ) {
-					toast( t( 'It did not work. Try again.' ) );
+					fail( e );
 				}
 			} );
 			// Once it has been changed, it is not thrown away with a click.
@@ -1335,16 +1739,17 @@
 	};
 	/** "Order and amount": what each option does now. Other options keep their own help. */
 	function helpOf( c ) {
-		const { limit } = S.data;
+		const { limit, paging } = S.data;
 		const own = X.help ? X.help( c ) : null;
 		if ( typeof own === 'string' ) {
 			return own;
 		}
+		const numbers = paging === 'numbers';
 		if ( c.key === 'limit' && limit ) {
-			return t( 'The first photos, and how many each click adds.' );
+			return t( numbers ? 'Photos on each page.' : 'The first photos, and how many each click adds.' );
 		}
 		if ( c.key === 'limit' && facts._many() ) {
-			return t( 'With 0, the photos are loaded 60 at a time.' );
+			return t( numbers ? 'With 0, each page has 60 photos.' : 'With 0, the photos are loaded 60 at a time.' );
 		}
 		return c.help;
 	}
@@ -1575,6 +1980,11 @@
 		if ( stillNote ) {
 			node.append( stillNote );
 		}
+		// The first option of a group of its layout's own: the name of the group over it, hidden with it.
+		if ( c.part ) {
+			node.prepend( h( 'p', { class: 'tsl-s-group-name', role: 'heading', 'aria-level': '4', text: c.part } ) );
+			node.classList.add( 'has-group-name' );
+		}
 		watchers.push( () => {
 			node.hidden = ! shows( c.show_if );
 			// Words of its own in some layouts: the pages of a Book, the slides of a Presentation.
@@ -1609,12 +2019,13 @@
 	/** Where each option is: what is not the lightbox, categories or order is in the style. */
 	const inLightbox = ( c ) => c.key === 'lightbox' || /^lightbox_/.test( c.key ); // how videos play in the gallery is in Design (Video and audio)
 	const inCategories = ( c ) => /^filter(s|_(look|match|align|all|count))$/.test( c.key ) || c.key === 'search'; // what visitors use to find photos
-	const inOrder = ( c ) => [ 'order', 'limit', ...( X.orderKeys || [] ), 'more_label', 'cover_only' ].includes( c.key );
+	const inOrder = ( c ) => [ 'order', 'limit', 'paging', ...( X.orderKeys || [] ), 'more_label', 'cover_only' ].includes( c.key );
 	// Which groups of settings are open: the panel remembers them, in this browser, for every gallery.
 	const GROUPS = 'taseloGalleryGroups';
 	const openGroups = new Proxy( ( () => {
 		try {
-			return JSON.parse( localStorage.getItem( GROUPS ) || '{}' ) || {};
+			const kept = JSON.parse( localStorage.getItem( GROUPS ) || '{}' );
+			return kept && typeof kept === 'object' && ! Array.isArray( kept ) ? kept : {}; // anything else is not ours: start again
 		} catch ( e ) {
 			return {};
 		}
@@ -1745,7 +2156,7 @@
 					S.styles = before;
 					refresh( true );
 				}
-				toast( t( 'It did not work. Try again.' ) );
+				fail( e );
 			}
 		} );
 	}
@@ -1835,7 +2246,10 @@
 		const at = S.styles.findIndex( ( x ) => x.id === s.id );
 		storeStyles( [ ...S.styles.slice( 0, at + 1 ), copy, ...S.styles.slice( at + 1 ) ], () => renameStyle( copy.id ) );
 	}
-	function deleteStyle( s ) {
+	async function deleteStyle( s ) {
+		if ( ! await window.TaseloAsk( { title: t( 'Delete %s?', s.name ), text: t( 'Your galleries do not change.' ), yes: t( 'Delete' ), no: t( 'Cancel' ), danger: true } ) ) {
+			return;
+		}
 		const before = S.styles;
 		const at = S.styles.findIndex( ( x ) => x.id === s.id );
 		const rest = S.styles.filter( ( x ) => x.id !== s.id );
@@ -1908,7 +2322,7 @@
 	function cssBox() {
 		const id = 'tsl-s-css-' + ++uid;
 		const warn = h( 'p', { class: 'tsl-s-warn', role: 'status' } );
-		const area = h( 'textarea', { class: 'tsl-s-input tsl-s-css', id, rows: 9, maxlength: 20000, spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', dir: 'ltr', placeholder: '.tsl-gal__fig {\n  border-radius: 0;\n}', oninput: ( e ) => set( 'own_css', e.target.value ) } );
+		const area = h( 'textarea', { class: 'tsl-s-input tsl-s-css', id, 'aria-describedby': id + '-h', rows: 9, maxlength: 20000, spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', dir: 'ltr', placeholder: '.tsl-gal__fig {\n  border-radius: 0;\n}', oninput: ( e ) => set( 'own_css', e.target.value ) } );
 		watchers.push( () => {
 			if ( document.activeElement !== area ) {
 				area.value = S.data.own_css || '';
@@ -1920,7 +2334,7 @@
 			}
 		} );
 		const box = h( 'details', { class: 'tsl-s-group', 'data-find': 'own_css', open: openGroups.own_css || false }, h( 'summary', {}, h( 'span', { text: t( 'Own CSS' ) } ), icon( 'down' ) ), h( 'div', { class: 'tsl-s-group__in' },
-			h( 'div', { class: 'tsl-s-field' }, h( 'label', { class: 'tsl-s-label', for: id, text: t( 'For who knows CSS. It changes this gallery only.' ) } ), area, warn,
+			h( 'div', { class: 'tsl-s-field' }, h( 'label', { class: 'tsl-s-label', for: id, text: t( 'CSS' ) } ), area, h( 'p', { class: 'tsl-s-help', id: id + '-h', text: t( 'For who knows CSS. It changes this gallery only.' ) } ), warn,
 				h( 'p', { class: 'tsl-s-help', text: t( 'Some names: .tsl-gal__fig is a photo, .tsl-gal__cap a caption, .tsl-gal__heading the title. Rules without a name are for the whole gallery.' ) } ) )
 		) );
 		box.addEventListener( 'toggle', () => ( openGroups.own_css = box.open ) );
@@ -2307,15 +2721,97 @@
 			}
 		} );
 	}
-	function tagChips( key ) {
-		if ( ! S.data.categories.length ) {
-			return null;
+	/** The words of the groups on the wall: categories, in every layout (in Stories each is a story, in Exhibition a room). */
+	const groupWords = () => ( { one: t( 'Category' ), many: t( 'Categories' ), new: t( 'New category' ), none: t( 'Without a category' ) } );
+	/** The wall shown as groups: a band for each one, the items dragged from one to another. */
+	const groupsOn = () => {
+		if ( S.wallGroups === undefined ) {
+			try {
+				S.wallGroups = localStorage.getItem( 'taseloGalleryBands' ) === '1';
+			} catch ( e ) {
+				S.wallGroups = false;
+			}
 		}
-		return h( 'div', { class: 'tsl-s-field' }, h( 'span', { class: 'tsl-s-label', text: t( 'Categories' ) } ), h( 'div', { class: 'tsl-s-mine', role: 'group', 'aria-label': t( 'Categories' ) }, S.data.categories.map( ( c ) => {
+		return S.wallGroups;
+	};
+	const setGroups = ( on ) => {
+		S.wallGroups = on;
+		try {
+			localStorage.setItem( 'taseloGalleryBands', on ? '1' : '0' );
+		} catch ( e ) {}
+	};
+	/**
+	 * Items carried to a group: into it, out of the one they came from (with Alt they stay there too).
+	 * To '-' they leave every group; to '+' a new group starts with them, its name ready to be written.
+	 */
+	function groupMove( keys, from, to, copy ) {
+		let id = to;
+		let made = '';
+		change( () => {
+			if ( to === '+' ) {
+				id = made = 'c' + Date.now().toString( 36 );
+				S.data.categories.push( { id, name: groupWords().one + ' ' + ( S.data.categories.length + 1 ) } );
+			}
+			keys.forEach( ( k ) => {
+				let list = tagsOf( k );
+				if ( id === '-' ) {
+					list = [];
+				} else {
+					list = ( copy || from === '-' ? list : list.filter( ( x ) => x !== from ) ).filter( ( x ) => x !== id ).concat( id );
+				}
+				if ( list.length ) {
+					S.data.tagged[ k ] = list;
+				} else {
+					delete S.data.tagged[ k ];
+				}
+			} );
+		} );
+		wallSign = '';
+		refresh( true );
+		if ( keys.length ) {
+			speak( t( 'Moved' ) );
+		}
+		if ( made ) {
+			requestAnimationFrame( () => {
+				const name = wall.querySelector( '[data-tool="band-' + made + '"]' );
+				if ( name ) {
+					name.scrollIntoView( { block: 'nearest' } );
+					name.focus( { preventScroll: true } );
+					name.select();
+				}
+			} );
+		}
+	}
+	/** A group goes; its items stay in the gallery. */
+	function removeCategory( id ) {
+		change( () => {
+			S.data.categories = S.data.categories.filter( ( c ) => c.id !== id );
+			Object.keys( S.data.tagged ).forEach( ( key ) => {
+				S.data.tagged[ key ] = S.data.tagged[ key ].filter( ( x ) => x !== id );
+				if ( ! S.data.tagged[ key ].length ) {
+					delete S.data.tagged[ key ];
+				}
+			} );
+		} );
+		S.paint = S.paint === id ? '' : S.paint;
+		S.wallShow = S.wallShow === id ? 'all' : S.wallShow;
+		refresh( true );
+	}
+	function tagChips( key ) {
+		const W = groupWords();
+		// A new group from here: the wall shows the groups, and this item is in the new one.
+		const fresh = btn( W.new, { class: 'tsl-s-pill tsl-s-pill--new', onclick: () => {
+			setGroups( true );
+			if ( ! S.wall ) {
+				setWall( true );
+			}
+			groupMove( [ key ], '', '+' );
+		} }, 'plus' );
+		return h( 'div', { class: 'tsl-s-field' }, h( 'span', { class: 'tsl-s-label', text: W.many } ), h( 'div', { class: 'tsl-s-mine', role: 'group', 'aria-label': W.many }, S.data.categories.map( ( c ) => {
 			const b = h( 'button', { type: 'button', class: 'tsl-s-pill', text: c.name, onclick: () => tag( key, c.id, ! tagsOf( key ).includes( c.id ) ) } );
 			watchers.push( () => b.setAttribute( 'aria-pressed', String( tagsOf( key ).includes( c.id ) ) ) );
 			return b;
-		} ) ) );
+		} ), fresh ) );
 	}
 	function categoriesBox() {
 		const list = S.data.categories;
@@ -2352,19 +2848,7 @@
 				} } ),
 				iconBtn( t( 'Move up' ) + ': ' + c.name, 'left', { disabled: i === 0, onclick: () => shift( i, -1 ) } ),
 				iconBtn( t( 'Move down' ) + ': ' + c.name, 'right', { disabled: i === list.length - 1, onclick: () => shift( i, 1 ) } ),
-				iconBtn( t( 'Remove' ) + ': ' + c.name, 'trash', { onclick: () => {
-					change( () => {
-						S.data.categories.splice( i, 1 );
-						Object.keys( S.data.tagged ).forEach( ( key ) => {
-							S.data.tagged[ key ] = S.data.tagged[ key ].filter( ( x ) => x !== c.id );
-							if ( ! S.data.tagged[ key ].length ) {
-								delete S.data.tagged[ key ];
-							}
-						} );
-					} );
-					S.paint = S.paint === c.id ? '' : S.paint;
-					refresh( true );
-				} } )
+				iconBtn( t( 'Remove' ) + ': ' + c.name, 'trash', { onclick: () => removeCategory( c.id ) } )
 			) ),
 			form,
 			D.options.filter( inCategories ).sort( ( a, b ) => ( a.key === 'search' ) - ( b.key === 'search' ) ).map( control ), // the search box after the filters
@@ -2628,7 +3112,7 @@
 				status.textContent = r.total ? '' : find.value.trim() || which.value ? t( 'No photo matches.' ) : t( 'No photos yet. Those you upload here, and those in your galleries, will be here.' );
 				status.hidden = ! status.textContent;
 			} catch ( e ) {
-				status.textContent = t( 'It did not work. Try again.' );
+				status.textContent = failText( e );
 				status.hidden = false;
 			}
 			more.disabled = false;
@@ -3441,6 +3925,7 @@
 			// Its words first; the rest in short parts that open and close, as for a video.
 			field( t( 'Title' ), 'title', { maxlength: 80 } ),
 			body,
+			tagChips( key ),
 			h( 'div', { class: 'tsl-s-mediaparts' },
 				partOf( t( 'Link and button' ),
 					field( t( 'Link' ), 'link', { type: 'url', placeholder: 'https://' } ),
@@ -3457,9 +3942,8 @@
 					veilBox,
 					colour( t( 'Colour of the text' ), 'ink' ), pale
 				),
-				partOf( t( 'Size and categories' ),
+				partOf( t( 'Size in the layout' ),
 					sizeBox( key ),
-					tagChips( key ),
 					h( 'p', { class: 'tsl-s-help', text: t( 'In any order, a text stays after the same number of photos. When visitors choose a category, it is hidden unless it is in that category.' ) } )
 				)
 			)
@@ -3633,12 +4117,13 @@
 			field( t( 'Address' ), 'url', { inputmode: 'url' } ),
 			parts.view !== undefined ? parts.view : hear( m ), // an add-on may show it its own way
 			field( t( 'Caption' ), 'caption', { maxlength: 200, placeholder: t( 'Optional' ) } ),
+			tagChips( key ),
 			...list( parts.kind ),
 			h( 'div', { class: 'tsl-s-mediaparts' },
 				wordsBox( key ),
 				part( t( 'Cover' ), cover ),
 				...( parts.parts || [] ).map( ( [ title, ...nodes ] ) => part( title, ...nodes ) ),
-				part( t( 'Size and categories' ), sizeBox( key ), tagChips( key ) )
+				part( t( 'Size in the layout' ), sizeBox( key ) )
 			)
 		);
 	}
@@ -3887,6 +4372,21 @@
 	let placeBefore = ''; // files dropped on the wall go before this photo
 	const wall = h( 'div', { class: 'tsl-s-wall', hidden: true } );
 	stage.append( wall );
+	// The chosen item lets go with a click on the empty space of the wall, or with Esc (outside a field or a menu).
+	const letGo = () => S.pick && ! S.many && ! wall.hidden && ( choose( '' ), true );
+	wall.addEventListener( 'click', ( e ) => {
+		if ( ! e.target.closest( '.tsl-s-wall__bar, .tsl-s-wall__grid > *, button, a, input, select, textarea, label, [contenteditable]' ) ) {
+			letGo();
+		}
+	} );
+	document.addEventListener( 'keydown', ( e ) => {
+		if ( e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.target.closest( 'input, select, textarea, [contenteditable], dialog, [role=menu]' ) || document.querySelector( 'dialog[open]' ) || [ ...document.querySelectorAll( '.tsl-editor [role=menu], .tsl-s-menu__actions' ) ].some( ( m ) => m.getClientRects().length ) ) {
+			return;
+		}
+		if ( letGo() ) {
+			e.preventDefault();
+		}
+	} );
 	// In Media, the preview for a moment: one button back to the photos.
 	const peekBack = h( 'button', { type: 'button', class: 'tsl-s-btn tsl-s-btn--main tsl-s-peekback', hidden: true, onclick: () => setWall( true ) }, icon( 'photos' ), t( 'Back to the items' ) );
 	stage.append( peekBack );
@@ -4005,7 +4505,7 @@
 			refresh( true );
 			toast( added ? t( 'Files added: %d', added ) : t( 'These files are in this gallery already.' ) );
 		} catch ( e ) {
-			toast( t( 'It did not work. Try again.' ) );
+			fail( e );
 		}
 		wait.end();
 	}
@@ -4052,7 +4552,7 @@
 			return;
 		}
 		const keys = wallKeys();
-		const sign = [ keys.join(), S.wallShow, S.paint, fileItems().map( ( v ) => v.poster ).join(), Object.keys( S.photos ).length, S.data.categories.map( ( c ) => c.id + c.name ).join(), ( S.data.hidden || [] ).join(), S.many ? 'many' + S.many.size + ( S.writing ? 'w' : '' ) : '', itemKeys().filter( noDescription ).length, S.coming.length ].join( '|' );
+		const sign = [ keys.join(), S.wallShow, S.paint, fileItems().map( ( v ) => v.poster ).join(), Object.keys( S.photos ).length, S.data.categories.map( ( c ) => c.id + c.name ).join(), ( S.data.hidden || [] ).join(), S.many ? 'many' + S.many.size + ( S.writing ? 'w' : '' ) : '', itemKeys().filter( noDescription ).length, S.coming.length, groupsOn() ? 'g' + JSON.stringify( S.data.tagged ) : '' ].join( '|' );
 		if ( sign === wallSign ) {
 			wall.querySelectorAll( '.tsl-s-thumb:not(.is-coming)' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( wallPressed( b.dataset.id ) ) ) );
 			return;
@@ -4081,8 +4581,54 @@
 			sizes.querySelectorAll( 'button' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.size === key ) ) );
 		} }, squaresIcon( n ) ) ) );
 		const order = itemKeys();
-		const grid = h( 'div', { class: 'tsl-s-wall__grid', role: 'group', 'aria-label': t( 'Photos' ), style: '--w:' + WALLS[ size ] + 'px' }, keys.map( ( key ) => wallTile( key, order.indexOf( key ) ) ) );
-		grid.append( ...comingThumbs() );
+		const grouped = groupsOn();
+		const W = groupWords();
+		const cats = S.data.categories;
+		if ( grouped && cats.some( ( c ) => c.id === S.wallShow ) ) {
+			S.wallShow = 'all';
+		}
+		let grid;
+		if ( grouped ) {
+			// A band for each group, then a place for a new one, then the items in none.
+			const inBand = ( id ) => keys.filter( ( k ) => ( id === '-' ? ! tagsOf( k ).some( ( x ) => cats.some( ( c ) => c.id === x ) ) : tagsOf( k ).includes( id ) ) );
+			const bandGrid = ( ks, more ) => h( 'div', { class: 'tsl-s-wall__grid tsl-s-band__grid' }, ks.map( ( key ) => wallTile( key, order.indexOf( key ) ) ), ks.length || ( more && more.length ) ? null : h( 'p', { class: 'tsl-s-band__empty', text: t( 'Drag items here.' ) } ), ...( more || [] ) );
+			const shift = ( i, by ) => {
+				change( () => cats.splice( i + by, 0, cats.splice( i, 1 )[ 0 ] ) );
+				refresh( true );
+			};
+			const loose = inBand( '-' );
+			grid = h( 'div', { class: 'tsl-s-wall__bands', role: 'group', 'aria-label': W.many, style: '--w:' + WALLS[ size ] + 'px' },
+				cats.map( ( c, i ) => {
+					const ks = inBand( c.id );
+					return h( 'section', { class: 'tsl-s-band', 'data-band': c.id },
+						h( 'div', { class: 'tsl-s-band__head' },
+							h( 'input', { class: 'tsl-s-input tsl-s-band__name', type: 'text', maxlength: 40, value: c.name, 'data-tool': 'band-' + c.id, 'aria-label': t( 'Name' ) + ': ' + c.name, onkeydown: ( e ) => e.key === 'Enter' && e.target.blur(), onchange: ( e ) => {
+								const name = e.target.value.trim();
+								if ( name ) {
+									change( () => ( c.name = name ) );
+									refresh( true );
+								} else {
+									e.target.value = c.name;
+								}
+							} } ),
+							h( 'span', { class: 'tsl-s-band__count', text: String( ks.length ) } ),
+							iconBtn( t( 'Move up' ) + ': ' + c.name, 'up', { disabled: i === 0, onclick: () => shift( i, -1 ) } ),
+							iconBtn( t( 'Move down' ) + ': ' + c.name, 'down', { disabled: i === cats.length - 1, onclick: () => shift( i, 1 ) } ),
+							iconBtn( t( 'Remove' ) + ': ' + c.name, 'trash', { title: t( 'Its items stay in the gallery.' ), onclick: () => removeCategory( c.id ) } )
+						),
+						bandGrid( ks )
+					);
+				} ),
+				h( 'button', { type: 'button', class: 'tsl-s-band tsl-s-band--new', 'data-band': '+', 'data-tool': 'band-new', onclick: () => groupMove( [], '', '+' ) }, icon( 'plus' ), h( 'b', { text: W.new } ), h( 'span', { text: t( 'Drag items here to start a new one, or click.' ) } ) ),
+				h( 'section', { class: 'tsl-s-band tsl-s-band--none', 'data-band': '-' },
+					h( 'div', { class: 'tsl-s-band__head' }, h( 'b', { class: 'tsl-s-band__title', text: W.none } ), h( 'span', { class: 'tsl-s-band__count', text: String( loose.length ) } ) ),
+					bandGrid( loose, comingThumbs() )
+				)
+			);
+		} else {
+			grid = h( 'div', { class: 'tsl-s-wall__grid', role: 'group', 'aria-label': t( 'Photos' ), style: '--w:' + WALLS[ size ] + 'px' }, keys.map( ( key ) => wallTile( key, order.indexOf( key ) ) ) );
+			grid.append( ...comingThumbs() );
+		}
 		const chosen = ( e ) => {
 			const list = [ ...e.target.files ];
 			e.target.value = '';
@@ -4118,6 +4664,11 @@
 				h( 'label', { class: 'tsl-s-wall__find' }, icon( 'search' ), find ),
 				h( 'span', { class: 'tsl-s-wall__tools' },
 					sizes,
+					S.many || ! all ? null : btn( [ h( 'span', { text: W.many } ), cats.length ? h( 'b', { class: 'tsl-s-wall__groupsn', text: String( cats.length ) } ) : null ], { class: 'tsl-s-btn tsl-s-wall__groups', 'data-tool': 'wall-groups', 'aria-pressed': String( grouped ), title: t( 'Drag the items where they go; with Alt held they stay where they were too.' ), onclick: () => {
+						setGroups( ! grouped );
+						wallSign = '';
+						drawWall();
+					} }, 'folder' ),
 					S.many ? null : btn( t( 'Select' ), { class: 'tsl-s-btn tsl-s-btn--quiet', 'data-tool': 'wall-select', onclick: () => {
 						S.many = new Set();
 						S.writing = false;
@@ -4131,11 +4682,12 @@
 			h( 'div', { class: 'tsl-s-wall__row tsl-s-wall__row--second' },
 				h( 'b', { class: 'tsl-s-wall__count', text: count } ),
 				h( 'div', { class: 'tsl-s-wall__chips', role: 'group', 'aria-label': t( 'Show' ) },
-					missing || hidden || S.data.categories.length ? chip( 'all', t( 'All' ) ) : null,
+					missing || hidden || ( S.data.categories.length && ! grouped ) ? chip( 'all', t( 'All' ) ) : null,
 					missing ? chip( 'missing', t( 'Without description: %d', missing ) ) : null,
 					hidden ? chip( 'hidden', t( 'Hidden: %d', hidden ) ) : null,
-					S.data.categories.map( ( c ) => chip( c.id, c.name ) )
+					grouped ? null : S.data.categories.map( ( c ) => chip( c.id, c.name ) )
 				),
+				grouped ? h( 'span', { class: 'tsl-s-help tsl-s-wall__hint', text: t( 'Drag the items where they go; with Alt held they stay where they were too.' ) } ) : null,
 				writeAll
 			)
 		);
@@ -4151,7 +4703,9 @@
 				D.canUpload && 'webkitdirectory' in folderIn ? btn( t( 'Upload a folder' ), { class: 'tsl-s-link', 'data-tool': 'wall-folder', onclick: fromFolder }, 'folder' ) : null,
 				btn( t( 'From the media library' ), { class: 'tsl-s-link', 'data-tool': 'wall-library', onclick: fromLibrary }, 'photos' ),
 				btn( t( 'Video link' ), { class: 'tsl-s-link', onclick: askLink }, 'video' ),
-				btn( t( 'A text' ), { class: 'tsl-s-link', onclick: addText }, 'text' )
+				btn( t( 'A text' ), { class: 'tsl-s-link', onclick: addText }, 'text' ),
+				// A new site: its galleries may come from another one.
+				D.canUpload && ! galleries.some( ( g ) => ! g.blank && g.id !== D.collection ) ? btn( t( 'Galleries from another site' ), { class: 'tsl-s-link', onclick: importFile }, 'import' ) : null
 			)
 		);
 		wall.replaceChildren( all || S.coming.length ? bar : '', empty && ! all ? '' : grid, empty || '', files, folderIn, S.many ? manyBar( keys ) : '' );
@@ -4193,6 +4747,7 @@
 	}
 	/** The hands on the wall: a click chooses, a drag carries (the others make room), a rectangle chooses many. */
 	function wallHands( grid, keys ) {
+		const bands = grid.classList.contains( 'tsl-s-wall__bands' ); // the groups: a drag puts items in another group
 		const tiles = () => [ ...grid.querySelectorAll( '.tsl-s-thumb:not(.is-coming)' ) ];
 		const columns = () => getComputedStyle( grid ).gridTemplateColumns.split( ' ' ).length;
 		let carried = false;
@@ -4244,7 +4799,7 @@
 			const by = { ArrowLeft: -rtl, ArrowRight: rtl, ArrowUp: -columns(), ArrowDown: columns() }[ e.key ];
 			if ( by ) {
 				e.preventDefault();
-				if ( e.altKey && S.wallShow === 'all' && ! S.wallFind ) {
+				if ( e.altKey && S.wallShow === 'all' && ! S.wallFind && ! bands ) {
 					step( key, Math.sign( by ) );
 					refresh( true );
 					const again = wall.querySelector( '[data-id="' + key + '"]' );
@@ -4309,6 +4864,12 @@
 				ghost.append( h( 'span', { class: 'tsl-s-wall__many', text: String( group.length ) } ) );
 			}
 			document.body.append( ghost );
+			if ( bands ) {
+				group.forEach( ( k ) => wall.querySelectorAll( '[data-id="' + k + '"]' ).forEach( ( el ) => el.classList.add( 'is-lifted' ) ) );
+				Object.assign( press, { on: true, group, ghost, dx: press.x - box.left, dy: press.y - box.top, start: -1, from: press.el.closest( '.tsl-s-band' ).dataset.band, over: null } );
+				document.body.classList.add( 'tsl-s-carrying' );
+				return;
+			}
 			slide( () => {
 				group.forEach( ( k ) => k !== key && wall.querySelector( '[data-id="' + k + '"]' ).classList.add( 'is-carried' ) );
 				press.el.classList.add( 'is-place' );
@@ -4322,7 +4883,17 @@
 			press.lastX = x;
 			press.lastY = y;
 			const under = document.elementFromPoint( x, y );
-			const over = under && under.closest( '.tsl-s-wall__grid .tsl-s-thumb:not(.is-place):not(.is-carried):not(.is-coming)' );
+			const band = bands && under ? under.closest( '.tsl-s-band' ) : null;
+			if ( bands && band !== press.over ) {
+				if ( press.over ) {
+					press.over.classList.remove( 'is-over' );
+				}
+				press.over = band;
+				if ( band && band.dataset.band !== press.from ) {
+					band.classList.add( 'is-over' );
+				}
+			}
+			const over = ! bands && under && under.closest( '.tsl-s-wall__grid .tsl-s-thumb:not(.is-place):not(.is-carried):not(.is-coming)' );
 			if ( over ) {
 				const r = over.getBoundingClientRect();
 				const after = ( x - r.left ) / r.width > 0.5 === ( document.dir !== 'rtl' );
@@ -4343,7 +4914,7 @@
 				press.scroll = requestAnimationFrame( go );
 			}
 		};
-		const finish = ( keep ) => {
+		const finish = ( keep, copy ) => {
 			clearTimeout( hold );
 			if ( ! press ) {
 				return;
@@ -4364,6 +4935,16 @@
 				gone();
 			} else {
 				ghost.animate( [ { left: ghost.style.left, top: ghost.style.top }, { left: end.left + 'px', top: end.top + 'px' } ], { duration: 160, easing: 'ease-out' } ).finished.then( gone, gone );
+			}
+			if ( bands ) {
+				wall.querySelectorAll( '.is-lifted, .is-over' ).forEach( ( el ) => el.classList.remove( 'is-lifted', 'is-over' ) );
+				if ( keep && p.over && p.over.dataset.band !== p.from ) {
+					groupMove( p.group, p.from, p.over.dataset.band, copy );
+					return;
+				}
+				wallSign = '';
+				refresh( true );
+				return;
 			}
 			const list = tiles();
 			const moved = keep && list.indexOf( p.el ) !== p.start;
@@ -4411,7 +4992,7 @@
 			e.preventDefault();
 			follow( e.clientX, e.clientY );
 		};
-		const onUp = ( e ) => press && e.pointerId === press.id && finish( e.type === 'pointerup' );
+		const onUp = ( e ) => press && e.pointerId === press.id && finish( e.type === 'pointerup', e.altKey );
 		grid.addEventListener( 'touchmove', ( e ) => press && press.on && e.preventDefault(), { passive: false } );
 		window.addEventListener( 'pointermove', onMove );
 		window.addEventListener( 'pointerup', onUp );
@@ -4540,7 +5121,7 @@
 			const cats = h( 'details', { class: 'tsl-s-group', 'data-find': 'categories', open: openGroups.categories || !! S.paint }, h( 'summary', {}, h( 'span', { text: t( options.search ? 'Categories and search' : 'Categories' ) + ( S.data.categories.length ? ' (' + S.data.categories.length + ')' : '' ) } ), icon( 'down' ) ), h( 'div', { class: 'tsl-s-group__in' }, categoriesBox() ) );
 			cats.addEventListener( 'toggle', () => ( openGroups.categories = cats.open ) );
 			groups.append( cats );
-			const order = [ 'order', 'limit', ...( X.orderKeys || [] ), 'more_label', 'cover_only' ].map( ( k ) => options[ k ] ).filter( Boolean );
+			const order = [ 'order', 'limit', 'paging', ...( X.orderKeys || [] ), 'more_label', 'cover_only' ].map( ( k ) => options[ k ] ).filter( Boolean );
 			groups.append( group( order[ 0 ].panel, order, openGroups[ order[ 0 ].panel ] || false ) );
 		}
 		out.push( groups );
@@ -4554,7 +5135,7 @@
 		const nets = all.filter( ( c ) => /^lightbox_net_/.test( c.key ) );
 		const placed = new Set( [ 'lightbox' ] );
 		const pick = ( keys ) => keys.map( ( k ) => all.find( ( c ) => c.key === k ) ).filter( ( c ) => c && ! placed.has( c.key ) && placed.add( c.key ) );
-		const seen = [ 'lightbox_thumbs', 'lightbox_zoom', 'lightbox_captions', 'lightbox_data', 'lightbox_ambient', ...( X.lightboxKeys || [] ) ];
+		const seen = [ 'lightbox_thumbs', 'lightbox_zoom', 'lightbox_captions', 'lightbox_data', 'lightbox_ambient', 'lightbox_download', ...( X.lightboxKeys || [] ) ];
 		const moves = [ 'lightbox_open', 'lightbox_change', 'lightbox_slideshow', 'lightbox_seconds' ];
 		const videos = all.filter( ( c ) => /^video_/.test( c.key ) ).map( ( c ) => c.key );
 		nets.forEach( ( c ) => placed.add( c.key ) );
@@ -4628,7 +5209,7 @@
 		if ( pending ) {
 			save( 0 );
 		}
-		toast( t( 'It did not work. Try again.' ) );
+		fail( e );
 	}
 
 	function useTab() {
@@ -4646,14 +5227,18 @@
 		} } );
 		const create = btn( t( 'Create a page with this gallery' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: async () => {
 			create.disabled = true;
-			if ( await flush( { publish: true } ) ) {
+			// A gallery never published goes out with its page, or the page would be empty; one that is already on the site keeps what it shows there.
+			if ( await flush( D.live ? {} : { publish: true } ) ) {
 				try {
 					const page = await api( { path: '/wp/v2/pages', method: 'POST', data: { title: S.name, status: 'draft', content: D.block } } );
 					location.href = D.editUrl + page.id;
 					return;
 				} catch ( e ) {
-					toast( t( 'It did not work. Try again.' ) );
+					fail( e );
 				}
+			} else if ( ! deleted ) {
+				// The save failed, so no page is made: it says so, or the button would seem to do nothing. A deleted gallery already says it.
+				notSaved();
 			}
 			create.disabled = false;
 		} } );
@@ -4673,7 +5258,7 @@
 					nowDeleted();
 					return;
 				}
-				toast( t( 'It did not work. Try again.' ) );
+				fail( err );
 			}
 		} } );
 		const back = btn( t( 'Back to the published version' ), { onclick: async () => {
@@ -4688,6 +5273,21 @@
 			}
 		} } );
 		watchers.push( () => ( back.hidden = ! hasDraft || ! D.live ) );
+		// Who sees it: everyone, or who knows its password. Plain to read, as WordPress shows the password of a page.
+		const passId = 'tsl-s-pass';
+		const pass = h( 'input', { type: 'text', class: 'tsl-s-input', id: passId, 'aria-label': t( 'Password' ), 'aria-describedby': passId + '-h', maxlength: 100, autocomplete: 'off', spellcheck: 'false', oninput: ( e ) => set( 'password', e.target.value ) } );
+		watchers.push( () => {
+			if ( document.activeElement !== pass ) {
+				pass.value = S.data.password || '';
+			}
+		} );
+		const lock = h( 'div', { class: 'tsl-s-plain tsl-s-lock', 'data-find': 'password' },
+			h( 'h3', { text: t( 'Password' ) } ),
+			h( 'div', { class: 'tsl-s-field' },
+				pass,
+				h( 'p', { class: 'tsl-s-help', id: passId + '-h', text: ( S.data.kind === 'album' ? t( 'Visitors write it to see the galleries of this album.' ) : t( 'Visitors write it to see the photos.' ) ) + ' ' + t( 'Empty: everyone sees them. You always see them, because you can change the gallery. It is not in the sitemaps.' ) } )
+			)
+		);
 		const inPages = [
 			h( 'h3', { text: t( 'In a page you already have' ) } ),
 			h( 'p', { class: 'tsl-s-help', text: t( 'Add the Taselo Gallery block in the editor and choose this gallery.' ) } ),
@@ -4699,6 +5299,7 @@
 			h( 'div', { class: 'tsl-s-use' }, create, h( 'p', { class: 'tsl-s-help', text: t( 'A draft page opens in the editor. Nothing is published until you say so.' ) } ) ),
 			...inPages,
 			X.elsewhere && S.data.kind !== 'album' ? X.elsewhere() : null,
+			lock,
 			X.versions ? X.versions() : null,
 			helpBox(),
 			// How changes reach the site, and going back: at the end, away from the way in.
@@ -4747,7 +5348,13 @@
 	].map( ( list ) => list.split( ',' ) );
 	const flatten = ( ...parts ) => ' ' + plain( parts.filter( Boolean ).join( ' ' ) ).replace( /[^\p{L}\p{N}]+/gu, ' ' ).trim() + ' ';
 	const akin = ( w ) => ( w.length > 2 ? ALIKE.filter( ( list ) => list.some( ( x ) => x.startsWith( w ) ) ).flat() : [] );
-	/** What keeps an option away now: the key of what it depends on, or '' when nothing here can change it. */
+	/** What a rule asks of one thing (the layout, the screen): the values it names for it, or null. */
+	const asksOf = ( rule, key ) => ( ! rule ? null : rule[ 0 ] === 'all' || rule[ 0 ] === 'any' ? rule[ 1 ].map( ( r ) => asksOf( r, key ) ).find( Boolean ) || null : rule[ 0 ] === key && rule[ 1 ][ 0 ].charAt( 0 ) !== '!' ? rule[ 1 ] : null );
+	const deviceName = ( key ) => ( ( b ) => ( b ? b.textContent : '' ) )( devices.querySelector( '[data-device="' + key + '"]' ) );
+	/**
+	 * What keeps an option away now: the key of what it depends on, or '' when nothing here can change it.
+	 * '_device' is the screen chosen at the top; '_fact' something about the gallery that no setting here leads to.
+	 */
 	function barrier( rule ) {
 		if ( shows( rule ) ) {
 			return null;
@@ -4756,21 +5363,30 @@
 			const all = rule[ 1 ].map( barrier ).filter( ( x ) => x !== null );
 			return rule[ 0 ] === 'all' && all.includes( '' ) ? '' : all.find( Boolean ) || '';
 		}
-		return { _categories: 'categories', _videos: 'media' }[ rule[ 0 ] ] || ( options[ rule[ 0 ] ] ? rule[ 0 ] : '' );
+		// The kind (gallery or album) never changes.
+		return { _categories: 'categories', _videos: 'media', _audios: 'media', _notes: 'text', _device: '_device', _kind: '' }[ rule[ 0 ] ] ?? ( options[ rule[ 0 ] ] ? rule[ 0 ] : rule[ 0 ].charAt( 0 ) === '_' ? '_fact' : '' );
 	}
 	function settings() {
 		const album = S.data.kind === 'album';
 		const layout = options.layout.choices.find( ( o ) => o.value === S.data.layout );
+		let scope = '';
+		let part = '';
 		const all = D.options.map( ( c ) => {
 			const own = D.layoutKeys.includes( c.key );
+			// An option of another layout says which: the first its rule names.
+			const of = ( own && asksOf( c.show_if, 'layout' ) ) || [];
+			const home = ( ! of.includes( S.data.layout ) && options.layout.choices.find( ( o ) => of.includes( o.value ) ) ) || layout;
+			// The name of a group stands over its first option: those after it, of the same layouts, are under it too.
+			part = c.part || ( own && of.join() === scope ? part : '' );
+			scope = of.join();
 			const tab = own ? 'style' : inLightbox( c ) ? 'lightbox' : inCategories( c ) || inOrder( c ) ? 'items' : 'style';
 			const bare = own || tab === 'lightbox' || c.ui === 'layouts';
 			return {
-				key: c.key, label: c.label, tab, to: barrier( c.show_if ),
-				panel: own ? t( 'Options: %s', layout ? layout.label : '' ) : inCategories( c ) ? t( 'Categories' ) : bare ? '' : c.panel,
+				key: c.key, label: c.label, tab, to: barrier( c.show_if ), part, screen: ( asksOf( c.show_if, '_device' ) || [] )[ 0 ] || '',
+				panel: own ? t( 'Options: %s', home ? home.label : '' ) : inCategories( c ) ? t( 'Categories' ) : bare ? '' : c.panel,
 				more: [ c.help, c.type === 'color' ? 'colour color' : '' ].concat( c.choices.map( ( o ) => o.label ) ),
 				group: bare ? '' : inCategories( c ) ? 'categories' : c.panel,
-				at: c.ui === 'layouts' ? '.tsl-s-layout-now' : '[data-control="' + c.key + '"]',
+				at: c.ui === 'layouts' || c.ui === 'tv_layouts' ? '.tsl-s-layout-now' : '[data-control="' + c.key + '"]',
 			};
 		} ).concat( [
 			{ key: 'styles', label: t( 'My styles' ), tab: 'style', at: '.tsl-s-styles' },
@@ -4781,11 +5397,12 @@
 			{ key: 'media', label: t( 'Add a video or audio' ), tab: 'items', at: '.tsl-s-adds [aria-controls], .tsl-s-group' },
 			{ key: 'page', label: t( 'Create a page with this gallery' ), tab: 'use', at: '.tsl-s-use' },
 			{ key: 'shortcode', label: t( 'Shortcode' ), tab: 'use', at: '.tsl-s-code' },
+			{ key: 'password', label: t( 'Password' ), more: [ t( 'Visitors write it to see the photos.' ), 'protect private lock' ], tab: 'use', at: '[data-find="password"]' },
 			{ key: 'auto', label: t( 'Publish every change by itself' ), more: [ t( 'Off: your site changes only when you choose Publish.' ) ], tab: 'use', at: '#tsl-s-auto' },
 		] );
-		// Left out: what this gallery can never have.
-		const here = all.filter( ( s ) => s.to !== '' && ! ( s.tab === 'items' && ( album || ( s.group === 'categories' && ! S.data.items.length ) ) ) );
-		return here.filter( ( s ) => ! s.to || here.some( ( x ) => x.key === s.to ) );
+		// Left out: what this gallery can never have (a screen that is not at the top is one).
+		const here = all.filter( ( s ) => s.to !== '' && ! ( s.to === '_device' && ! deviceName( s.screen ) ) && ! ( s.tab === 'items' && ( album || ( s.group === 'categories' && ! S.data.items.length ) ) ) );
+		return here.filter( ( s ) => ! s.to || s.to.charAt( 0 ) === '_' || here.some( ( x ) => x.key === s.to ) );
 	}
 	function findSettings( text ) {
 		const words = flatten( text ).trim().split( ' ' ).filter( Boolean ).map( ( w ) => ( w.length > 4 ? w.replace( /(ies|y|s)$/, '' ) : w ) );
@@ -4795,7 +5412,7 @@
 		return settings().map( ( s ) => {
 			const name = flatten( s.label );
 			const more = flatten( ...( s.more || [] ) );
-			const place = flatten( s.panel );
+			const place = flatten( s.panel, s.part );
 			const marks = words.map( ( w ) => {
 				const near = akin( w );
 				return name.startsWith( ' ' + w ) ? 7 : name.includes( ' ' + w ) ? 6 : w.length > 2 && name.includes( w ) ? 4 : more.includes( ' ' + w ) ? 3 : near.some( ( x ) => name.includes( ' ' + x ) ) ? 2.5 : place.includes( ' ' + w ) ? 1 : 0;
@@ -4804,13 +5421,20 @@
 		} ).filter( ( x ) => x[ 1 ] > -9 ).sort( ( x, y ) => y[ 1 ] - x[ 1 ] ).map( ( x ) => x[ 0 ] ).slice( 0, 20 );
 	}
 	const tabName = ( key ) => t( key === 'items' && S.data.kind === 'album' ? 'Galleries' : TABS.find( ( x ) => x[ 0 ] === key )[ 1 ] );
-	const reason = ( s ) => ( s.to === 'layout' ? t( 'Not with the layout in use' ) : s.to === 'categories' ? t( 'When there are categories' ) : s.to === 'media' ? t( 'When there are videos or audio' ) : t( 'Depends on: %s', options[ s.to ].label ) );
+	const reason = ( s ) => ( s.to === '_device' ? t( 'With %s chosen at the top', deviceName( s.screen ) ) : s.to === '_fact' ? t( 'Not for this gallery as it is now' ) : s.to === 'text' ? t( 'When there are texts' ) : s.to === 'layout' ? t( 'Not with the layout in use' ) : s.to === 'categories' ? t( 'When there are categories' ) : s.to === 'media' ? t( 'When there are videos or audio' ) : t( 'Depends on: %s', options[ s.to ].label ) );
 	let markTimer = 0;
 	/** Opens the tab and the group of a setting, or of what it depends on, and puts the focus there. */
 	function goTo( s ) {
-		const all = settings();
 		for ( let i = 0; i < 4 && s.to; i++ ) {
-			s = all.find( ( x ) => x.key === s.to ) || s;
+			const screen = s.to === '_device';
+			if ( screen ) {
+				device( s.screen ); // made for another screen: that screen first, then what else keeps it away
+			}
+			const next = settings().find( ( x ) => x.key === ( screen ? s.key : s.to ) );
+			if ( ! next || ( screen && next.to === '_device' ) ) {
+				break;
+			}
+			s = next;
 		}
 		S.tab = s.tab;
 		if ( s.key === 'media' || s.key === 'text' ) {
@@ -4821,8 +5445,17 @@
 		}
 		refresh( true );
 		const node = panel.querySelector( s.at );
-		if ( ! node ) {
+		if ( ! node || ( s.to && node.hidden ) ) {
+			// Not there now, and nothing here leads to it: at least why.
+			if ( s.to ) {
+				toast( reason( s ) );
+			}
 			return;
+		}
+		// An option of one screen only (the columns on a phone) is seen with that screen at the top.
+		const screens = ( node.dataset.screens || '' ).split( ' ' ).filter( Boolean );
+		if ( screens.length && ! screens.includes( screenOf() ) ) {
+			device( screens[ 0 ] );
 		}
 		const box = node.closest( 'details' );
 		if ( box ) {
@@ -4830,6 +5463,9 @@
 		}
 		const field = [ 'button[aria-pressed="true"]:not(.tsl-s-link)', 'input[type="range"]', 'input, select, textarea', 'summary', 'button' ].map( ( x ) => ( node.matches( x ) ? node : node.querySelector( x ) ) ).find( ( x ) => x && ! x.closest( '[hidden]' ) );
 		const whole = node.closest( '.tsl-s-field' ) || node;
+		// The name of a group over an option is not what was found: the mark starts under it (see .has-group-name.is-found).
+		const first = whole.querySelector( ':scope > .tsl-s-group-name + *' );
+		whole.style.setProperty( '--tsl-s-found-top', first ? Math.round( first.getBoundingClientRect().top - whole.getBoundingClientRect().top ) + 'px' : '' );
 		if ( getComputedStyle( panel ).overflowY === 'visible' ) {
 			whole.scrollIntoView( { block: 'center' } );
 		} else {
@@ -4883,7 +5519,7 @@
 				onpointermove: () => chosen !== i && point( i ),
 			},
 			h( 'b', { text: s.label } ),
-			h( 'small', { text: [ tabName( s.tab ), s.panel !== tabName( s.tab ) ? s.panel : '', s.to ? reason( s ) : '' ].filter( Boolean ).join( ' · ' ) } )
+			h( 'small', { text: [ tabName( s.tab ), s.panel !== tabName( s.tab ) ? s.panel : '', s.part, s.to ? reason( s ) : '' ].filter( Boolean ).join( ' · ' ) } )
 		) ) );
 		foundList.hidden = ! results.length;
 		foundNone.hidden = !! results.length;
@@ -5190,6 +5826,11 @@
 		if ( HOME || document.querySelector( 'dialog[open]' ) || document.body.classList.contains( 'modal-open' ) ) {
 			return false;
 		}
+		// Several photos are chosen in Items, and only there are they in sight: from another tab a key would take them
+		// away unseen. One photo is marked in the preview too, whatever the tab.
+		if ( S.many && S.many.size && S.tab !== 'items' ) {
+			return false;
+		}
 		if ( S.many && S.many.size ) {
 			removeMany();
 		} else if ( S.pick && itemKeys().includes( S.pick ) ) {
@@ -5206,6 +5847,7 @@
 		const busy = e.target.closest && e.target.closest( 'input, textarea, select, [contenteditable]:not([contenteditable="false"])' );
 		if ( ! busy && removeChosen() ) {
 			e.preventDefault();
+			toast( t( 'Removed from the gallery.' ), undo ); // a key is pressed by mistake more easily than a button
 		}
 	} );
 
@@ -5297,7 +5939,7 @@
 		} catch ( e ) {
 			galleries = before;
 			drawHome();
-			toast( t( 'It did not work. Try again.' ) );
+			fail( e );
 		}
 	}
 	const entriesBack = ( a ) => ( { [ a.id ]: Object.fromEntries( Object.entries( a.entries ).map( ( [ id, e ] ) => [ id, { name: e.name, caption: e.caption, cover: e.cover } ] ) ) } );
@@ -5343,7 +5985,7 @@
 		try {
 			update( await api( { path: D.path + '/rename', method: 'POST', data: { id: g.id, name } } ) );
 		} catch ( e ) {
-			toast( t( 'It did not work. Try again.' ) );
+			fail( e );
 		}
 	} );
 	function pick( id ) {
@@ -5400,7 +6042,7 @@
 			! frozen && i < all.length - 1 && [ t( 'Move forward one place' ), 'right', () => moveCard( g, all[ i + 1 ], true ) ],
 			! a && [ t( 'Duplicate' ), 'copy', () => duplicate( g ) ],
 			a && [ t( 'Take out of the album' ), 'close', () => putOutside( g ) ],
-			! a && [ t( 'Delete' ), 'trash', () => toTrash( g ), 'is-danger' ],
+			! a && [ t( 'Move to the trash' ), 'trash', () => toTrash( g ), 'is-danger' ],
 		] ) ) } );
 		li.append(
 			h( 'a', { href: album ? addressOf( '', g.id ) : addressOf( g.id, placeOf( g ) ), draggable: 'false', 'data-tool': 'card-' + g.id, role: picked ? 'checkbox' : null, 'aria-checked': picked ? String( picked.has( g.id ) ) : null, title: picked || frozen ? null : t( 'Hold Alt and press the arrow keys to move it.' ),
@@ -5460,7 +6102,7 @@
 			later( { text: '%s is ready. You can change its name now.', name: r.name, made: r.id, from: '' } );
 			await go( r.id, a.id );
 		} catch ( e ) {
-			toast( t( 'It did not work. Try again.' ) );
+			fail( e );
 		}
 		opening = false;
 	};
@@ -5589,18 +6231,31 @@
 					into.length && ids.length ? arrange( { items }, t( 'Galleries added: %d', ids.length ), { items: back } ) : drawHome();
 				}, t( 'There are no albums yet.' ) );
 			} ),
+			asked( t( 'Export' ), {}, 'export', () => exportFile( some2.map( ( g ) => g.id ) ) ),
 			a && ! flat ? asked( t( 'Take out of the album' ), {}, 'close', () => {
 				const ids = some2.map( ( g ) => g.id );
 				picked = null;
 				arrange( { items: { [ a.id ]: a.items.filter( ( id ) => ! ids.includes( id ) ) } }, t( 'Galleries taken out of the album: %d', ids.length ), { items: { [ a.id ]: a.items }, entries: entriesBack( a ) } );
 			} ) : null,
-			asked( t( 'Delete' ), { class: 'tsl-s-btn tsl-s-danger' }, 'trash', async () => {
+			asked( t( 'Move to the trash' ), { class: 'tsl-s-btn tsl-s-danger' }, 'trash', async () => {
 				const ids = some2.map( ( g ) => g.id );
-				picked = null;
-				const r = await several( 'move', ids );
-				if ( r ) {
-					toast( t( 'In the trash: %d. Blocks that show them now show nothing.', r.keys.length ), () => several( 'restore', r.keys.slice().reverse() ) );
+				const move = async () => {
+					picked = null;
+					const r = await several( 'move', ids );
+					if ( r ) {
+						toast( t( 'In the trash: %d. Blocks that show them now show nothing.', r.keys.length ), () => several( 'restore', r.keys.slice().reverse() ) );
+					}
+				};
+				// Galleries that pages show: say which pages first, as for one gallery.
+				const pages = some2.flatMap( ( g ) => g.pages || [] ).filter( ( x, i, all ) => all.findIndex( ( y ) => y.edit === x.edit ) === i );
+				if ( pages.length ) {
+					ask( t( 'Move to the trash: %d?', ids.length ), [
+						h( 'p', { text: t( 'These pages show some of them. After this they show nothing in their place, until you bring them back from the trash.' ) } ),
+						h( 'ul', { class: 'tsl-s-ticks' }, pages.map( ( x ) => h( 'li', {}, h( 'a', { href: x.edit, target: '_blank', rel: 'noopener', text: x.title } ) ) ) ),
+					], move, t( 'Move to the trash' ) );
+					return;
 				}
+				await move();
 			} ),
 			btn( t( 'Done' ), { 'data-home': '1', class: 'tsl-s-btn tsl-s-btn--main', onclick: leave } ),
 		] : a ? [
@@ -5612,6 +6267,7 @@
 			// What is used now and then: quiet, as icons; one main button.
 			everyone.length ? btn( t( 'Select' ), { 'data-home': '1', 'data-tool': 'select', onclick: startPick } ) : '',
 			trashed.length ? btn( String( trashed.length ), { 'data-home': '1', class: 'tsl-s-btn tsl-s-btn--quiet', 'aria-label': t( 'Trash' ) + ' (' + trashed.length + ')', title: t( 'Trash' ), onclick: askTrash }, 'trash' ) : '',
+			iconBtn( t( 'Import galleries from a file' ), 'import', { 'data-home': '1', 'data-tool': 'file', class: 'tsl-s-icon tsl-s-icon--bar', onclick: importFile } ),
 			D.settings ? iconBtn( t( 'Settings' ), 'gear', { 'data-home': '1', 'data-tool': 'settings', class: 'tsl-s-icon tsl-s-icon--bar', onclick: openSettings } ) : '',
 			btn( t( 'New album' ), { 'data-home': '1', title: t( 'Brings galleries together' ), onclick: addAlbum }, 'album' ),
 			btn( t( 'New gallery' ), { 'data-home': '1', class: 'tsl-s-btn tsl-s-btn--main', onclick: addGallery }, 'plus' ),
@@ -5844,7 +6500,7 @@
 		// Changing, saving, showing.
 		change, set, snapshot, preview, post, stage, frame, save, settle, takeOver, notTaken, go,
 		// Asking and telling.
-		ask, askText, askTicks, menuOf, closeActions, toast, later, job,
+		ask, askText, askTicks, menuOf, closeActions, toast, fail, later, job,
 		// Options and items.
 		plain, options, facts, valueOf, control, group, drawing, idOf, fileOf, itemKeys, photoIds, fileItems, nameOf, isAudio, isRemote, isFile,
 		// Media.
@@ -5870,6 +6526,13 @@
 	/* Start ---------------------------------------------------------------------------------------------- */
 	if ( HOME ) {
 		startHome();
+		try {
+			const brought = JSON.parse( sessionStorage.getItem( BROUGHT ) || 'null' );
+			sessionStorage.removeItem( BROUGHT );
+			if ( brought ) {
+				broughtFile( brought.made, brought.seen );
+			}
+		} catch ( e ) {}
 		return;
 	}
 	if ( S.data.kind === 'album' && ! X.album ) {

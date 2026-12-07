@@ -204,6 +204,7 @@ final class Plugin extends Framework\Plugin {
 			'sepia' => __( 'Sepia', 'taselo-gallery' ),
 			'warm'  => __( 'Warm', 'taselo-gallery' ),
 			'cool'  => __( 'Cool', 'taselo-gallery' ),
+			'vivid' => __( 'Vivid', 'taselo-gallery' ),
 		);
 		return (array) apply_filters( 'taselo_gallery_photo_filters', $filters );
 	}
@@ -217,6 +218,7 @@ final class Plugin extends Framework\Plugin {
 			'slideshow' => (bool) ( $opts['lightbox_slideshow'] ?? true ),
 			'seconds'   => (int) ( $opts['lightbox_seconds'] ?? 4 ),
 			'share'     => (bool) ( $opts['lightbox_share'] ?? false ),
+			'download'  => ! empty( $opts['lightbox_download'] ),
 			'networks'  => array_values( array_filter( array_keys( self::networks() ), static fn( string $n ): bool => ! empty( $opts[ 'lightbox_net_' . $n ] ) ) ),
 			'captions'  => (bool) ( $opts['lightbox_captions'] ?? true ),
 			'info'      => (bool) ( $opts['lightbox_data'] ?? false ),
@@ -303,6 +305,7 @@ final class Plugin extends Framework\Plugin {
 				'tones' => array(),
 				'own_css' => '',
 				'layouts' => array(),
+				'password' => '',
 			),
 			'options'     => fn() => self::all_options(),
 		);
@@ -368,8 +371,8 @@ final class Plugin extends Framework\Plugin {
 			array( 'key' => 'row_height_mobile', 'type' => 'range', 'nullable' => true, 'label' => __( 'Row height (phone)', 'taselo-gallery' ), 'panel' => $size, 'min' => 80, 'max' => 360, 'step' => 10, 'unit' => 'px', 'default' => null, 'show_if' => $rows ),
 			array( 'key' => 'ratio', 'type' => 'select', 'label' => __( 'Image shape', 'taselo-gallery' ), 'panel' => $size, 'choices' => self::ratios(), 'default' => '1', 'show_if' => $shape ),
 			array( 'key' => 'fit', 'type' => 'segmented', 'label' => __( 'Photos in the tiles', 'taselo-gallery' ), 'panel' => $size, 'choices' => array( 'cover' => __( 'Cut to fill the tile', 'taselo-gallery' ), 'contain' => __( 'Show the whole photo', 'taselo-gallery' ) ), 'default' => 'cover', 'help' => __( 'With the whole photo, the important point does nothing.', 'taselo-gallery' ), 'show_if' => $all( $shape, array( 'ratio', array( '!original' ) ) ) ),
-			array( 'key' => 'gap', 'type' => 'range', 'label' => __( 'Space between the photos', 'taselo-gallery' ), 'panel' => $size, 'min' => 0, 'max' => 48, 'unit' => 'px', 'default' => 12, 'show_if' => $not( 'no_gap' ) ),
-			array( 'key' => 'gap_mobile', 'type' => 'range', 'nullable' => true, 'label' => __( 'Space between the photos (phone)', 'taselo-gallery' ), 'panel' => $size, 'min' => 0, 'max' => 48, 'unit' => 'px', 'default' => null, 'show_if' => $not( 'no_gap' ) ),
+			array( 'key' => 'gap', 'type' => 'range', 'label' => __( 'Space between the items', 'taselo-gallery' ), 'panel' => $size, 'min' => 0, 'max' => 48, 'unit' => 'px', 'default' => 12, 'show_if' => $not( 'no_gap' ) ),
+			array( 'key' => 'gap_mobile', 'type' => 'range', 'nullable' => true, 'label' => __( 'Space between the items (phone)', 'taselo-gallery' ), 'panel' => $size, 'min' => 0, 'max' => 48, 'unit' => 'px', 'default' => null, 'show_if' => $not( 'no_gap' ) ),
 			array( 'key' => 'autoplay', 'type' => 'toggle', 'label' => __( 'Move by itself', 'taselo-gallery' ), 'panel' => $size, 'default' => false, 'show_if' => $moves ),
 			array( 'key' => 'autoplay_seconds', 'type' => 'range', 'label' => __( 'Seconds per step', 'taselo-gallery' ), 'panel' => $size, 'min' => 2, 'max' => 12, 'unit' => 's', 'default' => 5, 'show_if' => $autos ),
 			array( 'key' => 'direction', 'type' => 'segmented', 'label' => __( 'Direction', 'taselo-gallery' ), 'panel' => $size, 'choices' => is_rtl() ? array( 'next' => $right, 'back' => $left ) : array( 'next' => $left, 'back' => $right ), 'default' => 'next', 'show_if' => $autos ),
@@ -445,6 +448,7 @@ final class Plugin extends Framework\Plugin {
 				array_keys( self::networks() ),
 				self::networks()
 			),
+			array( 'key' => 'lightbox_download', 'type' => 'toggle', 'label' => __( 'Download button', 'taselo-gallery' ), 'help' => __( 'Visitors save the photo, at its largest size.', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => false, 'show_if' => $open ),
 			array( 'key' => 'lightbox_captions', 'type' => 'toggle', 'label' => __( 'Captions', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => true, 'show_if' => $open ),
 			array( 'key' => 'lightbox_data', 'type' => 'toggle', 'label' => __( 'Camera data', 'taselo-gallery' ), 'help' => __( 'Camera, lens, focal length, aperture, exposure time and ISO, when the file has them. Never the place.', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => false, 'show_if' => $open ),
 			array( 'key' => 'lightbox_ambient', 'type' => 'toggle', 'label' => __( 'Blurred photo in the background', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => true, 'show_if' => $open ),
@@ -458,7 +462,8 @@ final class Plugin extends Framework\Plugin {
 			array( 'key' => 'order', 'type' => 'select', 'label' => __( 'Order', 'taselo-gallery' ), 'panel' => $show, 'choices' => array( 'manual' => __( 'As arranged', 'taselo-gallery' ), 'reverse' => __( 'Reversed', 'taselo-gallery' ), 'newest' => __( 'Newest first', 'taselo-gallery' ), 'oldest' => __( 'Oldest first', 'taselo-gallery' ), 'title' => __( 'By title', 'taselo-gallery' ), 'filename' => __( 'By file name', 'taselo-gallery' ), 'random' => __( 'Random', 'taselo-gallery' ) ), 'default' => 'manual' ),
 			array( 'key' => 'cover_only', 'type' => 'toggle', 'label' => __( 'Show only one cover', 'taselo-gallery' ), 'panel' => $show, 'default' => false, 'help' => __( 'The page shows one photo. With Open photos in the lightbox on, a click on it opens the whole gallery.', 'taselo-gallery' ), 'show_if' => array( '_kind', array( 'photos' ) ) ),
 			array( 'key' => 'limit', 'type' => 'range', 'label' => __( 'Show first', 'taselo-gallery' ), 'panel' => $show, 'min' => 0, 'max' => 120, 'default' => 0, 'help' => __( 'With 0 every photo is shown. Galleries with more than 200 are loaded in parts.', 'taselo-gallery' ), 'show_if' => $some ),
-			array( 'key' => 'more_label', 'type' => 'text', 'label' => __( 'Text of the button', 'taselo-gallery' ), 'panel' => $show, 'default' => '', 'placeholder' => __( 'Show more ({n})', 'taselo-gallery' ), 'help' => __( 'Write {n} where you want the number of photos left. For example: More photos: {n}', 'taselo-gallery' ), 'show_if' => $parts ),
+			array( 'key' => 'paging', 'style' => false, 'type' => 'select', 'label' => __( 'How to see the others', 'taselo-gallery' ), 'panel' => $show, 'choices' => array( 'button' => __( 'With a button', 'taselo-gallery' ), 'numbers' => __( 'With page numbers', 'taselo-gallery' ) ), 'default' => 'button', 'show_if' => $parts ),
+			array( 'key' => 'more_label', 'type' => 'text', 'label' => __( 'Text of the button', 'taselo-gallery' ), 'panel' => $show, 'default' => '', 'placeholder' => __( 'Show more ({n})', 'taselo-gallery' ), 'help' => __( 'Write {n} where you want the number of photos left. For example: More photos: {n}', 'taselo-gallery' ), 'show_if' => $all( $parts, array( 'paging', array( 'button' ) ) ) ),
 		);
 		/** The panels and the rules, for the options that an add-on puts among these. */
 		$list = Layouts::options( $list, compact( 'size', 'not', 'all' ) ); // each layout's own (layouts/<key>/layout.php: options)
@@ -660,6 +665,7 @@ final class Plugin extends Framework\Plugin {
 				'albums' => $albums,
 				'entries' => $entries,
 				'cover' => $is_image( absint( $data['cover'] ?? 0 ) ) ? absint( $data['cover'] ) : 0,
+				'password' => Lock::clean( $data['password'] ?? '' ),
 			)
 		);
 		/** What an add-on knows how to clean: known = the keys of the photos (i7), videos (vabc) and texts. */
@@ -986,6 +992,7 @@ final class Plugin extends Framework\Plugin {
 	public function visitor_strings(): array {
 		return (array) apply_filters( 'taselo_gallery_visitor_strings', array(
 			'Share this photo'   => __( 'Share this photo', 'taselo-gallery' ),
+			'Download'           => __( 'Download', 'taselo-gallery' ),
 			'Copy the link'      => __( 'Copy the link', 'taselo-gallery' ),
 			'Email'              => __( 'Email', 'taselo-gallery' ),
 			'(opens in a new tab)' => __( '(opens in a new tab)', 'taselo-gallery' ),
@@ -1027,7 +1034,11 @@ final class Plugin extends Framework\Plugin {
 	 * What a visitor may read of a gallery from outside the page: only what the page itself shows.
 	 * Photos, videos and texts that are hidden are not in it, nor the lists that name them.
 	 */
-	public function public_data( array $data ): array {
+	public function public_data( array $data, string $id = '' ): array {
+		if ( ! Lock::open( $id, $data ) ) {
+			$data = Items::only( $data, static fn(): bool => false ); // behind its password
+		}
+		unset( $data['password'] );
 		$shown = $this->shown_keys( $data );
 		$in    = static fn( string $key ): bool => in_array( $key, $shown, true );
 		$data  = Items::only( $data, $in );
@@ -1046,6 +1057,7 @@ final class Plugin extends Framework\Plugin {
 		( new Elementor( $this ) )->register();
 		Builders::register();
 		( new Import( $this ) )->register();
+		( new Transfer( $this ) )->register();
 		( new Sitemaps( $this ) )->register();
 		Uses::register();
 		( new Everywhere( $this ) )->register();
@@ -1055,7 +1067,8 @@ final class Plugin extends Framework\Plugin {
 		Layouts::register();
 		Languages::register();
 		add_filter( 'taselo_gallery_edit_button', array( $this, 'edit_button' ), 10, 2 );
-		add_filter( 'taselo_gallery_public_data', array( $this, 'public_data' ) );
+		add_filter( 'taselo_gallery_public_data', array( $this, 'public_data' ), 10, 2 );
+		Lock::register();
 		add_action(
 			'init',
 			function (): void {
@@ -1087,6 +1100,8 @@ final class Plugin extends Framework\Plugin {
 		return (array) apply_filters( 'taselo_gallery_amount_texts', array(
 			'The first photos, and how many each click adds.' => __( 'The first photos, and how many each click adds.', 'taselo-gallery' ),
 			'With 0, the photos are loaded 60 at a time.' => __( 'With 0, the photos are loaded 60 at a time.', 'taselo-gallery' ),
+			'Photos on each page.' => __( 'Photos on each page.', 'taselo-gallery' ),
+			'With 0, each page has 60 photos.' => __( 'With 0, each page has 60 photos.', 'taselo-gallery' ),
 		) );
 	}
 
@@ -1291,6 +1306,9 @@ final class Plugin extends Framework\Plugin {
 	 */
 	public function part( string $id, array $attributes, int $from, array $tags, int $seed ): array {
 		$data   = (array) apply_filters( 'taselo_gallery_view_data', $this->store()->data( $id ), $id );
+		if ( ! Lock::open( $id, $data ) ) {
+			return array( 'html' => '', 'total' => 0, 'next' => 0, 'label' => '' );
+		}
 		return $this->part_of( $data, Framework\Options::resolve( $this->options(), $attributes, $this->base( $data, $attributes ) ), $from, $tags, $seed );
 	}
 
@@ -1467,15 +1485,15 @@ final class Plugin extends Framework\Plugin {
 		return self::is( $opts['layout'], 'lead' ) ? array_replace( $opts, array( 'layout' => 'justified' ) ) : $opts;
 	}
 
-	/** A folder in a page: the photos of its galleries, one gallery after the other. */
+	/** The photos of the galleries of an album, one gallery after the other (for a search among them). */
 	private function together( array $data ): array {
 		$names = $this->store()->collections();
 		$out   = array( 'items' => array(), 'own_css' => (string) ( $data['own_css'] ?? '' ), '_lang' => (string) ( $data['_lang'] ?? '' ) );
 		$taken = array();
 		foreach ( (array) ( $data['albums'] ?? array() ) as $id ) {
 			$one = isset( $names[ $id ] ) ? $this->store()->data( (string) $id ) : array();
-			if ( ! $one || 'album' === ( $one['kind'] ?? '' ) ) {
-				continue;
+			if ( ! $one || 'album' === ( $one['kind'] ?? '' ) || ! Lock::open( (string) $id, $one ) ) {
+				continue; // a gallery behind its password is not searched either
 			}
 			/** A gallery inside another one, in the language of the page. */
 			$one = (array) apply_filters( 'taselo_gallery_in_language', $one, (string) $id );
@@ -1492,13 +1510,37 @@ final class Plugin extends Framework\Plugin {
 		return $out;
 	}
 
-	/** @param array<string, mixed> $data As saved, not exported. */
+	/**
+	 * The gallery, or the form for its password in its place.
+	 *
+	 * @param array<string, mixed> $data As saved, not exported.
+	 */
 	public function render_html( array $data, array $opts = array() ): string {
+		$id = (string) ( $opts['_collection'] ?? '' );
+		if ( ! empty( $opts['_panel'] ) || ! Lock::has( $data ) ) {
+			return $this->drawn( $data, $opts );
+		}
+		if ( ! Lock::open( $id, $data ) ) {
+			return Lock::form( $id, $opts );
+		}
+		// Where the page comes back to once the password is written; and a word for who sees it without one.
+		return ( empty( $opts['_anchor'] ) ? '<span id="tslg-' . esc_attr( $id ) . '"></span>' : '' ) . ( current_user_can( $this->capability() ) ? Lock::note() : '' ) . $this->drawn( $data, $opts );
+	}
+
+	/** @param array<string, mixed> $data As saved, not exported. */
+	private function drawn( array $data, array $opts ): string {
 		$this->widest = '';
 		if ( 'album' === ( $data['kind'] ?? '' ) ) {
 			$html = apply_filters( 'taselo_gallery_album', null, $data, $opts, $this );
 			if ( is_string( $html ) ) {
 				return $html;
+			}
+			/**
+			 * An album shows a cover for each gallery; an add-on may want all their photos together instead
+			 * (a search among them).
+			 */
+			if ( ! apply_filters( 'taselo_gallery_together', false, $data, $opts ) ) {
+				return Album::html( $this, (array) ( $data['albums'] ?? array() ), array_replace( $opts, array( '_css' => (string) ( $data['own_css'] ?? '' ) ) ), (array) ( $data['entries'] ?? array() ) );
 			}
 			$data = $this->together( $data );
 			$opts = array_replace( $opts, array( 'cover_only' => false, 'limit' => 0, '_all' => true ) );
@@ -1523,8 +1565,8 @@ final class Plugin extends Framework\Plugin {
 		// Captions below the photos change the tiles' height, so those galleries flow freely.
 		$sideways = self::is( $layout, 'sideways' );
 		$placed   = self::is_placed( $opts );
-		/** How the rest of a large gallery is reached: a button, or what an add-on draws. */
-		$mode     = (string) apply_filters( 'taselo_gallery_paging', 'button', $opts );
+		/** How the rest of a large gallery is reached: a button, page numbers, or what an add-on draws. */
+		$mode     = (string) apply_filters( 'taselo_gallery_paging', (string) $opts['paging'], $opts );
 		$paged    = ! $sideways && empty( $opts['_all'] ) && $total > $per && ( $total > self::MANY || ( (int) $opts['limit'] && 'button' !== $mode ) );
 		self::files( $data, $opts );
 		$bar    = $opts['filters'] ? $this->filter_bar( (array) ( $data['categories'] ?? array() ), (array) ( $data['tagged'] ?? array() ), $keys, $opts ) : '';
@@ -1545,7 +1587,7 @@ final class Plugin extends Framework\Plugin {
 			$page  = min( $page, (int) ceil( $total / $per ) );
 			$from  = ( $page - 1 ) * $per;
 			$body  = $this->tile_list( $this->load( $data, self::cut( $keys, $from, $per ), $opts ), $from ? self::after( $opts ) : $opts, $placed, $from, $total )
-				. $this->pages( $opts, $total, $per, $page, $param );
+				. $this->pages( $opts, $total, $per, $page, $param, $mode );
 			$attr  = ' data-paged="' . esc_attr(
 				(string) wp_json_encode(
 					array(
@@ -1610,16 +1652,37 @@ final class Plugin extends Framework\Plugin {
 	}
 
 	/** Real links to the other parts: without JavaScript they open a page of their own. */
-	private function pages( array $opts, int $total, int $per, int $page, string $param ): string {
+	private function pages( array $opts, int $total, int $per, int $page, string $param, string $mode ): string {
 		$last = (int) ceil( $total / $per );
 		$url  = static fn( int $n ) => esc_url( $n > 1 || $opts['cover_only'] ? add_query_arg( $param, $n ) : remove_query_arg( $param ) );
 		$own  = apply_filters( 'taselo_gallery_pages', null, $opts, $page, $last, $url );
 		if ( is_string( $own ) ) {
 			return $own;
 		}
+		if ( 'numbers' === $mode && ! self::is( (string) $opts['layout'], 'drawn' ) ) { // the endless ones of an add-on have no pages
+			return self::numbers( $page, $last, $url );
+		}
 		return $page < $last
 				? '<p class="tsl-gal__pages"><a class="tsl-gal__more-btn" data-next href="' . $url( $page + 1 ) . '">' . esc_html( $this->more_label( $opts, $total - $page * $per ) ) . '</a></p>'
 				: '';
+	}
+
+	/** Page numbers: the first, the last, and those around this one. */
+	private static function numbers( int $page, int $last, callable $url ): string {
+		$out  = '';
+		$prev = 0;
+		foreach ( array_unique( array_filter( array( 1, $page - 1, $page, $page + 1, $last ), static fn( $n ) => $n >= 1 && $n <= $last ) ) as $n ) {
+			$out .= $prev && $n > $prev + 1 ? '<span aria-hidden="true">…</span>' : '';
+			$out .= sprintf(
+				'<a class="tsl-gal__page" href="%1$s" data-page="%2$d"%3$s><span class="screen-reader-text">%4$s </span>%2$d</a>',
+				$url( $n ),
+				$n,
+				$n === $page ? ' aria-current="page"' : '',
+				esc_html__( 'Page', 'taselo-gallery' )
+			);
+			$prev = $n;
+		}
+		return '<nav class="tsl-gal__pages" aria-label="' . esc_attr__( 'Pages of the gallery', 'taselo-gallery' ) . '">' . $out . '</nav>';
 	}
 
 	/**
@@ -1921,7 +1984,7 @@ final class Plugin extends Framework\Plugin {
 				$style .= ';' . Layout::tile_css( $layout, $i );
 			}
 			$sizes = $placed ? Layout::img_sizes( $layout, $i, $tile['ratio'], self::whole( $opts ) ) : $flow;
-			$own   = apply_filters( 'taselo_gallery_tile', null, $tile, $opts, $style, $sizes, $first + $i );
+			$own   = isset( $tile['cover'] ) ? Album::cover_tile( $tile, $opts, $style, $sizes, $first + $i ) : apply_filters( 'taselo_gallery_tile', null, $tile, $opts, $style, $sizes, $first + $i );
 			if ( is_string( $own ) ) {
 				$html .= $own;
 				continue;

@@ -613,7 +613,7 @@ final class Abilities {
 		if ( $photos ) {
 			$data = $this->data( $id );
 			if ( 'album' === $data['kind'] ) {
-				return new WP_Error( 'taselo_folder', __( 'This is a folder of galleries: photos go in one of its galleries.', 'taselo-gallery' ) );
+				return new WP_Error( 'taselo_folder', __( 'This is an album of galleries: photos go in one of its galleries.', 'taselo-gallery' ) );
 			}
 			if ( Plugin::fills_itself( $data ) ) {
 				return new WP_Error( 'taselo_fills_itself', __( 'The photos of this gallery are not chosen by hand.', 'taselo-gallery' ) );

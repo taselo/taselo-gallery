@@ -639,7 +639,7 @@ final class Editor {
 		$name  = sanitize_text_field( (string) $request->get_param( 'name' ) );
 		$album = 'album' === $request->get_param( 'kind' );
 		$from  = $request->get_param( 'data' );
-		$name  = '' !== $name ? $name : ( $album ? __( 'New folder', 'taselo-gallery' ) : __( 'New gallery', 'taselo-gallery' ) );
+		$name  = '' !== $name ? $name : ( $album ? __( 'New album', 'taselo-gallery' ) : __( 'New gallery', 'taselo-gallery' ) );
 		$id    = $album ? $this->fresh( $name ) : $this->begin( $name );
 		if ( $album ) {
 			$data = array_replace( $store->data( $id ), array( 'kind' => 'album', 'albums' => (array) $request->get_param( 'albums' ) ) );
@@ -806,10 +806,13 @@ final class Editor {
 						__( 'Make one photo larger by dragging it', 'taselo-gallery' ),
 						__( 'Five photo colours and five effects', 'taselo-gallery' ),
 						__( 'Your video and audio files, and YouTube, Vimeo, Dailymotion and TikTok videos', 'taselo-gallery' ),
-						__( 'Categories and “Show more”', 'taselo-gallery' ),
+						__( 'Categories, “Show more” and page numbers', 'taselo-gallery' ),
 						__( 'Hidden photos: in the gallery, not on the site', 'taselo-gallery' ),
-						__( 'Folders, drafts, undo and trash', 'taselo-gallery' ),
-						__( 'Import from other gallery plugins', 'taselo-gallery' ),
+						__( 'Albums: a cover for each gallery, on the page', 'taselo-gallery' ),
+						__( 'Galleries with a password', 'taselo-gallery' ),
+						__( 'Export galleries to a file, and import them on another site', 'taselo-gallery' ),
+						__( 'Drafts, undo and trash', 'taselo-gallery' ),
+						__( 'WordPress galleries, and those of other gallery plugins, become Taselo galleries', 'taselo-gallery' ),
 						__( 'Elementor galleries become Taselo galleries with one click', 'taselo-gallery' ),
 						__( 'A module for Divi and an element for Bricks', 'taselo-gallery' ),
 						__( 'Sites in more than one language, with WPML or Polylang', 'taselo-gallery' ),
@@ -1166,6 +1169,10 @@ final class Editor {
 			'Draft saved'                  => __( 'Draft saved', 'taselo-gallery' ),
 			'Publish'                      => __( 'Publish', 'taselo-gallery' ),
 			'Publish every change by itself' => __( 'Publish every change by itself', 'taselo-gallery' ),
+			'Password'                     => __( 'Password', 'taselo-gallery' ),
+			'Visitors write it to see the photos.' => __( 'Visitors write it to see the photos.', 'taselo-gallery' ),
+			'Visitors write it to see the galleries of this album.' => __( 'Visitors write it to see the galleries of this album.', 'taselo-gallery' ),
+			'Empty: everyone sees them. You always see them, because you can change the gallery. It is not in the sitemaps.' => __( 'Empty: everyone sees them. You always see them, because you can change the gallery. It is not in the sitemaps.', 'taselo-gallery' ),
 			'Off: your site changes only when you choose Publish.' => __( 'Off: your site changes only when you choose Publish.', 'taselo-gallery' ),
 			'Back to the published version' => __( 'Back to the published version', 'taselo-gallery' ),
 			'The changes since the last Publish will be lost.' => __( 'The changes since the last Publish will be lost.', 'taselo-gallery' ),
@@ -1374,7 +1381,6 @@ final class Editor {
 			'Other gallery plugins have galleries on this site.' => __( 'Other gallery plugins have galleries on this site.', 'taselo-gallery' ),
 			/* translators: %s: name of another gallery plugin */
 			'%s has galleries on this site.' => __( '%s has galleries on this site.', 'taselo-gallery' ),
-			'Size and categories' => __( 'Size and categories', 'taselo-gallery' ),
 			'This choice does not suit this layout, so the page shows the first one. Your choice is kept for the other layouts.' => __( 'This choice does not suit this layout, so the page shows the first one. Your choice is kept for the other layouts.', 'taselo-gallery' ),
 			'This effect does not suit this layout, so it shows none here. Your choice is kept for the other layouts.' => __( 'This effect does not suit this layout, so it shows none here. Your choice is kept for the other layouts.', 'taselo-gallery' ),
 			'This layout has no tiles to hover over, so it shows no effect. Your choice is kept for the other layouts.' => __( 'This layout has no tiles to hover over, so it shows no effect. Your choice is kept for the other layouts.', 'taselo-gallery' ),
@@ -1415,7 +1421,7 @@ final class Editor {
 			'This text may be hard to read on this background.' => __( 'This text may be hard to read on this background.', 'taselo-gallery' ),
 			'Add photos'                   => __( 'Add photos', 'taselo-gallery' ),
 			'Choose the photos'            => __( 'Choose the photos', 'taselo-gallery' ),
-			'New album' => __( 'New folder', 'taselo-gallery' ),
+			'New album' => __( 'New album', 'taselo-gallery' ),
 			/* translators: %d: how many */
 			'Galleries: %d' => __( 'Galleries: %d', 'taselo-gallery' ),
 			'Not published yet' => __( 'Not published yet', 'taselo-gallery' ),
@@ -1439,25 +1445,25 @@ final class Editor {
 			/* translators: 1: gallery, 2: its position, 3: how many there are */
 			'%1$s: %2$d of %3$d' => __( '%1$s: %2$d of %3$d', 'taselo-gallery' ),
 			/* translators: %s: name of a gallery */
-			'%s is no longer in this album.' => __( '%s is no longer in this folder.', 'taselo-gallery' ),
+			'%s is no longer in this album.' => __( '%s is no longer in this album.', 'taselo-gallery' ),
 			'Add galleries' => __( 'Add galleries', 'taselo-gallery' ),
-			'Photos go in a gallery. Open one of this album, or create a new one.' => __( 'Photos go in a gallery. Open one of this folder, or create a new one.', 'taselo-gallery' ),
-			'Brings galleries together' => __( 'Keeps galleries in order', 'taselo-gallery' ),
+			'Photos go in a gallery. Open one of this album, or create a new one.' => __( 'Photos go in a gallery. Open one of this album, or create a new one.', 'taselo-gallery' ),
+			'Brings galleries together' => __( 'Brings galleries together', 'taselo-gallery' ),
 			'Photos, videos and audio' => __( 'Photos, videos and audio', 'taselo-gallery' ),
-			'An album brings several galleries together: add them, or create a new one here. To show just a few photos, one gallery is enough.' => __( 'A folder keeps several galleries together here, in the panel: add them, or create a new one.', 'taselo-gallery' ),
+			'An album brings several galleries together: add them, or create a new one here. To show just a few photos, one gallery is enough.' => __( 'An album brings several galleries together: add them, or create a new one here. To show just a few photos, one gallery is enough.', 'taselo-gallery' ),
 			'Select something first.' => __( 'Select something first.', 'taselo-gallery' ),
 			'Select none' => __( 'Select none', 'taselo-gallery' ),
-			'Add to an album' => __( 'Add to a folder', 'taselo-gallery' ),
+			'Add to an album' => __( 'Add to an album', 'taselo-gallery' ),
 			/* translators: %d: how many */
 			'Galleries added: %d' => __( 'Galleries added: %d', 'taselo-gallery' ),
 			/* translators: %d: how many */
-			'Galleries taken out of the album: %d' => __( 'Galleries taken out of the folder: %d', 'taselo-gallery' ),
+			'Galleries taken out of the album: %d' => __( 'Galleries taken out of the album: %d', 'taselo-gallery' ),
 			/* translators: %d: how many */
 			'In the trash: %d. Blocks that show them now show nothing.' => __( 'In the trash: %d. Blocks that show them now show nothing.', 'taselo-gallery' ),
 			/* translators: %d: how many */
 			'Brought back: %d' => __( 'Brought back: %d', 'taselo-gallery' ),
 			/* translators: %d: how many */
-			'Delete for good? This cannot be undone. Galleries and albums: %d' => __( 'Delete for good? This cannot be undone. Galleries and folders: %d', 'taselo-gallery' ),
+			'Delete for good? This cannot be undone. Galleries and albums: %d' => __( 'Delete for good? This cannot be undone. Galleries and albums: %d', 'taselo-gallery' ),
 			'This HEIC photo could not be turned into JPEG, neither here nor by the site, and most browsers cannot show it. Open this panel in another browser, or export the photo as JPEG.' => __( 'This HEIC photo could not be turned into JPEG, neither here nor by the site, and most browsers cannot show it. Open this panel in another browser, or export the photo as JPEG.', 'taselo-gallery' ),
 			'This gallery has been deleted.' => __( 'This gallery has been deleted.', 'taselo-gallery' ),
 			'Back to the galleries' => __( 'Back to the galleries', 'taselo-gallery' ),
@@ -1479,9 +1485,20 @@ final class Editor {
 			'Import stopped' => __( 'Import stopped', 'taselo-gallery' ),
 			'What has arrived stays. Start the import again to go on from there.' => __( 'What has arrived stays. Start the import again to go on from there.', 'taselo-gallery' ),
 			/* translators: 1: number of galleries, 2: number of photos, 3: number of albums. */
-			'Galleries: %1$d. Photos: %2$d. Albums: %3$d.' => __( 'Galleries: %1$d. Photos: %2$d. Folders: %3$d.', 'taselo-gallery' ),
+			'Galleries: %1$d. Photos: %2$d. Albums: %3$d.' => __( 'Galleries: %1$d. Photos: %2$d. Albums: %3$d.', 'taselo-gallery' ),
 			/* translators: %d: number of photos. */
 			'Photos not imported: %d' => __( 'Photos not imported: %d', 'taselo-gallery' ),
+			'Export'                       => __( 'Export', 'taselo-gallery' ),
+			'Galleries from another site'  => __( 'Galleries from another site', 'taselo-gallery' ),
+			'Import galleries from a file' => __( 'Import galleries from a file', 'taselo-gallery' ),
+			'This is not a file of Taselo Gallery. Export it again from the other site.' => __( 'This is not a file of Taselo Gallery. Export it again from the other site.', 'taselo-gallery' ),
+			/* translators: %d: number of galleries and albums. */
+			'Exported: %d. On the other site, choose Import galleries from a file on the page of the galleries.' => __( 'Exported: %d. On the other site, choose Import galleries from a file on the page of the galleries.', 'taselo-gallery' ),
+			'The photos are copied to your media library from the other site, which must be online. A photo that is here already is not copied again.' => __( 'The photos are copied to your media library from the other site, which must be online. A photo that is here already is not copied again.', 'taselo-gallery' ),
+			'Copying the photos…'          => __( 'Copying the photos…', 'taselo-gallery' ),
+			'Making the galleries…'        => __( 'Making the galleries…', 'taselo-gallery' ),
+			'The photos that have arrived stay in your media library. Import the file again to go on: they are not copied twice.' => __( 'The photos that have arrived stay in your media library. Import the file again to go on: they are not copied twice.', 'taselo-gallery' ),
+			'The galleries are published. Put them in your pages with the block or the shortcode.' => __( 'The galleries are published. Put them in your pages with the block or the shortcode.', 'taselo-gallery' ),
 			/* translators: %d: number of photos. */
 			'Hidden photos, kept hidden: %d' => __( 'Hidden photos, kept hidden: %d', 'taselo-gallery' ),
 			/* translators: 1: name of a plugin, 2: "the pages with its shortcodes" or "the pages with its shortcodes and blocks". */
@@ -1494,7 +1511,7 @@ final class Editor {
 			'Not imported' => __( 'Not imported', 'taselo-gallery' ),
 			/* translators: %d: number of videos and audio files. */
 			'Videos and audio: %d' => __( 'Videos and audio: %d', 'taselo-gallery' ),
-			'This album is empty'          => __( 'This folder is empty', 'taselo-gallery' ),
+			'This album is empty'          => __( 'This album is empty', 'taselo-gallery' ),
 			'Drop photos and videos here'  => __( 'Drop photos here', 'taselo-gallery' ),
 			/* translators: 1: photos uploaded so far, 2: how many photos there are. */
 			'Uploading %1$d of %2$d'       => __( 'Uploading %1$d of %2$d', 'taselo-gallery' ),
@@ -1502,6 +1519,7 @@ final class Editor {
 			'%s could not be uploaded.'    => __( '%s could not be uploaded.', 'taselo-gallery' ),
 			'Nothing to show yet'          => __( 'Nothing to show yet', 'taselo-gallery' ),
 			'Everything in it is hidden from the site.' => __( 'Everything in it is hidden from the site.', 'taselo-gallery' ),
+			'It fills itself, and finds nothing to show yet.' => __( 'It fills itself, and finds nothing to show yet.', 'taselo-gallery' ),
 			'This layout does not show texts: add photos, or choose another layout.' => __( 'This layout does not show texts: add photos, or choose another layout.', 'taselo-gallery' ),
 			'Add photos, videos or texts in Items to see it here.' => __( 'Add photos, videos or texts in Items to see it here.', 'taselo-gallery' ),
 			'Go to Items'                  => __( 'Go to Items', 'taselo-gallery' ),
@@ -1541,7 +1559,7 @@ final class Editor {
 			'Remove from the gallery'      => __( 'Remove from the gallery', 'taselo-gallery' ),
 			'Photo removed. You can undo it.' => __( 'Photo removed. You can undo it.', 'taselo-gallery' ),
 			'Cover'                        => __( 'Cover', 'taselo-gallery' ),
-			'Album'                        => __( 'Folder', 'taselo-gallery' ),
+			'Album'                        => __( 'Album', 'taselo-gallery' ),
 			/* translators: %d: number of photos. */
 			'Photos: %d'                   => __( 'Photos: %d', 'taselo-gallery' ),
 			/* translators: %d: number of items (photos, videos, texts…). */
@@ -1631,6 +1649,12 @@ final class Editor {
 			'Show' => __( 'Show', 'taselo-gallery' ),
 			'No photo matches.' => __( 'No photo matches.', 'taselo-gallery' ),
 			'Moved' => __( 'Moved', 'taselo-gallery' ),
+			'Category' => __( 'Category', 'taselo-gallery' ),
+			'Without a category' => __( 'Without a category', 'taselo-gallery' ),
+			'Drag items here.' => __( 'Drag items here.', 'taselo-gallery' ),
+			'Drag items here to start a new one, or click.' => __( 'Drag items here to start a new one, or click.', 'taselo-gallery' ),
+			'Drag the items where they go; with Alt held they stay where they were too.' => __( 'Drag the items where they go; with Alt held they stay where they were too.', 'taselo-gallery' ),
+			'Its items stay in the gallery.' => __( 'Its items stay in the gallery.', 'taselo-gallery' ),
 			'Left' => __( 'Left', 'taselo-gallery' ),
 			'Right' => __( 'Right', 'taselo-gallery' ),
 			'Top' => __( 'Top', 'taselo-gallery' ),
@@ -1654,36 +1678,38 @@ final class Editor {
 			/* translators: names of a gallery and an album */
 			'%1$s is now in %2$s.' => __( '%1$s is now in %2$s.', 'taselo-gallery' ),
 			/* translators: %s: name of a gallery */
-			'%s is already in this album.' => __( '%s is already in this folder.', 'taselo-gallery' ),
+			'%s is already in this album.' => __( '%s is already in this album.', 'taselo-gallery' ),
 			/* translators: %s: name of a gallery */
-			'Albums of %s' => __( 'Folders of %s', 'taselo-gallery' ),
-			'Albums…' => __( 'Folders…', 'taselo-gallery' ),
+			'Albums of %s' => __( 'Albums of %s', 'taselo-gallery' ),
+			'Albums…' => __( 'Albums…', 'taselo-gallery' ),
 			'Automatic cover' => __( 'Automatic cover', 'taselo-gallery' ),
 			'Change the cover' => __( 'Change the cover', 'taselo-gallery' ),
 			'Create a gallery first.' => __( 'Create a gallery first.', 'taselo-gallery' ),
 			'Create your first gallery: photos, videos and audio together.' => __( 'Create your first gallery: photos, videos and audio together.', 'taselo-gallery' ),
 			'Drag the cards to change their order, or onto “Galleries” to take them out.' => __( 'Drag the cards to change their order, or onto “Galleries” to take them out.', 'taselo-gallery' ),
-			'Drag the cards to change their order. Drop a gallery onto an album to put it inside.' => __( 'Drag the cards to change their order. Drop a gallery onto a folder to put it inside.', 'taselo-gallery' ),
+			'Drag the cards to change their order. Drop a gallery onto an album to put it inside.' => __( 'Drag the cards to change their order. Drop a gallery onto an album to put it inside.', 'taselo-gallery' ),
 			'Hold Alt and press the arrow keys to move it.' => __( 'Hold Alt and press the arrow keys to move it.', 'taselo-gallery' ),
-			'Design of the album' => __( 'Design of the folder', 'taselo-gallery' ),
-			'Name and cover in this album' => __( 'Name and cover in this folder', 'taselo-gallery' ),
+			'Design of the album' => __( 'Design of the album', 'taselo-gallery' ),
+			'Name and cover in this album' => __( 'Name and cover in this album', 'taselo-gallery' ),
 			'No galleries yet' => __( 'No galleries yet', 'taselo-gallery' ),
 			'Open' => __( 'Open', 'taselo-gallery' ),
 			'Save' => __( 'Save', 'taselo-gallery' ),
-			'Take out of the album' => __( 'Take out of the folder', 'taselo-gallery' ),
+			'Take out of the album' => __( 'Take out of the album', 'taselo-gallery' ),
 			/* translators: %s: name of a gallery */
-			'The albums of %s have been changed.' => __( 'The folders of %s have been changed.', 'taselo-gallery' ),
+			'The albums of %s have been changed.' => __( 'The albums of %s have been changed.', 'taselo-gallery' ),
 			'The first photos, and how many each click adds.' => __( 'The first photos, and how many each click adds.', 'taselo-gallery' ),
 			/* translators: %s: name of a gallery */
 			'The galleries of %s have been changed.' => __( 'The galleries of %s have been changed.', 'taselo-gallery' ),
-			'There are no albums yet.' => __( 'There are no folders yet.', 'taselo-gallery' ),
+			'There are no albums yet.' => __( 'There are no albums yet.', 'taselo-gallery' ),
 			'What you arrange here is on your site at once.' => __( 'What you arrange here is on your site at once.', 'taselo-gallery' ),
 			'With 0, the photos are loaded 60 at a time.' => __( 'With 0, the photos are loaded 60 at a time.', 'taselo-gallery' ),
+			'Photos on each page.' => __( 'Photos on each page.', 'taselo-gallery' ),
+			'With 0, each page has 60 photos.' => __( 'With 0, each page has 60 photos.', 'taselo-gallery' ),
 			/* translators: %d: how many */
 			'%d found' => __( '%d found', 'taselo-gallery' ),
 			/* translators: 1: how many are selected, 2: how many of them are not on the screen */
 			'%1$d selected, %2$d of them not shown now' => __( '%1$d selected, %2$d of them not shown now', 'taselo-gallery' ),
-			'Albums' => __( 'Folders', 'taselo-gallery' ),
+			'Albums' => __( 'Albums', 'taselo-gallery' ),
 			'All' => __( 'All', 'taselo-gallery' ),
 			'Clear the search' => __( 'Clear the search', 'taselo-gallery' ),
 			/* translators: %s: name of another setting */
@@ -1691,15 +1717,29 @@ final class Editor {
 			'Find a setting' => __( 'Find a setting', 'taselo-gallery' ),
 			'Name' => __( 'Name', 'taselo-gallery' ),
 			'Newest changed' => __( 'Newest changed', 'taselo-gallery' ),
-			'No gallery or album has this name.' => __( 'No gallery or folder has this name.', 'taselo-gallery' ),
+			'No gallery or album has this name.' => __( 'No gallery or album has this name.', 'taselo-gallery' ),
 			'No setting found.' => __( 'No setting found.', 'taselo-gallery' ),
 			'Not with the layout in use' => __( 'Not with the layout in use', 'taselo-gallery' ),
 			'Only you see this order. To move the cards, choose “Your order”.' => __( 'Only you see this order. To move the cards, choose “Your order”.', 'taselo-gallery' ),
 			/* translators: %s: name of an album */
-			'Open the album %s' => __( 'Open the folder %s', 'taselo-gallery' ),
+			'Open the album %s' => __( 'Open the album %s', 'taselo-gallery' ),
 			'Order' => __( 'Order', 'taselo-gallery' ),
 			'Settings found' => __( 'Settings found', 'taselo-gallery' ),
-			'Show galleries and albums' => __( 'Show galleries and folders', 'taselo-gallery' ),
+			'Show galleries and albums' => __( 'Show galleries and albums', 'taselo-gallery' ),
+			'In this album' => __( 'In this album', 'taselo-gallery' ),
+			'Drag to change the order, or use the arrow keys on the handle.' => __( 'Drag to change the order, or use the arrow keys on the handle.', 'taselo-gallery' ),
+			/* translators: %s: name of a gallery */
+			'Move %s' => __( 'Move %s', 'taselo-gallery' ),
+			'Name in this album' => __( 'Name in this album', 'taselo-gallery' ),
+			'Only in this album: the gallery does not change.' => __( 'Only in this album: the gallery does not change.', 'taselo-gallery' ),
+			/* translators: %d: how many */
+			'Photos kept in this album, which visitors cannot see: %d' => __( 'Photos kept in this album, which visitors cannot see: %d', 'taselo-gallery' ),
+			'Move them to a new gallery' => __( 'Move them to a new gallery', 'taselo-gallery' ),
+			/* translators: %s: name of a gallery */
+			'The photos are now in %s.' => __( 'The photos are now in %s.', 'taselo-gallery' ),
+			'The galleries of this album are still empty' => __( 'The galleries of this album are still empty', 'taselo-gallery' ),
+			'Add photos to them and publish: their covers will appear here.' => __( 'Add photos to them and publish: their covers will appear here.', 'taselo-gallery' ),
+			'An album shows a cover for each gallery you choose.' => __( 'An album shows a cover for each gallery you choose.', 'taselo-gallery' ),
 			'To move the cards, choose “All”.' => __( 'To move the cards, choose “All”.', 'taselo-gallery' ),
 			'To move the cards, clear the search.' => __( 'To move the cards, clear the search.', 'taselo-gallery' ),
 			'What to show' => __( 'What to show', 'taselo-gallery' ),
