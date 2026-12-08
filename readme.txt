@@ -12,7 +12,7 @@ Photo gallery with no gaps: masonry, justified, grid and carousel layouts, album
 
 == Description ==
 
-Taselo Gallery turns your photos into a fast, good-looking gallery in a few clicks. Choose images from your media library, pick a layout and add the gallery anywhere with the "Taselo Gallery" block or a shortcode.
+Taselo Gallery turns your photos into a fast, good-looking gallery in a few clicks: for photographers, shops, restaurants, artists, studios and anyone with photos to show. Choose images from your media library, pick one of eight layouts, and add the gallery anywhere with the "Taselo Gallery" block, Elementor, Divi, Bricks or a shortcode. Every row is always full, whatever the number of photos, on every screen.
 
 https://www.youtube.com/watch?v=FSyBG_R4BRg
 
@@ -23,10 +23,24 @@ https://www.youtube.com/watch?v=FSyBG_R4BRg
 * **No gaps** – whatever the number of photos, every row and column is filled to the edge. The layout is plain CSS, so nothing moves while the page loads.
 * **A panel you understand at once** – the real gallery on one side, clear choices on the other. Everything saves itself in a draft, everything can be undone, and your site changes when you choose Publish. See it as on a computer, a tablet or a phone, and drag the photos right in the preview.
 * **Eight layouts** – grid, bento, masonry, justified rows, showcase, wide first, curtains and carousel.
-* **Important point** – click the face or the dish, and that part stays visible when a photo is cropped.
+* **Focus point** – mark the face or the dish in a photo once (the panel calls it the important point), and that part stays visible whenever the photo is cropped.
 * **A size for each photo** – drag a corner or a side of a photo in the preview, up to 3 columns wide and 3 rows high in Grid and Bento (2 wide in Masonry): the others slide to fill the space, with no gaps on any screen.
 * **Lightbox** – zoom by button, double click or pinch, thumbnails, slideshow with pause, swipe and keyboard. Photos and videos grow from the page into the lightbox and photos go back to their place, or open in another way you choose. Every photo has its own link, on a phone a button opens the share menu, on a computer it copies the link or opens a menu with the services you choose, a download button can save the photo, and the Back button closes the lightbox.
 * **Fast by design** – responsive image sizes, lazy loading and a few kilobytes of code, loaded only where a gallery appears.
+
+= Coming from another gallery plugin? =
+
+**WordPress galleries** – if your pages have galleries of WordPress itself (the Gallery block or the [gallery] shortcode), an **Import from WordPress** button appears on the page of your galleries. Each gallery you choose becomes a Taselo gallery with the same photos in their order, captions, links and columns, and the page shows it in its place. The photos stay in your media library, and the page as it was is kept in its revisions.
+
+If NextGEN Gallery, Photo Gallery by 10Web, FooGallery, Modula or Envira Gallery has galleries on your site, an **Import** button appears on the page of your galleries. It works with the other plugin on or off. Choose what to bring:
+
+* **[FooGallery](https://taselo.com/gallery/switch/foogallery)** – galleries and albums: photos in their order, links, layout and columns.
+* **[Modula](https://taselo.com/gallery/switch/modula)** – photos in their order, captions, descriptions, links, important points, texts between the photos, layout and columns.
+* **[Envira Gallery](https://taselo.com/gallery/switch/envira)** – photos in their order, captions, descriptions, links, layout and columns.
+* **[NextGEN Gallery](https://taselo.com/gallery/switch/nextgen)** – galleries, photos with their titles, descriptions and tags, and albums. The photos are copied to the media library.
+* **[Photo Gallery by 10Web](https://taselo.com/gallery/switch/10web)** – galleries, photos in their order with their titles, descriptions, links and tags, YouTube, Vimeo and Dailymotion videos, photos that were not published (they come hidden), the layout of the page, and albums. The photos are copied to the media library.
+
+Photos that are already in the media library stay where they are: nothing is copied twice. Nothing is changed or deleted in the other plugin, a stopped import goes on from where it was, and at the end you read what did not come. Once the other plugin is off, the pages with its shortcodes and blocks show the imported galleries. The importer is part of the free plugin.
 
 = Design =
 
@@ -80,40 +94,23 @@ https://www.youtube.com/watch?v=FSyBG_R4BRg
 * **Found by search engines** – the photos of your galleries are in the sitemaps of WordPress, Yoast SEO and Rank Math.
 * **Accessible** – keyboard and screen-reader friendly, and calm for visitors who prefer less motion.
 
-= Coming from another plugin =
-
-**WordPress galleries** – if your pages have galleries of WordPress itself (the Gallery block or the [gallery] shortcode), an **Import from WordPress** button appears on the page of your galleries. Each gallery you choose becomes a Taselo gallery with the same photos in their order, captions, links and columns, and the page shows it in its place. The photos stay in your media library, and the page as it was is kept in its revisions.
-
-If NextGEN Gallery, Photo Gallery by 10Web, FooGallery, Modula or Envira Gallery has galleries on your site, an **Import** button appears on the page of your galleries. It works with the other plugin on or off. Choose what to bring:
-
-* **FooGallery** – galleries and albums: photos in their order, links, layout and columns.
-* **Modula** – photos in their order, captions, descriptions, links, important points, texts between the photos, layout and columns.
-* **Envira Gallery** – photos in their order, captions, descriptions, links, layout and columns.
-* **NextGEN** – galleries, photos with their titles, descriptions and tags, and albums. The photos are copied to the media library.
-* **Photo Gallery by 10Web** – galleries, photos in their order with their titles, descriptions, links and tags, YouTube, Vimeo and Dailymotion videos, photos that were not published (they come hidden), the layout of the page, and albums. The photos are copied to the media library.
-
-Photos that are already in the media library stay where they are: nothing is copied twice. Nothing is changed or deleted in the other plugin, a stopped import goes on from where it was, and at the end you read what did not come. Once the other plugin is off, the pages with its shortcodes and blocks show the imported galleries.
-
 = Your galleries stay yours =
 
 If you switch Taselo Gallery off, every gallery in your pages becomes a normal WordPress gallery, with its photos, captions and videos. A gallery with a password does not: it is not shown while the plugin is off. In pages made with Elementor, the photos and videos stay in a text widget. Switch it on again and they come back. Anything you changed by hand in the meantime stays as you left it.
 
+The plugin sends nothing to us: no tracking, no usage data, and no notices fetched from a server.
+
 = Source code =
 
-The source code is also public on GitHub: [github.com/taselo/taselo-gallery](https://github.com/taselo/taselo-gallery).
+Every JavaScript and CSS file is its own human-readable source, as it was written: nothing is minified or bundled, and there is no build step. The full source, with the tools that write the two generated files (`assets/css/tsl-tokens.css` and `languages/taselo-gallery.pot`), is public on GitHub: [github.com/taselo/taselo-gallery](https://github.com/taselo/taselo-gallery).
 
-Every JavaScript and CSS file in this plugin is its own human-readable source code, as it was written: nothing is minified, bundled, transpiled or compiled, and there is no build step. To read or change it, open the files themselves:
+= Help and links =
 
-* `assets/js/` – the panel (`tsl-editor.js`), the block, the Elementor widget and the gallery in the page.
-* `assets/engine/` – the lightbox, the web component of the gallery and the Taselo Hub screen. They are shared with other Taselo plugins and copied here as they are.
-* `assets/css/` – the styles.
-* `framework/` – the PHP shared with other Taselo plugins, copied here with its namespace and text domain changed to this plugin's (`Taselo\Gallery\Framework`, `taselo-gallery`).
-* `layouts/` – the PHP and CSS of each layout.
-
-Two files are written by a tool, and both are plain text:
-
-* `assets/css/tsl-tokens.css` – the colours, type and sizes of the design of Taselo, as CSS custom properties. Its source (`tokens/tokens.json`) and the script that writes it (`tokens/tokens.py`, Python 3) are in the repository on GitHub: change the JSON and run `python3 tokens/tokens.py`.
-* `languages/taselo-gallery.pot` – the list of the texts to translate, made from the PHP files with `xgettext` (GNU gettext). WP-CLI makes the same list: `wp i18n make-pot . languages/taselo-gallery.pot`.
+* [The guide](https://taselo.com/docs/gallery) – every setting explained, with a two-minute video.
+* [Try every feature live](https://taselo.com/gallery/features) – real galleries made by the plugin.
+* [Support forum](https://wordpress.org/support/plugin/taselo-gallery/) – ask here; a person who knows the plugin answers.
+* [Switching from another gallery plugin](https://taselo.com/gallery/switch) – what comes across, plugin by plugin.
+* If Taselo Gallery helps you, a [review](https://wordpress.org/support/plugin/taselo-gallery/reviews/#new-post) helps other people find it.
 
 == External services ==
 
@@ -130,9 +127,53 @@ The share menu of the lightbox, if you switch it on, has plain links to WhatsApp
 
 1. Install and activate Taselo Gallery.
 2. Go to **Taselo → Gallery** and add your photos. You can also drop them on the panel.
-3. Open **Use it** and create a page with the gallery. You can also add the **Taselo Gallery** block, Elementor widget, Divi module or Bricks element to any page, or use the shortcode `[taselo_gallery]`.
+3. Open **Use it**, the last tab of the panel, and create a page with the gallery. You can also add the **Taselo Gallery** block, Elementor widget, Divi module or Bricks element to any page, or use the shortcode `[taselo_gallery]`.
 
 == Frequently Asked Questions ==
+
+= I use NextGEN, Envira, Modula, FooGallery or Photo Gallery by 10Web. Can I move my galleries? =
+
+Yes, for free. When one of them has galleries on your site, an **Import** button appears on the page of your galleries, with the other plugin on or off. Nothing is changed in the other plugin, and once it is off its shortcodes and blocks show the imported galleries. See [what comes across from each plugin](https://taselo.com/gallery/switch).
+
+= Is it really free? =
+
+Yes. Everything on this page is in the free plugin, with no limits on galleries or photos. Taselo Gallery Pro and Plus, coming later, are separate plugins that add more; they take nothing away from the free one.
+
+= Is it responsive? Does it work on phones? =
+
+Yes. Columns, spaces and row heights have their own values for computer, tablet and phone, and the lightbox works with swipes and pinch to zoom. The panel shows the gallery as each screen will.
+
+= Does it work with Elementor, Divi or Bricks? =
+
+Yes: a widget for Elementor, a module for Divi and an element for Bricks, each with every option of the block. Any other builder can use the shortcode, copied from the **Use it** tab.
+
+= Can visitors filter a gallery by category? =
+
+Yes. Give your photos categories in the panel and switch on the filters: visitors choose one and the gallery rearranges itself, with no gaps.
+
+= Can I make albums? =
+
+Yes. An album shows a cover for each gallery; a click opens that gallery at its own address, so the Back button and shared links work.
+
+= Does it work with WPML or Polylang? =
+
+Yes. The words of each gallery are translated where those plugins translate words, and photos take their alt text and caption from their translation in the media library.
+
+= Is it accessible? =
+
+Every layout and the whole lightbox work with a keyboard and a screen reader, and visitors who prefer less motion get a calm gallery. The panel reminds you of photos with no description.
+
+= A gallery does not show. What can I check? =
+
+Make sure the gallery is published (the panel shows **Publish** when there are changes), then clear the cache of any caching plugin or CDN and reload the page. If it still does not show, ask in the [support forum](https://wordpress.org/support/plugin/taselo-gallery/) with a link to the page.
+
+= Why does it need PHP 8.1? =
+
+It keeps the code smaller, safer and faster. PHP 8.0 and older no longer get security fixes; most hosts let you choose a newer version in their control panel.
+
+= Where do I report a security problem? =
+
+Write to support@taselo.com with "Security" in the subject, and keep the details private until a fix is out.
 
 = Where do captions and alt text come from? =
 
@@ -152,7 +193,7 @@ They stay in your pages as normal WordPress galleries. Your photos are always in
 
 = Can a gallery be private? =
 
-Yes: give it a password in **Use it**, and visitors see a form until they write it. As for the pages of WordPress with a password, the files of the photos keep their addresses in the media library, so who has the address of a file can still open it.
+Yes: give it a password in the **Use it** tab, and visitors see a form until they write it. As for the pages of WordPress with a password, the files of the photos keep their addresses in the media library, so who has the address of a file can still open it.
 
 = Can I move my galleries to another site? =
 
@@ -164,16 +205,16 @@ Administrators and editors.
 
 == Screenshots ==
 
-1. A gallery on a site: the showcase layout, with categories and no gaps.
+1. A photo gallery with no gaps: the showcase layout, with category filters for visitors.
 2. The panel: the real gallery on one side, the layouts and their options on the other.
 3. The lightbox, with zoom, slideshow, thumbnails, a link for each photo and a download button.
-4. Eight layouts: grid, bento, masonry, justified, showcase, wide first, curtains and carousel.
-5. An album on a page: a cover for each gallery, with its name, a line of your own and how many photos it has. A click opens that gallery.
-6. Categories as bands in Items: drag photos from one to another, and see the categories of each photo.
-7. On a phone: the gallery, one category and the lightbox.
+4. Eight gallery layouts: grid, bento, masonry, justified, showcase, wide first, curtains and carousel.
+5. A photo album on a page: a cover for each gallery, with its name, a line of your own and how many photos it has.
+6. Categories as bands in the panel: drag photos from one to another, and see the categories of each photo.
+7. A responsive gallery on a phone: the gallery, one category, and the lightbox with swipes.
 8. My styles: a design saved with a name, ready for your other galleries.
-9. Your own videos among your photos, with a badge on the page, played in the lightbox.
-10. The important point, the description and the caption of a photo, all in one place.
+9. A video gallery: your own videos among your photos, with a badge on the page, played in the lightbox.
+10. The focus point, the alt text and the caption of a photo, all in one place.
 11. In the block editor, where you see the same gallery as on your site.
 
 == Changelog ==
