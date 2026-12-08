@@ -1,6 +1,6 @@
 === Taselo Gallery – Photo Gallery, Masonry, Albums & Lightbox ===
 Contributors: taselo
-Tags: gallery, image gallery, photo gallery, masonry, lightbox
+Tags: gallery, image gallery, photo gallery, masonry, wordpress gallery plugin
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
@@ -22,11 +22,11 @@ https://www.youtube.com/watch?v=FSyBG_R4BRg
 
 * **No gaps** – whatever the number of photos, every row and column is filled to the edge. The layout is plain CSS, so nothing moves while the page loads.
 * **A panel you understand at once** – the real gallery on one side, clear choices on the other. Everything saves itself in a draft, everything can be undone, and your site changes when you choose Publish. See it as on a computer, a tablet or a phone, and drag the photos right in the preview.
-* **Eight layouts** – grid, bento, masonry, justified rows, showcase, wide first, curtains and carousel.
+* **Eight layouts** – grid, bento, masonry, justified rows, showcase, wide first, curtains and carousel, which can move by itself.
 * **Focus point** – mark the face or the dish in a photo once (the panel calls it the important point), and that part stays visible whenever the photo is cropped.
 * **A size for each photo** – drag a corner or a side of a photo in the preview, up to 3 columns wide and 3 rows high in Grid and Bento (2 wide in Masonry): the others slide to fill the space, with no gaps on any screen.
-* **Lightbox** – zoom by button, double click or pinch, thumbnails, slideshow with pause, swipe and keyboard. Photos and videos grow from the page into the lightbox and photos go back to their place, or open in another way you choose. Every photo has its own link, on a phone a button opens the share menu, on a computer it copies the link or opens a menu with the services you choose, a download button can save the photo, and the Back button closes the lightbox.
-* **Fast by design** – responsive image sizes, lazy loading and a few kilobytes of code, loaded only where a gallery appears.
+* **Lightbox** – zoom by button, double click or pinch, thumbnails, slideshow with pause, swipe and keyboard. Photos and videos grow from the page into the lightbox and photos go back to their place, or open in another way you choose. Every photo has its own link, on a phone a button opens the share menu, on a computer it copies the link or opens a social sharing menu with the services you choose, a download button can save the photo, and the Back button closes the lightbox.
+* **Fast by design** – responsive image sizes, lazy loading and a few kilobytes of code, loaded only where a gallery appears. Nothing jumps while the page loads, which keeps Core Web Vitals green.
 
 = Coming from another gallery plugin? =
 
@@ -71,14 +71,14 @@ Photos that are already in the media library stay where they are: nothing is cop
 * **Filters** – give your photos categories, and visitors choose one. The gallery rearranges itself with no gaps. As many categories as you like.
 * **Albums** – bring galleries together: on the page an album shows a cover for each gallery, with its name, the number of its photos and a line of your own, and a click opens that gallery. Each gallery has its own address, so the Back button and shared links work, without JavaScript too. In the panel, albums keep your galleries in order, as many as they are.
 * **Galleries with a password** – visitors see a form instead of the photos, and the photos once they write the password, remembered for ten days. A new password asks again. Who can change the gallery always sees it, with a note. A gallery with a password is not in the sitemaps, nor in what the page loads later.
-* **"Show more" or page numbers** – show the first few images, then one more group with each click, or one page at a time with its numbers under the photos. Both work with or without JavaScript. Galleries of thousands of photos load in parts, each with its own address.
+* **Load more or page numbers** – show the first few images, then one more group with each click, or one page at a time with its numbers under the photos. Both work with or without JavaScript. Galleries of thousands of photos load in parts, each with its own address.
 * **One cover** – one photo on the page that opens the whole gallery.
 * **A link for each photo** – send a click to a page instead of the lightbox.
 * **Lightbox for every image of the site** – with one switch in Settings, the photos in your posts and pages, and the galleries of WordPress, open in the same lightbox: zoom, arrows, swipes and the keyboard. The page gets one small script; the lightbox comes with the first click.
 
 = Wherever you build =
 
-* **In the block editor too** – choose or upload photos without leaving the page, and turn any WordPress gallery into a Taselo one.
+* **In the block editor (Gutenberg) too** – choose or upload photos without leaving the page, and turn any WordPress gallery into a Taselo one.
 * **In Elementor too** – a widget of its own, with the same options (Content and Style, as Elementor has them), a button to choose the photos and another to open the panel. A Basic Gallery, Image Carousel or Gallery widget of Elementor becomes a Taselo Gallery with one button, in the same place, with the same photos.
 * **In Divi and Bricks too** – a Divi module and a Bricks element of their own: choose a gallery, and every option of the block is there, in Content and Design (Style in Bricks). Each one follows the gallery until you change it for that page.
 * **Sites in more than one language** – with WPML or Polylang, the words of each gallery (title, texts between the photos, captions of videos, categories, names in an album, links) are translated where those plugins translate words, and every page shows them in its language. The photos take their alt text and caption from their translation in the media library.
@@ -147,6 +147,10 @@ Yes. Columns, spaces and row heights have their own values for computer, tablet 
 
 Yes: a widget for Elementor, a module for Divi and an element for Bricks, each with every option of the block. Any other builder can use the shortcode, copied from the **Use it** tab.
 
+= Will it work with my theme? =
+
+Yes. The gallery brings its own styles and does not depend on the theme, so it looks the same in block themes and classic themes. If your theme keeps the content narrow, choose wide or full width for the gallery in the block editor.
+
 = Can visitors filter a gallery by category? =
 
 Yes. Give your photos categories in the panel and switch on the filters: visitors choose one and the gallery rearranges itself, with no gaps.
@@ -181,7 +185,11 @@ From your media library. You can also edit them in the panel, and the changes ar
 
 = Will it slow my site down? =
 
-No. Images are served at the right size for each screen and load only when they come into view. The gallery code loads only on pages that show a gallery. Every photo of a gallery gets light sizes, without the hidden notes some hosts keep in them: those sent from the panel as they arrive, those chosen in the media library when they enter a gallery. The photos you sent stay as they are.
+No. Images are served at the right size for each screen and load only when they come into view. The gallery code loads only on pages that show a gallery. Every photo of a gallery gets light sizes, without the hidden notes some hosts keep in them: those sent from the panel as they arrive, those chosen in the media library when they enter a gallery. The photos you sent stay as they are. The layout is plain CSS, so the page does not jump while the photos load, which is what Core Web Vitals measure.
+
+= Why do some photos look soft? =
+
+For each screen the gallery takes the size of the photo that fills its tile, from the sizes WordPress keeps. A photo looks soft only when its original is smaller than its tile: upload a larger file, at least 2000 pixels on the long side for wide galleries. When a photo is too big for your server, the panel makes a lighter copy of 2560 pixels; in **Settings** you can choose a sharper copy of 3840 pixels instead.
 
 = Can I add videos? =
 
@@ -194,6 +202,10 @@ They stay in your pages as normal WordPress galleries. Your photos are always in
 = Can a gallery be private? =
 
 Yes: give it a password in the **Use it** tab, and visitors see a form until they write it. As for the pages of WordPress with a password, the files of the photos keep their addresses in the media library, so who has the address of a file can still open it.
+
+= Does it collect data about visitors? Is it GDPR friendly? =
+
+It collects nothing. The plugin sends nothing to us and sets no tracking cookie. The only cookie is set when a visitor writes the password of a private gallery, so the gallery stays open for ten days. YouTube and Vimeo videos load in their privacy mode, and only when a visitor plays one (see External services). Whether your whole site meets the GDPR depends on everything else on it.
 
 = Can I move my galleries to another site? =
 
