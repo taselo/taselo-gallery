@@ -34,13 +34,7 @@ https://www.youtube.com/watch?v=FSyBG_R4BRg
 
 Looking for a free alternative to NextGEN Gallery, Envira Gallery, Modula, FooGallery or Photo Gallery by 10Web? Taselo Gallery is a lightweight alternative to each of them, and its importer does the migration for you.
 
-If NextGEN Gallery, Photo Gallery by 10Web, FooGallery, Modula or Envira Gallery has galleries on your site, an **Import** button appears on the page of your galleries. It works with the other plugin on or off. Choose what to bring:
-
-* **[FooGallery](https://taselo.com/gallery/switch/foogallery)** – galleries and albums: photos in their order, links, layout and columns.
-* **[Modula](https://taselo.com/gallery/switch/modula)** – photos in their order, captions, descriptions, links, important points, texts between the photos, layout and columns.
-* **[Envira Gallery](https://taselo.com/gallery/switch/envira)** – photos in their order, captions, descriptions, links, layout and columns.
-* **[NextGEN Gallery](https://taselo.com/gallery/switch/nextgen)** – galleries, photos with their titles, descriptions and tags, and albums. The photos are copied to the media library.
-* **[Photo Gallery by 10Web](https://taselo.com/gallery/switch/10web)** – galleries, photos in their order with their titles, descriptions, links and tags, YouTube, Vimeo and Dailymotion videos, photos that were not published (they come hidden), the layout of the page, and albums. The photos are copied to the media library.
+If NextGEN Gallery, Photo Gallery by 10Web, FooGallery, Modula or Envira Gallery has galleries on your site, an **Import** button appears on the page of your galleries. It works with the other plugin on or off, and you choose what to bring: see [what comes across from each plugin](https://taselo.com/gallery/switch).
 
 Photos that are already in the media library stay where they are: nothing is copied twice. Nothing is changed or deleted in the other plugin, a stopped import goes on from where it was, and at the end you read what did not come. Once the other plugin is off, the pages with its shortcodes and blocks show the imported galleries. The importer is part of the free plugin.
 
@@ -96,16 +90,6 @@ Photos that are already in the media library stay where they are: nothing is cop
 * **Described to search engines** – each gallery and its photos in schema.org data, with the credit and copyright written in the photos.
 * **Found by search engines** – the photos of your galleries are in the sitemaps of WordPress, Yoast SEO and Rank Math.
 * **Accessible** – keyboard and screen-reader friendly, and calm for visitors who prefer less motion.
-
-= Your galleries stay yours =
-
-If you switch Taselo Gallery off, every gallery in your pages becomes a normal WordPress gallery, with its photos, captions and videos. A gallery with a password does not: it is not shown while the plugin is off. In pages made with Elementor, the photos and videos stay in a text widget. Switch it on again and they come back. Anything you changed by hand in the meantime stays as you left it.
-
-The plugin sends nothing to us: no tracking, no usage data, and no notices fetched from a server.
-
-= Source code =
-
-Our JavaScript and CSS files are minified one by one, under the same names, with [esbuild](https://esbuild.github.io). Their human-readable source, with the command that minifies them, is public on GitHub: [github.com/taselo/taselo-gallery](https://github.com/taselo/taselo-gallery). PDF.js by Mozilla, in `assets/pdf`, is as it is released (version 6.5.438, minified, Apache License 2.0): its source is [github.com/mozilla/pdf.js](https://github.com/mozilla/pdf.js/tree/v6.5.438), and that of its three WebAssembly parts is [pdf.js.openjpeg](https://github.com/mozilla/pdf.js.openjpeg), [pdf.js.jbig2](https://github.com/mozilla/pdf.js.jbig2) and [pdf.js.qcms](https://github.com/mozilla/pdf.js.qcms). It is loaded only in the panel, when you choose a PDF. The tools that write the two generated files (`assets/css/tsl-tokens.css` and `languages/taselo-gallery.pot`) are on GitHub too.
 
 = Taselo Gallery Pro, coming soon =
 
@@ -210,7 +194,7 @@ Yes: your own video and audio files, and YouTube, Vimeo, Dailymotion and TikTok 
 
 = What happens to my galleries if I stop using the plugin? =
 
-They stay in your pages as normal WordPress galleries. Your photos are always in your media library. If you delete the plugin its galleries are kept, and come back if you install it again. To delete them too, choose it first in the **Settings** of the galleries.
+If you switch Taselo Gallery off, every gallery in your pages becomes a normal WordPress gallery, with its photos, captions and videos (a gallery with a password is not shown while the plugin is off; in pages made with Elementor, the photos and videos stay in a text widget). Switch it on again and they come back, and anything you changed by hand in the meantime stays as you left it. Your photos are always in your media library. If you delete the plugin its galleries are kept, and come back if you install it again. To delete them too, choose it first in the **Settings** of the galleries.
 
 = Can a gallery be private? =
 
@@ -223,6 +207,10 @@ It collects nothing. The plugin sends nothing to us and sets no tracking cookie.
 = Can I move my galleries to another site? =
 
 Yes: select them in the list of galleries and choose **Export**. On the other site, with Taselo Gallery, choose **Import galleries from a file** (the arrow next to the gear). The photos are copied from the first site, so it must still be online while they come.
+
+= Where is the source code? =
+
+Our JavaScript and CSS files are minified one by one, under the same names, with [esbuild](https://esbuild.github.io). Their human-readable source, with the command that minifies them, is public on GitHub: [github.com/taselo/taselo-gallery](https://github.com/taselo/taselo-gallery). PDF.js by Mozilla, in `assets/pdf`, is as it is released (version 6.5.438, minified, Apache License 2.0): its source is [github.com/mozilla/pdf.js](https://github.com/mozilla/pdf.js/tree/v6.5.438), and that of its three WebAssembly parts is [pdf.js.openjpeg](https://github.com/mozilla/pdf.js.openjpeg), [pdf.js.jbig2](https://github.com/mozilla/pdf.js.jbig2) and [pdf.js.qcms](https://github.com/mozilla/pdf.js.qcms). It is loaded only in the panel, when you choose a PDF. The tools that write the two generated files (`assets/css/tsl-tokens.css` and `languages/taselo-gallery.pot`) are on GitHub too.
 
 = Who can edit galleries? =
 
