@@ -31,6 +31,7 @@ final class Admin_Page {
 			'color_text'  => (string) $this->plugin->get( 'color_text' ),
 			'version'     => (string) $this->plugin->get( 'version' ),
 			'capability'  => $this->plugin->capability(),
+			'review'      => (string) ( $this->plugin->config()['review'] ?? '' ), // Its reviews on WordPress.org, if it is there.
 			'hub'         => isset( $this->plugin->config()['hub'] ) ? fn() => $this->plugin->get( 'hub' ) : null, // What it tells about itself in Taselo Hub, asked only there.
 		);
 		$GLOBALS['taselo_hubs'][ (int) Assets::BUILD ] = Hub::class;

@@ -1,0 +1,340 @@
+/* The Book layout of Taselo Gallery: its own style, printed before its gallery only where one is shown. */
+
+@media (hover: hover) {
+	.tsl-gal--hover-lift.tsl-gal--book .tsl-gal__item:hover .tsl-gal__fig { box-shadow: inset 14px 0 18px -14px rgba(0, 0, 0, 0.45), 0 14px 30px rgba(0, 0, 0, 0.18); }
+	.tsl-gal--hover-lift.tsl-gal--book .tsl-gal__item.is-left:hover .tsl-gal__fig { box-shadow: inset -14px 0 18px -14px rgba(0, 0, 0, 0.45), 0 14px 30px rgba(0, 0, 0, 0.18); }
+}
+
+/* Book -------------------------------------------------------------------------------------------- */
+.tsl-gal--book.is-book .tsl-gal__view {
+	padding-block: 12px;
+	perspective: 2400px;
+}
+.tsl-gal--book.is-book .tsl-gal__list.tsl-gal__list {
+	position: relative;
+	display: block;
+	height: min(var(--tsl-book), calc(var(--tsl-screen, 100svh) * 0.82));
+	overflow: visible;
+	transform-style: preserve-3d;
+	touch-action: pan-y;
+}
+.tsl-gal--flow.tsl-gal--book.is-book .tsl-gal__item {
+	position: absolute;
+	top: calc(50% - var(--ph) / 2);
+	left: 50%;
+	width: var(--pw);
+	height: var(--ph);
+	transform-origin: 0 50%;
+	-webkit-backface-visibility: hidden;
+	backface-visibility: hidden;
+	transition: transform 0.95s cubic-bezier(0.45, 0.05, 0.2, 1), visibility 0s linear 0.475s; /* a side shows or goes when the page stands upright */
+	cursor: pointer;
+}
+.tsl-gal--book.is-book.is-single .tsl-gal__item { left: calc(50% - var(--pw) / 2); }
+/* One page at a time, a page turns to 112 degrees: it goes when it stands upright, and comes back sooner than it went. */
+.tsl-gal--flow.tsl-gal--book.is-book.is-single .tsl-gal__item:not(.is-turned) { transition-delay: 0s, 0.24s; }
+.tsl-gal--book.is-book .tsl-gal__list.tsl-gal__list { transition: translate 0.95s cubic-bezier(0.45, 0.05, 0.2, 1); }
+.tsl-gal--book.is-book.is-closed-front .tsl-gal__list.tsl-gal__list { translate: calc(var(--pw) / -2) 0; }
+.tsl-gal--book.is-book.is-closed-back .tsl-gal__list.tsl-gal__list { translate: calc(var(--pw) / 2) 0; }
+
+@media (prefers-reduced-motion: reduce) {
+	.tsl-gal--book.is-book .tsl-gal__list.tsl-gal__list { transition: none; }
+}
+
+.tsl-gal--book.is-book .is-quick .tsl-gal__item { transition: none; }
+.tsl-gal--book .tsl-gal__fig {
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	height: 100%;
+	padding: 6%;
+	border: 0;
+	border-radius: 0 4px 4px 0;
+	background: #fbf9f4;
+	color: #3b3631;
+	box-shadow: inset 14px 0 18px -14px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.12);
+	container: none;
+}
+/* A text in the Book is a printed page: the colour of the paper, its margins and the shadow of the spine. */
+.tsl-gal--book .tsl-gal__fig.tsl-gal__note.tsl-gal__note {
+	padding: 6%;
+	background: var(--note-bg, #fbf9f4);
+	color: var(--note-ink, #3b3631);
+}
+.tsl-gal--book .is-left .tsl-gal__fig {
+	border-radius: 4px 0 0 4px;
+	box-shadow: inset -14px 0 18px -14px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.12);
+}
+.tsl-gal--book .tsl-gal__link { flex: 1; min-height: 0; overflow: hidden; border-radius: min(var(--tsl-radius), 4px); }
+.tsl-gal--book .tsl-gal__cap {
+	padding: 10px 2px 0;
+	overflow: hidden;
+	font: italic 15px/1.35 ui-serif, Georgia, serif;
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.tsl-gal--book:not(.is-book) .tsl-gal__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 16px; }
+.tsl-gal--book:not(.is-book) .tsl-gal__link { aspect-ratio: var(--tsl-ratio); }
+
+@media (prefers-reduced-motion: reduce) {
+	.tsl-gal--flow.tsl-gal--book.is-book .tsl-gal__item { transition: none; }
+}
+
+/* The line that says which pages are open: heard, not seen. */
+.tsl-gal--book .tsl-gal__said {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* the pause button and a card */
+.tsl-gal--book { --tsl-least: 280px; }
+.tsl-gal--book.tsl-gal--screen.is-book .tsl-gal__list.tsl-gal__list {
+	height: var(--tsl-book);
+}
+.tsl-gal--book .tsl-gal__fig > :is(.tsl-sound, .tsl-gal__cover-words) { inset: calc(var(--pw, 300px) * 0.06); }
+.tsl-gal--book .tsl-sound__full { display: none !important; }
+/* In a book, the sign of a video or a 360° photo goes to the other corner: the button for the lightbox is in this one. */
+.tsl-gal--book .tsl-gal__play { inset-inline-start: 10px; inset-inline-end: auto; }
+/* Where the photo sits on paper (Snapshots, Pile, Line, Endless space, Book), its place cuts it: an effect that makes it
+   larger (Zoom, Slow movement) stays inside the photo, never over the paper. */
+.tsl-gal:is(.tsl-gal--paper, .tsl-gal--book) .tsl-gal__link { overflow: hidden; }
+
+/* Shared with other layouts once; now its own copy. */
+@media (hover: hover) {
+	.tsl-gal--hover-lift.tsl-gal--book .tsl-gal__fig { transition: box-shadow 0.25s, transform 0.25s; }
+}
+@media (hover: hover) {
+	.tsl-gal--hover-lift.tsl-gal--book .tsl-gal__item:hover .tsl-gal__fig { transform: translateY(-4px); }
+}
+
+/* A page that is not near the open ones waits, not loaded (book.js). */
+.tsl-gal--book.is-book .tsl-gal__item.is-far { display: none; }
+@media (scripting: enabled) {
+	.tsl-gal--book:not(.is-drawn) .tsl-gal__item--page:nth-child(n + 4) { display: none; }
+}
+
+/* The page of a PDF is its sheet of paper: no margin, the whole page. */
+.tsl-gal--book .tsl-gal__item--page .tsl-gal__fig { position: relative; padding: 0; background: #fff; overflow: hidden; }
+.tsl-gal--book .tsl-gal__item--page .tsl-gal__link { border-radius: 0; background: #fff; }
+.tsl-gal--book .tsl-gal__item--page .tsl-gal__link .tsl-gal__img { object-fit: contain; }
+/* The shadow of the spine, over the picture. */
+.tsl-gal--book .tsl-gal__item--page .tsl-gal__fig::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	box-shadow: inset 16px 0 20px -16px rgba(0, 0, 0, 0.4);
+	pointer-events: none;
+}
+.tsl-gal--book .tsl-gal__item--page.is-left .tsl-gal__fig::after { box-shadow: inset -16px 0 20px -16px rgba(0, 0, 0, 0.4); }
+.tsl-gal--book.is-single .tsl-gal__item--page .tsl-gal__fig::after { box-shadow: none; }
+.tsl-gal--book.is-book .tsl-gal__list:has(.tsl-gal__item--page) { touch-action: pan-y pinch-zoom; }
+
+/* The buttons under it. */
+.tsl-gal--book .tsl-gal__pdf {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	justify-content: center;
+	margin-top: 10px;
+}
+.tsl-gal--book .tsl-gal__pdf :is(button, a).tsl-gal__pdf-btn {
+	all: unset;
+	box-sizing: border-box;
+	display: inline-flex;
+	gap: 8px;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--tsl-btn, 44px);
+	height: var(--tsl-btn, 44px);
+	border-radius: var(--tsl-btn-r, 999px);
+	background: var(--tsl-btn-bg, color-mix(in srgb, currentColor 9%, transparent));
+	color: var(--tsl-btn-ink, inherit);
+	font: inherit;
+	font-size: 14px;
+	cursor: pointer;
+	transition: filter 0.2s, background-color 0.2s;
+}
+.tsl-gal--book .tsl-gal__pdf a.tsl-gal__pdf-btn { padding-inline: 14px 18px; }
+.tsl-gal--book .tsl-gal__pdf :is(button, a).tsl-gal__pdf-btn[hidden],
+.tsl-gal--book:not(.is-tight) .tsl-gal__pdf button.tsl-gal__pdf-turn.tsl-gal__pdf-turn { display: none; }
+.tsl-gal--book .tsl-gal__pdf .tsl-gal__pdf-btn:hover { background: var(--tsl-btn-bg, color-mix(in srgb, currentColor 18%, transparent)); filter: brightness(1.08); }
+.tsl-gal--book :is(.tsl-gal__pdf, .tsl-gal__index) :is(button, a):focus-visible { outline: 3px solid var(--tsl-focus, #1d4ed8); outline-offset: 2px; }
+.tsl-gal--book :is(.tsl-gal__pdf, .tsl-gal__index) svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tsl-gal--book .tsl-gal__pdf-n { min-width: 5.5em; font-size: 14px; font-variant-numeric: tabular-nums; text-align: center; }
+
+/* Filling the screen. */
+.tsl-gal--book.is-book:fullscreen {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	margin: 0;
+	padding: 8px 64px;
+	background: #1b1c1e;
+	color: #fff;
+	overflow: hidden;
+}
+.tsl-gal--book.is-book:fullscreen .tsl-gal__view { width: 100%; }
+.tsl-gal--book.is-book:fullscreen .tsl-gal__list.tsl-gal__list { height: calc(100vh - 110px); }
+.tsl-gal--book.is-book:fullscreen :is(.tsl-gal__heading, .tsl-gal__intro) { display: none; }
+
+/* All the pages. */
+.tsl-gal__index {
+	--box: #fff;
+	--box-ink: #1b1c1e;
+	--box-dim: #50575e;
+	--box-soft: #f0f0f1;
+	--box-line: #8c8f94;
+	--box-mark: #1d4ed8;
+	--tsl-focus: var(--box-mark);
+	box-sizing: border-box;
+	width: min(980px, calc(100vw - 24px));
+	max-height: calc(100dvh - 32px);
+	padding: 12px 20px 24px;
+	border: 0;
+	border-radius: 16px;
+	background: var(--box);
+	color: var(--box-ink);
+	overflow: auto;
+	opacity: 1;
+	transform: none;
+	transition: opacity 0.25s, transform 0.25s;
+}
+@starting-style {
+	.tsl-gal__index[open] { opacity: 0; transform: translateY(14px); }
+}
+.tsl-gal__index::backdrop { background: rgba(0, 0, 0, 0.6); }
+.tsl-gal__index-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(120px, 24vw), 1fr)); gap: 18px 14px; align-items: end; }
+.tsl-gal__index.is-dark {
+	--box: #1b1c1e;
+	--box-ink: #f4f4f5;
+	--box-dim: #b4b4bb;
+	--box-soft: #303236;
+	--box-line: #74767c;
+	--box-mark: #7aa7ff;
+	color-scheme: dark;
+}
+.tsl-gal__index.is-dark::backdrop { background: rgba(0, 0, 0, 0.72); }
+.tsl-gal__index button {
+	all: unset;
+	box-sizing: border-box;
+	cursor: pointer;
+}
+/* Whatever the theme gives to buttons, under the mouse and with the focus too (some make them pink). */
+.tsl-gal__index.tsl-gal__index.tsl-gal__index.tsl-gal__index button {
+	border: 0;
+	background: var(--btn, none);
+	color: inherit;
+	text-decoration: none;
+	text-transform: none;
+	letter-spacing: normal;
+	box-shadow: none;
+}
+.tsl-gal__index .tsl-gal__index-x { --btn: var(--box-soft); }
+.tsl-gal__index button.tsl-gal__index-x {
+	position: sticky;
+	z-index: 1;
+	top: 0;
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	margin: 0 0 8px auto;
+	border-radius: 50%;
+}
+.tsl-gal__index-x svg { display: block; }
+.tsl-gal__index button.tsl-gal__index-page { display: grid; gap: 6px; border-radius: 4px; font-size: 13px; text-align: center; }
+.tsl-gal__index-page img { display: block; width: 100%; height: auto; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.12); transition: box-shadow 0.2s; }
+.tsl-gal__index-page:hover img { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 6px 18px rgba(0, 0, 0, 0.22); }
+.tsl-gal__index-page[aria-current] img { box-shadow: 0 0 0 3px var(--box-mark); }
+.tsl-gal__index-page[aria-current] span { font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+	.tsl-gal__index { transition: none; }
+}
+
+.tsl-gal--book .tsl-gal__index-page:focus-visible img { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12); } /* one ring, not two */
+
+/* Little room beside the book: its arrows are under it, not on the page. */
+.tsl-gal--book.is-tight .tsl-gal__nav { display: none; }
+.tsl-gal--book .tsl-gal__pdf .tsl-gal__pdf-btn[aria-disabled="true"] { opacity: 0.35; cursor: default; }
+.tsl-gal.tsl-gal--book .tsl-gal__item--page .tsl-gal__zoom { top: 10px; right: 10px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.12); }
+
+@media (max-width: 480px) {
+	.tsl-gal--book .tsl-gal__pdf { gap: 6px; }
+	/* The page number over its buttons, all in a row. */
+	.tsl-gal--book .tsl-gal__pdf-n { flex: 0 0 100%; order: -1; }
+}
+/* On a phone the page is enlarged from the buttons under it: nothing covers it. */
+.tsl-gal--book.is-single .tsl-gal__item--page .tsl-gal__zoom { display: none; }
+/* As tall as the screen, its buttons are on the screen too. */
+.tsl-gal--book.tsl-gal--screen.is-book:has(.tsl-gal__pdf):not(:fullscreen) .tsl-gal__list.tsl-gal__list { height: calc(var(--tsl-book) - 62px); }
+@media (max-width: 480px) {
+	.tsl-gal--book.tsl-gal--screen.is-book:has(.tsl-gal__pdf):not(:fullscreen) .tsl-gal__list.tsl-gal__list { height: calc(var(--tsl-book) - 92px); }
+}
+@media (max-width: 360px) {
+	.tsl-gal--book .tsl-gal__pdf { gap: 4px; }
+	.tsl-gal--book .tsl-gal__pdf button.tsl-gal__pdf-btn { min-width: 40px; width: 40px; }
+}
+
+/* A link to a page brings the book under the eyes, not under the menu of the site. */
+.tsl-gal--book:has(.tsl-gal__pdf) { scroll-margin-top: 90px; }
+.tsl-gal--book.is-book .tsl-gal__list.is-quick.is-quick { transition: none; }
+
+/* The button of a page, that opens it in the lightbox. */
+.tsl-gal--book .tsl-gal__zoom {
+	all: unset;
+	position: absolute;
+	inset-block-start: calc(6% + 8px);
+	inset-inline-end: calc(6% + 8px);
+	z-index: 2;
+	display: grid;
+	place-items: center;
+	width: calc(var(--tsl-btn, 44px) * 0.86);
+	height: calc(var(--tsl-btn, 44px) * 0.86);
+	border-radius: var(--tsl-btn-r, 50%);
+	background: var(--tsl-btn-bg, rgba(255, 255, 255, 0.92));
+	color: var(--tsl-btn-ink, #111);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+	cursor: zoom-in;
+	opacity: 0;
+	transition: opacity 0.2s;
+}
+.tsl-gal--book .tsl-gal__zoom svg { width: calc(var(--tsl-btn, 44px) * 0.41); height: calc(var(--tsl-btn, 44px) * 0.41); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tsl-gal--book .tsl-gal__item:is(:hover, :focus-within) .tsl-gal__zoom { opacity: 1; }
+@media (hover: none) { .tsl-gal--book .tsl-gal__zoom { opacity: 1; } }
+.tsl-gal--book .tsl-gal__zoom:focus-visible { outline: 3px solid var(--tsl-focus, #1d4ed8); outline-offset: 2px; opacity: 1; }
+/* On a touch screen: the room of a finger around it, unseen. */
+@media (pointer: coarse) {
+	.tsl-gal--book .tsl-gal__zoom::after {
+		content: "";
+		position: absolute;
+		inset: -4px;
+	}
+}
+@media (hover: hover) {
+	.tsl-gal--book.tsl-gal--btn-hover .tsl-gal__zoom { opacity: 0; transition: opacity 0.25s; }
+	.tsl-gal--book.tsl-gal--btn-hover .tsl-gal__item:is(:hover, :focus-within) .tsl-gal__zoom { opacity: 1; }
+}
+
+/* As tall as the screen: less the space around, and on a short one the page scrolls. */
+.tsl-gal--book.tsl-gal--screen { --tsl-tall: max(var(--tsl-least, 240px), calc(var(--tsl-screen, 100svh) - 2 * var(--tsl-around, 0px))); }
+.tsl-gal--book.tsl-gal--sheet { --tsl-around: clamp(16px, 4vw, 48px); }
+.tsl-gal--book.tsl-gal--inset-none { --tsl-around: 0px; }
+.tsl-gal--book.tsl-gal--inset-s { --tsl-around: clamp(10px, 2vw, 20px); }
+.tsl-gal--book.tsl-gal--inset-m { --tsl-around: clamp(16px, 4vw, 48px); }
+.tsl-gal--book.tsl-gal--inset-l { --tsl-around: clamp(24px, 7vw, 96px); }

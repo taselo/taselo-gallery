@@ -18,7 +18,7 @@ final class Assets {
 	 * plugin ships its own copy; when several are active, the newest copy serves the
 	 * shared files to all of them, so an older plugin can never hold back a fix.
 	 */
-	const BUILD = '1796623418';
+	const BUILD = '1797000059';
 
 	public function __construct( private Plugin $plugin ) {}
 

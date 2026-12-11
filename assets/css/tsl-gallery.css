@@ -19,8 +19,27 @@
 .tsl-gal {
 	scroll-margin-top: 24px;
 }
+/* A space of its own on a tablet (only when one is set: otherwise the computer's). */
+@media (max-width: 1024px) {
+	.tsl-gal.tsl-gal--gap-t { --tsl-gap: var(--tsl-gap-t) !important; }
+}
 @media (max-width: 600px) {
 	.tsl-gal { --c: var(--tsl-cols-m); --tsl-gap: var(--tsl-gap-m) !important; }
+}
+
+/* The largest width of one's own, and where the gallery stays on a wider page. */
+.tsl-gal--max {
+	max-inline-size: var(--tsl-max);
+	margin-inline: auto;
+}
+.tsl-gal--max-start { margin-inline: 0 auto; }
+.tsl-gal--max-end { margin-inline: auto 0; }
+
+/* Protected photos: no saving them by a long press, and they do not go away with the mouse. */
+.tsl-gal--protect :is(img, video, canvas) {
+	-webkit-touch-callout: none;
+	-webkit-user-drag: none;
+	user-select: none;
 }
 
 .tsl-gal__view {
@@ -542,20 +561,43 @@ a.tsl-gal__link {
 	.tsl-gal--hover-mono .tsl-gal__fig:hover .tsl-gal__img { filter: none; }
 }
 
-/* When photos appear: follows the scroll, in plain CSS */
+/* When photos appear: each photo plays its way once, for the time chosen, as it comes into view.
+   tsl-gallery.js holds a photo back (is-waiting) and lets it go (is-in); without it photos are simply there. */
+@media (prefers-reduced-motion: no-preference) {
+	.tsl-gal--enter-rise { --enter-y: 48px; }
+	.tsl-gal--enter-grow { --enter-s: 0.86; }
+	/* Slide in: from the side the reading starts on. Settle: a little large, then in place. */
+	.tsl-gal--enter-slide { --enter-x: -56px; }
+	[dir="rtl"] .tsl-gal--enter-slide,
+	.tsl-gal--enter-slide:dir(rtl) { --enter-x: 56px; }
+	.tsl-gal--enter-settle { --enter-s: 1.1; }
+	/* Come into focus: blurred, then sharp. A way of its own, so a tile's own filter is left alone. */
+	.tsl-gal--enter-focus { --enter-way: tsl-gal-focus; }
+	.tsl-gal .tsl-gal__fig.is-waiting {
+		animation: var(--enter-way, tsl-gal-enter) var(--enter-time, 0.6s) cubic-bezier(0.22, 0.7, 0.2, 1) both paused;
+	}
+	.tsl-gal .tsl-gal__fig.is-waiting.is-in { animation-play-state: running; }
+}
+/* With the scroll: the way follows the page, done once a photo has come all the way in, back if the page goes back.
+   Where the browser cannot tie it to the scroll, tsl-gallery.js plays it in its time instead. */
 @supports (animation-timeline: view()) {
 	@media (prefers-reduced-motion: no-preference) {
-		.tsl-gal--enter-rise { --enter-y: 48px; }
-		.tsl-gal--enter-grow { --enter-s: 0.86; }
-		[class*="tsl-gal--enter-"] .tsl-gal__fig {
-			animation: tsl-gal-enter linear both;
-			animation-timeline: view();
-			animation-range: entry 0% entry 70%;
+		/* The place of the photo drives it, not the photo: one that moves, shrinks or lies back would change its own way. */
+		.tsl-gal--enter-scroll .tsl-gal__item { view-timeline: --tsl-place block; }
+		/* A gallery that goes sideways moves its photos in sideways: they play as it moves. */
+		.tsl-gal--enter-scroll.tsl-gal--carousel .tsl-gal__item { view-timeline: --tsl-place inline; }
+		.tsl-gal--enter-scroll .tsl-gal__fig {
+			animation: var(--enter-way, tsl-gal-enter) linear both;
+			animation-timeline: --tsl-place;
+			animation-range: entry 0% entry 100%;
 		}
 	}
 }
 @keyframes tsl-gal-enter {
-	from { opacity: var(--enter-o, 0); translate: 0 var(--enter-y, 0); scale: var(--enter-s, 1); rotate: var(--enter-r, none); }
+	from { opacity: var(--enter-o, 0); translate: var(--enter-x, 0) var(--enter-y, 0); scale: var(--enter-s, 1); rotate: var(--enter-r, none); }
+}
+@keyframes tsl-gal-focus {
+	from { opacity: 0.25; filter: blur(12px); }
 }
 
 /* Show more: a native <details>, so it works without JavaScript */
@@ -1273,4 +1315,17 @@ a.tsl-gal__link {
 }
 .tsl-album__back:hover {
 	text-decoration: underline !important;
+}
+
+/* What the page of a PDF says: read by search engines and screen readers, its picture is seen. */
+.tsl-gal .tsl-gal__page-text {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
 }

@@ -3229,6 +3229,13 @@ body.tsl-theme-dark .tsl-editor {
 	scale: 1.04;
 	cursor: grabbing;
 }
+/* The items of an open stack: whole, each with its number. */
+.tsl-s-thumb.is-inside { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 4px; padding: 10px 8px 6px; background: var(--tsl-card); }
+.tsl-s-thumb.is-inside > img { min-height: 0; border-radius: 0; object-fit: contain; filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.35)) drop-shadow(0 2px 4px rgb(0 0 0 / 0.16)); }
+.tsl-s-pageno { color: var(--tsl-muted); font-size: 11px; font-weight: 600; line-height: 1.3; text-align: center; }
+.tsl-s-wall__ghost.is-back { scale: none; box-shadow: none; }
+.tsl-s-wall__stack { min-width: 0; overflow: hidden; color: var(--tsl-ink); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+[dir="rtl"] .tsl-s-wall__out > svg { scale: -1 1; }
 .tsl-s-wall__ghost img {
 	border-radius: inherit;
 }
@@ -4340,3 +4347,88 @@ body.tsl-s-carrying * {
 .tsl-editor .tsl-s-grip svg {
 	stroke-width: 3;
 }
+
+/* A PDF: the window where its pages are chosen, and its card in Items. */
+.tsl-s-pdf { display: grid; gap: 14px; }
+.tsl-editor .tsl-s-pdf [hidden] { display: none; }
+.tsl-s-pdf__start {
+	display: grid;
+	gap: 10px;
+	justify-items: center;
+	padding: 34px 20px;
+	border: 1px dashed var(--tsl-line-strong);
+	border-radius: 14px;
+	text-align: center;
+}
+.tsl-s-pdf.is-reading .tsl-s-pdf__says { padding: 34px 0; text-align: center; }
+/* A PDF with a password. */
+.tsl-s-pdf__lock { display: grid; gap: 14px; justify-items: start; }
+.tsl-s-pdf__lock .tsl-s-field { width: 100%; margin: 0; }
+.tsl-s-pdf__key { display: flex; gap: 8px; }
+.tsl-s-pdf__key input { flex: 1; min-width: 0; }
+.tsl-s-pdf__key button { flex: none; }
+.tsl-s-pdf__says:empty { display: none; }
+.tsl-s-ask.is-pdf .tsl-s-pdf__says { order: -1; color: var(--tsl-ink, inherit); font-weight: 600; }
+.tsl-s-pdf__rest { display: grid; gap: 14px; }
+.tsl-s-pdf__pages {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+	gap: 14px;
+	align-items: end;
+	max-height: 46vh;
+	padding: 6px;
+	overflow: auto;
+}
+.tsl-editor .tsl-s-pdf__page {
+	display: grid;
+	gap: 6px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--tsl-muted);
+	font-size: 12px;
+	text-align: center;
+	cursor: pointer;
+}
+.tsl-s-pdf__sheet {
+	display: block;
+	aspect-ratio: 210 / 297;
+	border-radius: 4px;
+	background: #fff;
+	box-shadow: 0 0 0 1px var(--tsl-line), 0 2px 8px rgba(0, 0, 0, 0.14);
+	overflow: hidden;
+	transition: opacity 0.2s, box-shadow 0.2s;
+}
+.tsl-s-pdf__sheet canvas { display: block; width: 100%; height: 100%; }
+.tsl-s-pdf__page[aria-pressed="true"] .tsl-s-pdf__sheet { box-shadow: 0 0 0 2px #2563eb, 0 2px 8px rgba(0, 0, 0, 0.14); }
+.tsl-s-pdf__page[aria-pressed="false"] .tsl-s-pdf__sheet { opacity: 0.28; }
+.tsl-s-pdf__page[aria-pressed="false"] .tsl-s-pdf__n { text-decoration: line-through; }
+.tsl-editor .tsl-s-pdf__page:focus-visible { outline: 2px solid var(--tsl-blue); outline-offset: 4px; border-radius: 4px; }
+/* A book on the wall: one tile, its cover on the other sheets. */
+.tsl-s-thumb.is-stack { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; padding: 10px 8px 8px; overflow: hidden; background: var(--tsl-card); color: var(--tsl-ink); }
+.tsl-s-bookface { display: grid; place-items: center; min-height: 0; padding: 4px 8px 2px; container-type: size; }
+.tsl-s-bookface__sheets { position: relative; display: grid; place-items: center; height: 100cqh; max-width: 100cqw; border-radius: 3px; background: #fff; color: #64748b; }
+.tsl-s-bookface__sheets.is-wide { width: 92cqw; height: auto; max-height: 100cqh; }
+.tsl-s-bookface__sheets.has-more::before, .tsl-s-bookface__sheets.has-more::after { content: ""; position: absolute; inset: 0; border-radius: 3px; background: #e8ebf0; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.14); rotate: 5deg; transform-origin: 50% 100%; transition: rotate 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.tsl-s-bookface__sheets.has-more::after { background: #f5f6f8; rotate: 2.5deg; }
+.tsl-s-thumb.is-stack:is(:hover, :focus-visible) .has-more::before { rotate: 8deg; }
+.tsl-s-thumb.is-stack:is(:hover, :focus-visible) .has-more::after { rotate: 4deg; }
+.tsl-s-bookface__sheets > img { position: relative; z-index: 1; border-radius: 3px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12), 0 3px 8px rgb(0 0 0 / 0.18); }
+.tsl-s-bookface__sheets > svg { position: relative; z-index: 1; width: 24px; height: 24px; }
+.tsl-s-bookname { display: grid; min-width: 0; text-align: start; line-height: 1.3; }
+.tsl-s-bookname > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tsl-s-bookname b { font-size: 12px; font-weight: 600; }
+.tsl-s-bookname small { color: var(--tsl-muted); font-size: 11px; }
+@media (prefers-reduced-motion: reduce) { .tsl-s-bookface__sheets::before, .tsl-s-bookface__sheets::after { transition: none; } }
+.tsl-s-pdfcards { display: grid; gap: 12px; margin-top: 14px; }
+.tsl-s-pdfcards .tsl-s-help { margin: 8px 0 0; }
+.tsl-s-pdfcard { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--tsl-line); border-radius: 12px; }
+.tsl-s-pdfcard__name { display: flex; gap: 8px; align-items: center; }
+.tsl-s-pdfcard__name svg { flex: none; }
+.tsl-s-pdfcard__name input { flex: 1; min-width: 0; }
+.tsl-s-pdfcard__acts { display: flex; gap: 6px; align-items: center; }
+.tsl-s-pdfcard__acts > .tsl-s-btn { flex: 1; }
+.tsl-s-pdfcard__acts > .tsl-s-icon { flex: none; }
+.tsl-s-pdfcard__acts > .tsl-s-icon:disabled { opacity: 0.35; }
+.tsl-s-pdfcard__name small { flex: none; margin-inline-start: auto; color: var(--tsl-muted); }
+.tsl-s-pdfcard .tsl-s-field { margin: 0; }

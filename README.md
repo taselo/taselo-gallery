@@ -4,7 +4,7 @@
 
 # Taselo Gallery
 
-Fast, beautiful galleries for WordPress with no gaps: eight layouts, full control of the design and a lightbox for mouse, keyboard and touch.
+Fast, beautiful galleries for WordPress with no gaps: nine layouts, full control of the design and a lightbox for mouse, keyboard and touch.
 
 | | |
 |---|---|
@@ -13,11 +13,18 @@ Fast, beautiful galleries for WordPress with no gaps: eight layouts, full contro
 | ![The lightbox, with zoom, slideshow, thumbnails and a link for each photo.](.github/screenshot-3.jpg) | ![Eight layouts: grid, bento, masonry, justified, showcase, wide first, curtains and carousel.](.github/screenshot-4.jpg) |
 | The lightbox, with zoom, slideshow and thumbnails. | Eight layouts. |
 
-This is the source code of the free plugin [Taselo Gallery](https://wordpress.org/plugins/taselo-gallery/), the same files that are on WordPress.org, plus the `tokens/` folder (see below) and the pictures of this page (`.github/`). Guide: [taselo.com/docs/gallery](https://taselo.com/docs/gallery).
+This is the source code of the free plugin [Taselo Gallery](https://wordpress.org/plugins/taselo-gallery/), with its JavaScript and CSS as we write them (on WordPress.org the same files are minified), plus the `tokens/` folder (see below) and the pictures of this page (`.github/`). Guide: [taselo.com/docs/gallery](https://taselo.com/docs/gallery).
 
 ## Source code
 
-Every JavaScript and CSS file is its own human-readable source code, as it was written: nothing is minified, bundled, transpiled or compiled, and there is no build step. Put this folder in `wp-content/plugins/taselo-gallery` and it works.
+Every JavaScript and CSS file is human-readable here, as it was written: nothing is bundled or transpiled. The one exception is PDF.js by Mozilla, in `assets/pdf`, as it is released ([its source](https://github.com/mozilla/pdf.js)). The plugin on WordPress.org has the same files, under the same names, minified one by one with [esbuild](https://esbuild.github.io):
+
+```
+npx esbuild@0.28.2 $(find . -name '*.js' -not -path './assets/pdf/*') --minify --target=esnext --charset=utf8 --outdir=. --outbase=. --allow-overwrite
+npx esbuild@0.28.2 $(find . -name '*.css' -not -path './assets/pdf/*') --minify-whitespace --target=esnext --charset=utf8 --outdir=. --outbase=. --allow-overwrite
+```
+
+It works without this step too. Put this folder in `wp-content/plugins/taselo-gallery` and it works.
 
 - `taselo-gallery.php` – the plugin.
 - `includes/` – the PHP of the plugin: the panel, the block, the Elementor widget, the Divi module, the Bricks element, the imports from other plugins, WPML and Polylang.

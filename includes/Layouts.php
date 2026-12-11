@@ -42,12 +42,18 @@ final class Layouts {
 
 	/** Each layout's own settings in the panel (layout.php: options), each group after the setting it names first. */
 	public static function options( array $list, array $is ): array {
-		foreach ( self::defs() as $def ) {
+		foreach ( self::defs() as $key => $def ) {
 			if ( isset( $def['options'] ) && is_callable( $def['options'] ) ) {
 				foreach ( (array) $def['options']( $is ) as $group ) {
 					$after = (string) array_shift( $group );
 					$at    = array_search( $after, array_column( $list, 'key' ), true );
 					array_splice( $list, false === $at ? count( $list ) : $at + 1, 0, $group );
+				}
+			}
+			// Its own words for some settings.
+			foreach ( $list as $i => $c ) {
+				if ( isset( $def['words'][ $c['key'] ] ) ) {
+					$list[ $i ]['label_by'][ $key ] = $def['words'][ $c['key'] ];
 				}
 			}
 		}

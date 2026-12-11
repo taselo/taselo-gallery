@@ -176,10 +176,13 @@ final class Plugin extends Framework\Plugin {
 		return (array) apply_filters(
 			'taselo_gallery_enters',
 			array(
-				'none' => __( 'No animation', 'taselo-gallery' ),
-				'fade' => __( 'Fade in', 'taselo-gallery' ),
-				'rise' => __( 'Rise', 'taselo-gallery' ),
-				'grow' => __( 'Grow', 'taselo-gallery' ),
+				'none'   => __( 'No animation', 'taselo-gallery' ),
+				'fade'   => __( 'Fade in', 'taselo-gallery' ),
+				'rise'   => __( 'Rise', 'taselo-gallery' ),
+				'grow'   => __( 'Grow', 'taselo-gallery' ),
+				'slide'  => __( 'Slide in', 'taselo-gallery' ),
+				'settle' => __( 'Settle', 'taselo-gallery' ),
+				'focus'  => __( 'Come into focus', 'taselo-gallery' ),
 			)
 		);
 	}
@@ -219,6 +222,7 @@ final class Plugin extends Framework\Plugin {
 			'seconds'   => (int) ( $opts['lightbox_seconds'] ?? 4 ),
 			'share'     => (bool) ( $opts['lightbox_share'] ?? false ),
 			'download'  => ! empty( $opts['lightbox_download'] ),
+			'protect'   => ! empty( $opts['protect'] ),
 			'networks'  => array_values( array_filter( array_keys( self::networks() ), static fn( string $n ): bool => ! empty( $opts[ 'lightbox_net_' . $n ] ) ) ),
 			'captions'  => (bool) ( $opts['lightbox_captions'] ?? true ),
 			'info'      => (bool) ( $opts['lightbox_data'] ?? false ),
@@ -285,6 +289,7 @@ final class Plugin extends Framework\Plugin {
 				'name'     => __( 'Name of this gallery', 'taselo-gallery' ),
 			),
 			'hub'         => fn() => ( new Editor( $this ) )->summary(),
+			'review'      => 'https://wordpress.org/support/plugin/taselo-gallery/reviews/#new-post',
 			'editor'      => true,
 			'strict'      => true,
 			// The page always has the gallery made by the server: the options are not sent again for the script.
@@ -368,10 +373,12 @@ final class Plugin extends Framework\Plugin {
 			array( 'key' => 'columns_tablet', 'type' => 'range', 'label' => __( 'Columns (tablet)', 'taselo-gallery' ), 'panel' => $size, 'min' => 1, 'max' => 6, 'default' => 2, 'show_if' => $columns ),
 			array( 'key' => 'columns_mobile', 'type' => 'range', 'label' => __( 'Columns (phone)', 'taselo-gallery' ), 'panel' => $size, 'min' => 1, 'max' => 4, 'default' => 2, 'show_if' => $columns ),
 			array( 'key' => 'row_height', 'type' => 'range', 'label' => __( 'Row height', 'taselo-gallery' ), 'panel' => $size, 'min' => 120, 'max' => 480, 'step' => 10, 'unit' => 'px', 'default' => 240, 'show_if' => $rows ),
+			array( 'key' => 'row_height_tablet', 'type' => 'range', 'nullable' => true, 'label' => __( 'Row height (tablet)', 'taselo-gallery' ), 'panel' => $size, 'min' => 80, 'max' => 480, 'step' => 10, 'unit' => 'px', 'default' => null, 'show_if' => $rows ),
 			array( 'key' => 'row_height_mobile', 'type' => 'range', 'nullable' => true, 'label' => __( 'Row height (phone)', 'taselo-gallery' ), 'panel' => $size, 'min' => 80, 'max' => 360, 'step' => 10, 'unit' => 'px', 'default' => null, 'show_if' => $rows ),
 			array( 'key' => 'ratio', 'type' => 'select', 'label' => __( 'Image shape', 'taselo-gallery' ), 'panel' => $size, 'choices' => self::ratios(), 'default' => '1', 'show_if' => $shape ),
 			array( 'key' => 'fit', 'type' => 'segmented', 'label' => __( 'Photos in the tiles', 'taselo-gallery' ), 'panel' => $size, 'choices' => array( 'cover' => __( 'Cut to fill the tile', 'taselo-gallery' ), 'contain' => __( 'Show the whole photo', 'taselo-gallery' ) ), 'default' => 'cover', 'help' => __( 'With the whole photo, the important point does nothing.', 'taselo-gallery' ), 'show_if' => $all( $shape, array( 'ratio', array( '!original' ) ) ) ),
 			array( 'key' => 'gap', 'type' => 'range', 'label' => __( 'Space between the items', 'taselo-gallery' ), 'panel' => $size, 'min' => 0, 'max' => 48, 'unit' => 'px', 'default' => 12, 'show_if' => $not( 'no_gap' ) ),
+			array( 'key' => 'gap_tablet', 'type' => 'range', 'nullable' => true, 'label' => __( 'Space between the items (tablet)', 'taselo-gallery' ), 'panel' => $size, 'min' => 0, 'max' => 48, 'unit' => 'px', 'default' => null, 'show_if' => $not( 'no_gap' ) ),
 			array( 'key' => 'gap_mobile', 'type' => 'range', 'nullable' => true, 'label' => __( 'Space between the items (phone)', 'taselo-gallery' ), 'panel' => $size, 'min' => 0, 'max' => 48, 'unit' => 'px', 'default' => null, 'show_if' => $not( 'no_gap' ) ),
 			array( 'key' => 'autoplay', 'type' => 'toggle', 'label' => __( 'Move by itself', 'taselo-gallery' ), 'panel' => $size, 'default' => false, 'show_if' => $moves ),
 			array( 'key' => 'autoplay_seconds', 'type' => 'range', 'label' => __( 'Seconds per step', 'taselo-gallery' ), 'panel' => $size, 'min' => 2, 'max' => 12, 'unit' => 's', 'default' => 5, 'show_if' => $autos ),
@@ -401,6 +408,8 @@ final class Plugin extends Framework\Plugin {
 			array( 'key' => 'shadow', 'type' => 'segmented', 'label' => __( 'Photo shadow', 'taselo-gallery' ), 'panel' => $colour, 'choices' => array( 'none' => __( 'No shadow', 'taselo-gallery' ), 'soft' => __( 'Soft', 'taselo-gallery' ), 'strong' => __( 'Strong', 'taselo-gallery' ) ), 'default' => 'none', 'show_if' => $not( 'no_shadow' ) ),
 			array( 'key' => 'inset', 'type' => 'select', 'label' => __( 'Space around the photos', 'taselo-gallery' ), 'panel' => $colour, 'choices' => array( 'auto' => __( 'Automatic', 'taselo-gallery' ), 'none' => __( 'None', 'taselo-gallery' ) ) + $sizes + array( 'own' => __( 'Custom', 'taselo-gallery' ) ), 'default' => 'auto', 'help' => __( 'Between the photos and the edge of the background.', 'taselo-gallery' ), 'show_if' => $not( 'no_inset' ) ),
 			array( 'key' => 'inset_sides', 'type' => 'text', 'ui' => 'sides', 'label' => __( 'Space on each side', 'taselo-gallery' ), 'panel' => $colour, 'default' => '24 24 24 24', 'placeholder' => '24 24 24 24', 'help' => __( 'Top, right, bottom, left, in pixels.', 'taselo-gallery' ), 'show_if' => $all( $not( 'no_inset' ), array( 'inset', array( 'own' ) ) ) ),
+			array( 'key' => 'max_width', 'type' => 'range', 'label' => __( 'Largest width', 'taselo-gallery' ), 'panel' => $colour, 'min' => 0, 'max' => 2400, 'step' => 20, 'unit' => 'px', 'default' => 0, 'help' => __( 'With 0 the gallery takes all the width its place on the page gives it.', 'taselo-gallery' ) ),
+			array( 'key' => 'page_align', 'type' => 'segmented', 'label' => __( 'Position on the page', 'taselo-gallery' ), 'panel' => $colour, 'choices' => array( 'start' => __( 'Start', 'taselo-gallery' ), 'center' => __( 'Centre', 'taselo-gallery' ), 'end' => __( 'End', 'taselo-gallery' ) ), 'default' => 'center', 'show_if' => array( 'max_width', array( '!0' ) ) ),
 
 			array( 'key' => 'btn_ink', 'type' => 'color', 'label' => __( 'Colour', 'taselo-gallery' ), 'panel' => $buttons, 'default' => '', 'help' => __( 'Of the arrows, the pause button and the other buttons on the gallery, where its layout has them.', 'taselo-gallery' ) , 'show_if' => $buttons_on ),
 			array( 'key' => 'btn_bg', 'type' => 'color', 'label' => __( 'Background', 'taselo-gallery' ), 'panel' => $buttons, 'default' => '' , 'show_if' => $buttons_on ),
@@ -426,6 +435,8 @@ final class Plugin extends Framework\Plugin {
 
 			array( 'key' => 'hover', 'type' => 'select', 'ui' => 'chips', 'label' => __( 'Hover effect', 'taselo-gallery' ), 'panel' => $motion, 'choices' => self::hovers(), 'default' => 'zoom' ),
 			array( 'key' => 'enter', 'type' => 'select', 'ui' => 'chips', 'label' => __( 'When photos appear', 'taselo-gallery' ), 'panel' => $motion, 'choices' => self::enters(), 'default' => 'none', 'help' => __( 'Never shown to visitors who prefer less motion.', 'taselo-gallery' ), 'show_if' => $not( 'no_enter' ) ),
+			array( 'key' => 'enter_mode', 'type' => 'segmented', 'label' => __( 'The animation plays', 'taselo-gallery' ), 'panel' => $motion, 'choices' => array( 'time' => __( 'In its time', 'taselo-gallery' ), 'scroll' => __( 'With the scroll', 'taselo-gallery' ) ), 'default' => 'time', 'help' => __( 'In its time: once, as each photo comes into view. With the scroll: it moves as the page moves, and goes back if the page goes back.', 'taselo-gallery' ), 'show_if' => $all( $not( 'no_enter' ), array( 'enter', array( '!none' ) ) ) ),
+			array( 'key' => 'enter_time', 'type' => 'range', 'label' => __( 'Length of the animation', 'taselo-gallery' ), 'panel' => $motion, 'min' => 0.3, 'max' => 1.5, 'step' => 0.1, 'unit' => 's', 'default' => 0.6, 'show_if' => $all( $not( 'no_enter' ), array( 'enter', array( '!none' ) ), array( 'enter_mode', array( 'time' ) ) ) ),
 
 			array( 'key' => 'video_bar', 'type' => 'toggle', 'label' => __( 'Our controls under YouTube and Vimeo videos', 'taselo-gallery' ), 'panel' => $av, 'default' => false, 'help' => __( 'The same controls as your own videos. YouTube also keeps its own.', 'taselo-gallery' ), 'show_if' => $videos ),
 			array( 'key' => 'lightbox', 'type' => 'toggle', 'label' => __( 'Open photos in the lightbox', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => true ),
@@ -449,6 +460,7 @@ final class Plugin extends Framework\Plugin {
 				self::networks()
 			),
 			array( 'key' => 'lightbox_download', 'type' => 'toggle', 'label' => __( 'Download button', 'taselo-gallery' ), 'help' => __( 'Visitors save the photo, at its largest size.', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => false, 'show_if' => $open ),
+			array( 'key' => 'protect', 'type' => 'toggle', 'label' => __( 'Protect the photos', 'taselo-gallery' ), 'help' => __( 'No menu to save them and no dragging them away, on the page and in the lightbox. It stops most visitors, not all: what is on a screen can always be copied.', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => false ),
 			array( 'key' => 'lightbox_captions', 'type' => 'toggle', 'label' => __( 'Captions', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => true, 'show_if' => $open ),
 			array( 'key' => 'lightbox_data', 'type' => 'toggle', 'label' => __( 'Camera data', 'taselo-gallery' ), 'help' => __( 'Camera, lens, focal length, aperture, exposure time and ISO, when the file has them. Never the place.', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => false, 'show_if' => $open ),
 			array( 'key' => 'lightbox_ambient', 'type' => 'toggle', 'label' => __( 'Blurred photo in the background', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => true, 'show_if' => $open ),
@@ -479,7 +491,7 @@ final class Plugin extends Framework\Plugin {
 	 * @return string[]
 	 */
 	public static function layout_keys(): array {
-		return (array) apply_filters( 'taselo_gallery_layout_keys', array( 'columns', 'columns_tablet', 'columns_mobile', 'row_height', 'row_height_mobile', 'ratio', 'fit', 'gap', 'gap_mobile', 'strips', 'blind_screen', 'blind_height', 'autoplay', 'autoplay_seconds', 'direction', 'rest', 'pause_place' ) );
+		return (array) apply_filters( 'taselo_gallery_layout_keys', array( 'columns', 'columns_tablet', 'columns_mobile', 'row_height', 'row_height_tablet', 'row_height_mobile', 'ratio', 'fit', 'gap', 'gap_tablet', 'gap_mobile', 'strips', 'blind_screen', 'blind_height', 'book_screen', 'book_height', 'autoplay', 'autoplay_seconds', 'direction', 'rest', 'pause_place' ) );
 	}
 
 	/** The options, made once. */
@@ -1065,6 +1077,7 @@ final class Plugin extends Framework\Plugin {
 		Lighter::register();
 		Yours::register();
 		Layouts::register();
+		Pdf::register();
 		Languages::register();
 		add_filter( 'taselo_gallery_edit_button', array( $this, 'edit_button' ), 10, 2 );
 		add_filter( 'taselo_gallery_public_data', array( $this, 'public_data' ), 10, 2 );
@@ -1724,6 +1737,10 @@ final class Plugin extends Framework\Plugin {
 	/** The sheet around the photos: colours, title, text. */
 	public function shell( array $opts, bool $placed, string $inner, string $class = '', string $bar = '', string $attr = '', string $foot = '' ): string {
 		$opts['hover'] = self::hover_of( $opts );
+		// A photo colour the layout cannot draw (One colour in a room drawn in 3D): the photos as they are.
+		if ( in_array( (string) ( $opts['photo_filter'] ?? 'none' ), self::off()['photo_filter'][ (string) ( $opts['layout'] ?? '' ) ] ?? array(), true ) ) {
+			$opts['photo_filter'] = 'none';
+		}
 		// Text on Automatic over a background of one's own: light on a dark one, dark on a light one,
 		// so the words, the numbers and the pause button are seen (not the theme's colour on it).
 		if ( '' === (string) $opts['ink'] && '' !== (string) $opts['bg'] ) {
@@ -1735,7 +1752,7 @@ final class Plugin extends Framework\Plugin {
 			'--tsl-cols-t'   => (int) $opts['columns_tablet'],
 			'--tsl-cols-m'   => (int) $opts['columns_mobile'],
 			'--tsl-gap'      => (int) $opts['gap'] . 'px',
-			'--tsl-gap-m'    => (int) ( $opts['gap_mobile'] ?? $opts['gap'] ) . 'px',
+			'--tsl-gap-m'    => (int) Layout::gap_of( $opts, 's' ) . 'px', // the phone's, or the tablet's, or the computer's
 			'--tsl-radius'   => ( $framed ? (int) $opts['radius'] : 8 ) . 'px', // a layout without these options keeps the usual ones, never those chosen for another layout
 			'--tsl-ratio'    => 'original' === $opts['ratio'] ? 'auto' : (string) $opts['ratio'],
 			'--tsl-row'      => (int) $opts['row_height'] . 'px',
@@ -1744,6 +1761,10 @@ final class Plugin extends Framework\Plugin {
 			'--tsl-sheet'    => (string) $opts['bg'],
 			'--tsl-ink'      => (string) $opts['ink'],
 		);
+		// How long a photo takes to appear: a tenth of a second at a time, within the range of the option.
+		if ( 'none' !== self::enter_of( $opts ) ) {
+			$vars['--enter-time'] = round( max( 0.3, min( 1.5, (float) ( $opts['enter_time'] ?? 0.6 ) ) ), 1 ) . 's';
+		}
 		// The buttons on the gallery (arrows, pause, lightbox): only what was changed is set; the rest as each layout draws it.
 		if ( '' !== (string) ( $opts['btn_ink'] ?? '' ) ) {
 			$vars['--tsl-btn-ink'] = (string) $opts['btn_ink'];
@@ -1768,6 +1789,15 @@ final class Plugin extends Framework\Plugin {
 			foreach ( self::sides( (string) $opts['inset_sides'] ) as $i => $sides ) {
 				$vars[ '--tsl-pad' . array( '', '-t', '-m' )[ $i ] ] = $sides;
 			}
+		}
+		// A space of its own on a tablet.
+		if ( isset( $opts['gap_tablet'] ) ) {
+			$vars['--tsl-gap-t'] = (int) $opts['gap_tablet'] . 'px';
+		}
+		// The largest the gallery may be on the page, and where it stays when the page is wider.
+		$widest = max( 0, min( 2400, (int) ( $opts['max_width'] ?? 0 ) ) );
+		if ( $widest ) {
+			$vars['--tsl-max'] = $widest . 'px';
 		}
 		// One or two photos never grow taller than the screen: the gallery is narrower, in the middle.
 		if ( $placed && '' !== $this->widest ) {
@@ -1794,11 +1824,15 @@ final class Plugin extends Framework\Plugin {
 			'' !== $opts['ink'] ? 'tsl-gal--ink' : '',
 			'none' !== $opts['shadow'] && ! self::is( (string) $opts['layout'], 'no_shadow' ) ? 'tsl-gal--shadow-' . $opts['shadow'] : '',
 			'none' !== self::enter_of( $opts ) ? 'tsl-gal--enter-' . self::enter_of( $opts ) : '',
+			'none' !== self::enter_of( $opts ) && 'scroll' === ( $opts['enter_mode'] ?? 'time' ) ? 'tsl-gal--enter-scroll' : '',
 			'm' !== $opts['heading_size'] ? 'tsl-gal--title-' . $opts['heading_size'] : '',
 			'center' === $opts['heading_align'] ? 'tsl-gal--title-center' : '',
 			'm' !== $opts['caption_size'] ? 'tsl-gal--capsize-' . $opts['caption_size'] : '',
 			'center' === $opts['caption_align'] ? 'tsl-gal--capcenter' : '',
 			'original' === $opts['ratio'] ? 'tsl-gal--natural' : '',
+			isset( $opts['gap_tablet'] ) ? 'tsl-gal--gap-t' : '',
+			$widest ? 'tsl-gal--max' . ( in_array( $opts['page_align'] ?? 'center', array( 'start', 'end' ), true ) ? ' tsl-gal--max-' . $opts['page_align'] : '' ) : '',
+			! empty( $opts['protect'] ) ? 'tsl-gal--protect' : '',
 			self::whole( $opts ) ? 'tsl-gal--whole' : '',
 			$class,
 		);
@@ -1857,7 +1891,7 @@ final class Plugin extends Framework\Plugin {
 			esc_attr( (string) wp_json_encode( $lightbox ) ),
 			$defs . $head . $bar,
 			$inner,
-			esc_attr( (string) wp_json_encode( array_intersect_key( $opts, array_flip( array( 'columns', 'columns_tablet', 'columns_mobile', 'gap', 'gap_mobile', 'row_height', 'row_height_mobile', 'ratio' ) ) ) + (array) apply_filters( 'taselo_gallery_layout_data', array(), $opts ) + array( 'recipe' => self::recipe( (string) $opts['layout'] ) ) ) ), // the recipe: for placing the photos again when visitors filter
+			esc_attr( (string) wp_json_encode( array_intersect_key( $opts, array_flip( array( 'columns', 'columns_tablet', 'columns_mobile', 'gap', 'gap_tablet', 'gap_mobile', 'row_height', 'row_height_tablet', 'row_height_mobile', 'ratio' ) ) ) + (array) apply_filters( 'taselo_gallery_layout_data', array(), $opts ) + array( 'recipe' => self::recipe( (string) $opts['layout'] ) ) ) ), // the recipe: for placing the photos again when visitors filter
 			$attr,
 			$foot
 		);

@@ -4,7 +4,7 @@
  * plugin; when several are active, the newest copy shows it.
  *
  * - The Taselo plugins that are here, each with what it tells about itself ("hub" in its config).
- * - Help, and a technical summary to copy. Nothing is sent anywhere, and no server is asked.
+ * - A technical summary to copy. Nothing is sent anywhere, and no server is asked.
  *
  * @package Taselo\Gallery\Framework
  */
@@ -114,172 +114,153 @@ final class Hub {
 		?>
 		<div class="tsl-hub">
 			<?php do_action( 'taselo_hub_notes' ); ?>
-			<?php if ( count( $here ) > 1 ) : // With one plugin, the plugin itself comes first: a count of one says nothing. ?>
-			<div class="tsl-hub__hero">
-				<h2><?php esc_html_e( 'Your site, piece by piece.', 'taselo-gallery' ); ?></h2>
-				<p>
-					<?php
-					/* translators: %d: number of Taselo plugins. */
-					echo esc_html( sprintf( _n( '%d piece in place.', '%d pieces in place.', count( $here ), 'taselo-gallery' ), count( $here ) ) );
-					?>
-				</p>
-			</div>
-			<?php endif; ?>
-
-			<?php // With one plugin there is no title above: this one, for screen readers, is the heading of the page. ?>
-			<<?php echo count( $here ) > 1 ? 'h3' : 'h2'; ?> class="screen-reader-text"><?php esc_html_e( 'Your Taselo plugins', 'taselo-gallery' ); ?></<?php echo count( $here ) > 1 ? 'h3' : 'h2'; ?>>
-			<?php
-			// A piece that has levels takes a whole row, with them beside it; the others are cards.
-			$tells = array_map( static fn( $product ) => isset( $product['hub'] ) && is_callable( $product['hub'] ) ? (array) $product['hub']() : array(), $here );
-			$wide  = array_filter( $tells, static fn( $tell ) => ! empty( $tell['levels'] ) );
-			foreach ( array_filter( array( $wide, array_diff_key( $tells, $wide ) ) ) as $row => $list ) {
-				echo '<ul class="tsl-hub__here' . ( $row || ! $wide ? '' : ' is-wide' ) . ( 1 === count( $list ) || ( $wide && ! $row ) ? ' is-one' : '' ) . '">';
-				foreach ( $list as $slug => $tell ) {
-					self::piece_here( (string) $slug, $here[ $slug ], $tell );
-				}
-				echo '</ul>';
-			}
-			?>
-
-			<div class="tsl-hub__foot">
+			<h2 class="screen-reader-text"><?php esc_html_e( 'Your Taselo plugins', 'taselo-gallery' ); ?></h2>
+			<ul class="tsl-hub__list<?php echo 1 === count( $here ) ? ' is-one' : ''; ?>">
 				<?php
-				do_action( 'taselo_hub_foot' );
-				self::help( $here );
+				foreach ( $here as $slug => $product ) {
+					self::piece( (string) $slug, $product, isset( $product['hub'] ) && is_callable( $product['hub'] ) ? (array) $product['hub']() : array() );
+				}
 				?>
-			</div>
+			</ul>
+			<?php
+			do_action( 'taselo_hub_foot' );
+			self::help( $here );
+			?>
 		</div>
 		<?php
 	}
 
-	/** A plugin that is here: what it tells about itself, its latest pictures, the way in. */
-	private static function piece_here( string $slug, array $product, array $tell ): void {
-		$text = is_callable( $product['description'] ) ? $product['description']() : (string) $product['description'];
-		$pics = array_slice( array_filter( (array) ( $tell['pictures'] ?? array() ) ), 0, 8 );
-		$url  = admin_url( 'admin.php?page=' . $slug );
+	/** A plugin that is here. Every one has the same card: its name, what was changed last, what can be done. */
+	private static function piece( string $slug, array $product, array $tell ): void {
+		$url    = admin_url( 'admin.php?page=' . $slug );
+		$levels = array_filter( (array) ( $tell['levels'] ?? array() ) );
+		$open   = (string) ( $tell['open'] ?? __( 'Open', 'taselo-gallery' ) );
+		$box    = 'tsl-hub-' . sanitize_html_class( $slug );
+		// A plugin older than this page gives pictures alone.
+		$recent = array_slice( array_filter( (array) ( $tell['recent'] ?? $tell['pictures'] ?? array() ), 'is_array' ), 0, 4 );
 		?>
-		<li class="tsl-hub__piece<?php echo $pics ? ' has-pictures' : ''; ?><?php echo empty( $tell['levels'] ) ? '' : ' has-levels'; ?>" style="<?php echo esc_attr( self::colours( $product ) ); ?>">
-			<div class="tsl-hub__body">
-				<h4 class="tsl-hub__name">
-					<?php if ( in_array( $product['short'], self::MOVING, true ) ) : ?>
-						<?php $once = 'gallery' === $product['short']; // Plays once: a click plays it again. The others go on: a click stops them. ?>
-						<button type="button" class="tsl-hub__logo tsl-hub__logo--<?php echo esc_attr( $product['short'] ); ?>" data-logo="<?php echo esc_attr( $once ? 'again' : 'stop' ); ?>" aria-label="<?php esc_attr_e( 'Stop the animation', 'taselo-gallery' ); ?>"><?php echo wp_kses( $once ? self::GALLERY_LOGO : Admin_Page::logo(), Admin_Page::svg_tags() ); ?></button>
-					<?php else : ?>
-						<?php echo wp_kses( Admin_Page::logo(), Admin_Page::svg_tags() ); ?>
-					<?php endif; ?>
-					<span>taselo<b>.<?php echo esc_html( $product['short'] ); ?></b></span>
-					<span class="tsl-badge"><?php echo esc_html( 'v' . $product['version'] ); ?></span>
-					<?php if ( ! empty( $tell['level'] ) ) : ?>
-						<span class="tsl-badge tsl-hub__now<?php echo empty( $tell['bright'] ) ? '' : ' is-bright'; ?>"><?php echo esc_html( (string) $tell['level'] ); ?></span>
-					<?php endif; ?>
-				</h4>
-				<p class="tsl-hub__text"><?php echo esc_html( $text ); ?></p>
-				<?php if ( ! empty( $tell['facts'] ) ) : ?>
-					<ul class="tsl-hub__facts">
-						<?php foreach ( (array) $tell['facts'] as [ $number, $label ] ) : ?>
-							<li><b><?php echo esc_html( $number ); ?></b> <?php echo esc_html( $label ); ?></li>
-						<?php endforeach; ?>
-					</ul>
+		<li class="tsl-hub__piece" style="<?php echo esc_attr( self::colours( $product ) ); ?>">
+			<header class="tsl-hub__head">
+				<?php if ( in_array( $product['short'], self::MOVING, true ) ) : // Plays once: a click plays it again. ?>
+					<button type="button" class="tsl-hub__logo tsl-hub__logo--<?php echo esc_attr( $product['short'] ); ?>" data-logo="again" aria-label="<?php esc_attr_e( 'Stop the animation', 'taselo-gallery' ); ?>"><?php echo wp_kses( self::GALLERY_LOGO, Admin_Page::svg_tags() ); ?></button>
+				<?php else : ?>
+					<span class="tsl-hub__logo"><?php echo wp_kses( Admin_Page::logo(), Admin_Page::svg_tags() ); ?></span>
 				<?php endif; ?>
-				<?php if ( ! empty( $tell['todo'] ) ) : ?>
-					<?php [ $what, $button, $where ] = $tell['todo']; ?>
-					<p class="tsl-hub__todo"><span><?php echo esc_html( (string) $what ); ?></span> <a class="tsl-hub__btn" href="<?php echo esc_url( (string) $where ); ?>"><?php echo esc_html( (string) $button ); ?></a></p>
+				<div>
+					<h3 class="tsl-hub__name">
+						<span>taselo<b>.<?php echo esc_html( $product['short'] ); ?></b></span>
+						<?php if ( ! empty( $tell['level'] ) ) : ?>
+							<span class="tsl-badge tsl-hub__now<?php echo empty( $tell['bright'] ) ? '' : ' is-bright'; ?>"><?php echo esc_html( (string) $tell['level'] ); ?></span>
+						<?php endif; ?>
+					</h3>
+					<p class="tsl-hub__facts">
+						<?php
+						if ( empty( $tell['facts'] ) ) {
+							echo esc_html( is_callable( $product['description'] ) ? (string) $product['description']() : (string) $product['description'] );
+						}
+						foreach ( (array) ( $tell['facts'] ?? array() ) as [ $number, $label ] ) {
+							echo '<span>' . esc_html( $number . ' ' . $label ) . '</span> ';
+						}
+						?>
+					</p>
+				</div>
+			</header>
+
+			<?php if ( $recent ) : ?>
+				<ul class="tsl-hub__recent" aria-label="<?php esc_attr_e( 'Changed last', 'taselo-gallery' ); ?>">
+					<?php foreach ( $recent as $one ) : ?>
+						<li><a class="tsl-hub__one" href="<?php echo esc_url( (string) ( $one['url'] ?? $url ) ); ?>">
+							<?php if ( ! empty( $one['src'] ) ) : ?>
+								<img src="<?php echo esc_url( $one['src'] ); ?>" alt="" loading="lazy" decoding="async">
+							<?php else : ?>
+								<span class="tsl-hub__sheet" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+							<?php endif; ?>
+							<span class="tsl-hub__title"><?php echo esc_html( (string) ( $one['title'] ?? $one['name'] ?? '' ) ); ?></span>
+						</a></li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
+
+			<?php if ( ! empty( $tell['todo'] ) ) : ?>
+				<?php [ $what, $button, $where ] = $tell['todo']; ?>
+				<p class="tsl-hub__todo"><span><?php echo esc_html( (string) $what ); ?></span> <a href="<?php echo esc_url( (string) $where ); ?>"><?php echo esc_html( (string) $button ); ?></a></p>
+			<?php endif; ?>
+
+			<div class="tsl-hub__acts">
+				<?php if ( ! empty( $tell['new'] ) ) : ?>
+					<a class="tsl-hub__btn tsl-hub__btn--main" href="<?php echo esc_url( (string) $tell['new'][1] ); ?>"><?php echo esc_html( (string) $tell['new'][0] ); ?></a>
 				<?php endif; ?>
-				<?php
-				if ( ! empty( $tell['levels'] ) ) {
-					$pics ? self::pictures( $pics ) : self::blank();
-				}
-				?>
-				<div class="tsl-hub__acts">
-					<?php if ( ! empty( $tell['new'] ) ) : ?>
-						<a class="tsl-hub__btn tsl-hub__btn--main" href="<?php echo esc_url( (string) $tell['new'][1] ); ?>"><?php echo esc_html( (string) $tell['new'][0] ); ?></a>
-					<?php endif; ?>
-					<a class="tsl-hub__btn<?php echo empty( $tell['new'] ) ? ' tsl-hub__btn--main' : ''; ?>" href="<?php echo esc_url( $url ); ?>">
-						<?php echo esc_html( (string) ( $tell['open'] ?? __( 'Open', 'taselo-gallery' ) ) ); ?>
-						<span class="screen-reader-text"><?php echo esc_html( (string) $product['name'] ); ?></span>
-					</a>
+				<a class="tsl-hub__btn<?php echo empty( $tell['new'] ) ? ' tsl-hub__btn--main' : ''; ?>" href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $open ); ?></a>
+			</div>
+
+			<footer class="tsl-hub__end">
+				<span>
+					<?php
+					/* translators: %s: a version number. */
+					echo esc_html( sprintf( __( 'Version %s', 'taselo-gallery' ), $product['version'] ) );
+					?>
+				</span>
+				<div>
 					<?php if ( ! empty( $tell['settings'] ) ) : ?>
-						<a class="tsl-hub__btn" href="<?php echo esc_url( (string) $tell['settings'] ); ?>">
-							<?php esc_html_e( 'Settings', 'taselo-gallery' ); ?>
-							<span class="screen-reader-text"><?php echo esc_html( (string) $product['name'] ); ?></span>
-						</a>
+						<a class="tsl-hub__text" href="<?php echo esc_url( (string) $tell['settings'] ); ?>"><?php esc_html_e( 'Settings', 'taselo-gallery' ); ?><span class="screen-reader-text"> <?php echo esc_html( (string) $product['name'] ); ?></span></a>
+					<?php endif; ?>
+					<?php if ( $levels ) : ?>
+						<button type="button" class="tsl-hub__text" data-hub-open="<?php echo esc_attr( $box ); ?>" aria-haspopup="dialog"><?php esc_html_e( 'What it includes', 'taselo-gallery' ); ?><span class="screen-reader-text"> <?php echo esc_html( (string) $product['name'] ); ?></span></button>
 					<?php endif; ?>
 				</div>
-			</div>
+			</footer>
 			<?php
-			if ( empty( $tell['levels'] ) ) {
-				self::pictures( array_slice( $pics, 0, 6 ) );
+			if ( $levels ) {
+				self::box( $box, (string) $product['name'], static fn() => self::levels( $levels ) );
 			}
-			self::levels( (array) ( $tell['levels'] ?? array() ) );
 			?>
 		</li>
 		<?php
 	}
 
-	/** Where the latest pictures will be. */
-	private static function blank(): void {
-		echo '<div class="tsl-hub__pictures is-blank" data-n="4" aria-hidden="true"><span></span><span></span><span></span><span></span></div>';
-	}
-
-	/** @param string[] $pics */
-	/** @param array<int, string|array{src: string, url?: string, name?: string}> $pics A picture, or a picture that opens what it shows. */
-	private static function pictures( array $pics ): void {
-		if ( ! $pics ) {
-			return;
-		}
-		$links = array() !== array_filter( $pics, static fn( $p ): bool => is_array( $p ) && ! empty( $p['url'] ) );
+	/** A window over the page. */
+	private static function box( string $id, string $title, callable $inside ): void {
 		?>
-		<div class="tsl-hub__pictures" data-n="<?php echo esc_attr( (string) count( $pics ) ); ?>"<?php echo $links ? '' : ' aria-hidden="true"'; ?>>
-			<?php foreach ( $pics as $pic ) : ?>
-				<?php $pic = is_array( $pic ) ? $pic : array( 'src' => $pic ); ?>
-				<?php if ( ! empty( $pic['url'] ) ) : ?>
-					<a class="tsl-hub__pic" href="<?php echo esc_url( $pic['url'] ); ?>" title="<?php echo esc_attr( (string) ( $pic['name'] ?? '' ) ); ?>">
-						<img src="<?php echo esc_url( $pic['src'] ); ?>" alt="" loading="lazy" decoding="async">
-						<span class="screen-reader-text"><?php echo esc_html( (string) ( $pic['name'] ?? '' ) ); ?></span>
-					</a>
-				<?php else : ?>
-					<img src="<?php echo esc_url( $pic['src'] ); ?>" alt="" loading="lazy" decoding="async">
-				<?php endif; ?>
-			<?php endforeach; ?>
-		</div>
+		<dialog class="tsl-hub__box" id="<?php echo esc_attr( $id ); ?>" aria-labelledby="<?php echo esc_attr( $id ); ?>-title">
+			<div class="tsl-hub__bar">
+				<h3 id="<?php echo esc_attr( $id ); ?>-title"><?php echo esc_html( $title ); ?></h3>
+				<button type="button" class="tsl-hub__x" data-hub-close aria-label="<?php esc_attr_e( 'Close', 'taselo-gallery' ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+			</div>
+			<div class="tsl-hub__in" tabindex="0"><?php $inside(); ?></div>
+		</dialog>
 		<?php
 	}
 
 	/**
-	 * The levels of a piece side by side: what is on, what is not, what is not ready.
+	 * The levels of a piece, one under the other: what is on, what is not, what is not ready.
 	 *
 	 * @param array<int, array{name: string, state: string, label?: string, note?: string, items: array<int, string|array{0: string, 1: string}>}> $levels State: on, off or soon. An item with a second word is not there yet.
 	 */
 	private static function levels( array $levels ): void {
-		if ( ! $levels ) {
-			return;
-		}
-		// One list alone is shown whole, in two columns; several, side by side, each with its first six.
-		$alone = 1 === count( $levels );
-		echo '<div class="tsl-hub__levels' . ( $alone ? ' is-alone' : '' ) . '">';
 		foreach ( $levels as $level ) {
 			printf(
-				'<section class="tsl-hub__level is-%1$s"><h5>%2$s%3$s</h5>%4$s<ul>',
+				'<section class="tsl-hub__level is-%1$s"><h4>%2$s%3$s</h4>%4$s<ul>',
 				esc_attr( $level['state'] ),
 				esc_html( $level['name'] ),
 				empty( $level['label'] ) ? '' : ' <span class="tsl-badge">' . esc_html( $level['label'] ) . '</span>',
 				empty( $level['note'] ) ? '' : '<p>' . esc_html( (string) $level['note'] ) . '</p>'
 			);
-			// The first six, the most wanted; the rest under one button, so the two columns read at a glance.
-			$items = array_values( (array) $level['items'] );
-			foreach ( $items as $n => $item ) {
-				if ( 6 === $n && ! $alone ) {
-					printf(
-						'</ul><details class="tsl-hub__rest"><summary>%s</summary><ul>',
-						/* translators: %d: number of features. */
-						esc_html( sprintf( _n( 'See everything (%d more)', 'See everything (%d more)', count( $items ) - 6, 'taselo-gallery' ), count( $items ) - 6 ) )
-					);
-				}
+			foreach ( (array) $level['items'] as $item ) {
 				[ $text, $later ] = (array) $item + array( 1 => '' );
 				echo '<li' . ( '' !== $later ? ' class="is-later"' : '' ) . '>' . esc_html( $text ) . ( '' !== $later ? ' <small>' . esc_html( $later ) . '</small>' : '' ) . '</li>';
 			}
-			echo count( $items ) > 6 && ! $alone ? '</ul></details></section>' : '</ul></section>';
+			echo '</ul></section>';
 		}
-		echo '</div>';
+	}
+
+	/** A link that leaves the site, in a new tab. */
+	private static function out( string $url, string $text, string $about = '' ): void {
+		printf(
+			'<a class="tsl-hub__text" href="%1$s" target="_blank" rel="noopener">%2$s<span class="screen-reader-text"> %3$s</span></a> ',
+			esc_url( $url ),
+			esc_html( $text ),
+			esc_html( trim( $about . ' ' . __( '(opens in a new tab)', 'taselo-gallery' ) ) )
+		);
 	}
 
 	private static function help( array $here ): void {
@@ -288,23 +269,26 @@ final class Hub {
 			$lines[] = $product['name'] . ' ' . $product['version'];
 		}
 		?>
-		<section class="tsl-hub__card is-line">
-			<h3><?php esc_html_e( 'Help', 'taselo-gallery' ); ?></h3>
-			<p><?php esc_html_e( 'Guides for every plugin, and a person who answers.', 'taselo-gallery' ); ?></p>
-			<div class="tsl-hub__buttons">
-				<a class="tsl-hub__btn" href="https://taselo.com/docs/" target="_blank" rel="noopener"><?php esc_html_e( 'Docs', 'taselo-gallery' ); ?></a>
-				<a class="tsl-hub__btn" href="https://taselo.com/support" target="_blank" rel="noopener"><?php esc_html_e( 'Support', 'taselo-gallery' ); ?></a>
-			</div>
-		</section>
-		<section class="tsl-hub__card">
-			<details class="tsl-hub__tech">
-			<summary><h3><?php esc_html_e( 'Technical summary', 'taselo-gallery' ); ?></h3> <span class="tsl-hub__btn" aria-hidden="true"><?php esc_html_e( 'Show', 'taselo-gallery' ); ?></span></summary>
-			<p><?php esc_html_e( 'For a support request: versions only, nothing about you. It is sent only if you paste it.', 'taselo-gallery' ); ?></p>
-			<pre class="tsl-hub__lines" tabindex="0"><?php echo esc_html( implode( "\n", $lines ) ); ?></pre>
-			<button type="button" class="tsl-hub__btn" data-copy><?php esc_html_e( 'Copy', 'taselo-gallery' ); ?></button>
-			<span class="tsl-hub__say" role="status"></span>
-			</details>
-		</section>
+		<p class="tsl-hub__foot">
+			<?php
+			// A plain address, with nothing that counts who comes from here (WordPress.org, guidelines 7 and 11).
+			foreach ( array_filter( array_column( $here, 'review', 'name' ) ) as $name => $url ) {
+				self::out( $url, __( 'Leave a review', 'taselo-gallery' ), (string) $name );
+			}
+			?>
+			<button type="button" class="tsl-hub__text" data-hub-open="tsl-hub-tech" aria-haspopup="dialog"><?php esc_html_e( 'Technical summary', 'taselo-gallery' ); ?></button>
+		</p>
 		<?php
+		self::box(
+			'tsl-hub-tech',
+			__( 'Technical summary', 'taselo-gallery' ),
+			static function () use ( $lines ): void {
+				?>
+				<p><?php esc_html_e( 'For a support request: versions only, nothing about you. It is sent only if you paste it.', 'taselo-gallery' ); ?></p>
+				<pre class="tsl-hub__lines"><?php echo esc_html( implode( "\n", $lines ) ); ?></pre>
+				<p class="tsl-hub__acts"><button type="button" class="tsl-hub__btn tsl-hub__btn--main" data-copy><?php esc_html_e( 'Copy', 'taselo-gallery' ); ?></button> <span class="tsl-hub__say" role="status"></span></p>
+				<?php
+			}
+		);
 	}
 }

@@ -50,7 +50,7 @@ final class Rest_Controller {
 			$base . '/collections',
 			array(
 				'methods'             => 'GET',
-				'callback'            => fn() => new WP_REST_Response( array_filter( $this->plugin->store()->collections(), fn( $id ) => $this->may( (string) $id ), ARRAY_FILTER_USE_KEY ) ),
+				'callback'            => fn() => new WP_REST_Response( $this->plugin->store()->collections() ),
 				'permission_callback' => fn() => current_user_can( 'edit_posts' ),
 			)
 		);

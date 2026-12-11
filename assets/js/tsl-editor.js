@@ -1843,7 +1843,9 @@
 			node = h( 'div', { class: 'tsl-s-field' }, h( 'div', { class: 'tsl-s-row' }, label(), side ), slider, help );
 			update = () => {
 				const v = valueOf( c.key );
-				const fallback = c.key === 'gap_mobile' ? S.data.gap : c.key === 'row_height_mobile' ? Math.round( S.data.row_height * 0.068 ) * 10 : c.min;
+				// Automatic shows what the screen gets: the space of the tablet or the computer, the row made smaller.
+				const set = ( k ) => S.data[ k ] !== null && S.data[ k ] !== undefined;
+				const fallback = { gap_mobile: set( 'gap_tablet' ) ? S.data.gap_tablet : S.data.gap, gap_tablet: S.data.gap, row_height_mobile: Math.round( S.data.row_height * 0.068 ) * 10, row_height_tablet: Math.round( S.data.row_height * 0.085 ) * 10 }[ c.key ] ?? c.min;
 				const shown = v === null || v === undefined ? fallback : v;
 				slider.value = shown;
 				if ( document.activeElement !== number ) {
@@ -2017,7 +2019,7 @@
 	}
 
 	/** Where each option is: what is not the lightbox, categories or order is in the style. */
-	const inLightbox = ( c ) => c.key === 'lightbox' || /^lightbox_/.test( c.key ); // how videos play in the gallery is in Design (Video and audio)
+	const inLightbox = ( c ) => c.key === 'lightbox' || c.key === 'protect' || /^lightbox_/.test( c.key ); // how videos play in the gallery is in Design (Video and audio); Protect the photos is for the page too, next to Download
 	const inCategories = ( c ) => /^filter(s|_(look|match|align|all|count))$/.test( c.key ) || c.key === 'search'; // what visitors use to find photos
 	const inOrder = ( c ) => [ 'order', 'limit', 'paging', ...( X.orderKeys || [] ), 'more_label', 'cover_only' ].includes( c.key );
 	// Which groups of settings are open: the panel remembers them, in this browser, for every gallery.
@@ -2371,12 +2373,12 @@
 	 */
 	const SCREENS = {
 		columns: { label: 'Columns', computer: 'columns', tablet: 'columns_tablet', phone: 'columns_mobile' },
-		row_height: { label: 'Row height', computer: 'row_height', tablet: 'row_height', phone: 'row_height_mobile' },
-		gap: { label: 'Space between the items', computer: 'gap', tablet: 'gap', phone: 'gap_mobile' },
+		row_height: { label: 'Row height', computer: 'row_height', tablet: 'row_height_tablet', phone: 'row_height_mobile' },
+		gap: { label: 'Space between the items', computer: 'gap', tablet: 'gap_tablet', phone: 'gap_mobile' },
 	};
 	const screenOf = () => ( S.device === 'tablet' || S.device === 'phone' ? S.device : 'computer' );
 	/** "Height": the whole screen, or set it; its pixels live inside it, shown when it is set. Parent => its pixels. */
-	const HEIGHTS = { blind_screen: [ 'blind_height' ] }; // an add-on adds those of its layouts, as it adds to SCREENS
+	const HEIGHTS = { blind_screen: [ 'blind_height' ], book_screen: [ 'book_height' ] }; // an add-on adds those of its layouts, as it adds to SCREENS
 	function ownControls() {
 		const list = D.options.filter( ( c ) => D.layoutKeys.includes( c.key ) );
 		const keys = new Set( list.map( ( c ) => c.key ) );
@@ -2630,7 +2632,8 @@
 	}
 	/* Hidden photos: in the gallery, not on the site */
 	const isHidden = ( key ) => ( S.data.hidden || [] ).includes( key );
-	function setHidden( keys, hide ) {
+	function setHidden( list, hide ) {
+		const keys = whole( list );
 		change( () => {
 			const now = new Set( S.data.hidden || [] );
 			keys.forEach( ( k ) => ( hide ? now.add( k ) : now.delete( k ) ) );
@@ -2641,7 +2644,7 @@
 	}
 	/* Several photos at once */
 	function removeMany() {
-		const gone = S.many;
+		const gone = new Set( whole( S.many ) );
 		change( () => {
 			dropItems( gone );
 			gone.forEach( ( k ) => delete S.data.tagged[ k ] );
@@ -2651,8 +2654,9 @@
 		speak( t( 'Photo removed. You can undo it.' ) );
 	}
 	function moveMany( toEnd ) {
-		const picked = itemKeys().filter( ( k ) => S.many.has( k ) );
-		const others = itemKeys().filter( ( k ) => ! S.many.has( k ) );
+		const many = new Set( whole( S.many ) );
+		const picked = itemKeys().filter( ( k ) => many.has( k ) );
+		const others = itemKeys().filter( ( k ) => ! many.has( k ) );
 		change( () => {
 			setOrder( toEnd ? others.concat( picked ) : picked.concat( others ) );
 			S.data.order = 'manual';
@@ -2691,16 +2695,16 @@
 				btn( t( 'To the end' ), { title: t( 'Move to the end' ), onclick: () => moveMany( true ) }, 'down' ),
 				S.data.categories.length ? pick( t( 'Add to a category' ), [ h( 'option', { value: '', text: t( 'Categories' ) } ), ...S.data.categories.map( ( c ) => h( 'option', { value: c.id, text: c.name } ) ) ], ( e ) => {
 					const id = e.target.value;
-					change( () => S.many.forEach( ( k ) => ! tagsOf( k ).includes( id ) && ( S.data.tagged[ k ] = tagsOf( k ).concat( id ) ) ) );
+					change( () => whole( S.many ).forEach( ( k ) => ! tagsOf( k ).includes( id ) && ( S.data.tagged[ k ] = tagsOf( k ).concat( id ) ) ) );
 					e.target.value = '';
 					speak( t( 'Saved' ) );
 				} ) : null,
 				photos ? pick( t( 'Photo colour' ), [ h( 'option', { value: '-', text: t( 'Photo colour' ) } ), ...toneOptions() ], ( e ) => {
-					setTones( [ ...S.many ], e.target.value );
+					setTones( whole( S.many ), e.target.value );
 					e.target.value = '-';
 					speak( t( 'Saved' ) );
 				} ) : null,
-				[ ...S.many ].every( isHidden )
+				whole( S.many ).every( isHidden )
 					? btn( t( 'Show on the site' ), { onclick: () => setHidden( [ ...S.many ], false ) }, 'eye' )
 					: btn( t( 'Hide from the site' ), { title: t( 'They stay in the gallery: only visitors do not see them.' ), onclick: () => setHidden( [ ...S.many ], true ) }, 'eye' ),
 				btn( t( 'Remove from the gallery' ), { class: 'tsl-s-btn is-wide is-danger', title: t( 'Removed photos stay in your media library.' ), onclick: removeMany }, 'trash' )
@@ -2712,14 +2716,14 @@
 	/* Categories */
 	const tagsOf = ( key ) => S.data.tagged[ key ] || [];
 	function tag( key, id, on ) {
-		change( () => {
-			const list = tagsOf( key ).filter( ( x ) => x !== id ).concat( on ? [ id ] : [] );
+		change( () => whole( [ key ] ).forEach( ( k ) => {
+			const list = tagsOf( k ).filter( ( x ) => x !== id ).concat( on ? [ id ] : [] );
 			if ( list.length ) {
-				S.data.tagged[ key ] = list;
+				S.data.tagged[ k ] = list;
 			} else {
-				delete S.data.tagged[ key ];
+				delete S.data.tagged[ k ];
 			}
-		} );
+		} ) );
 	}
 	/** The words of the groups on the wall: categories, in every layout (in Stories each is a story, in Exhibition a room). */
 	const groupWords = () => ( { one: t( 'Category' ), many: t( 'Categories' ), new: t( 'New category' ), none: t( 'Without a category' ) } );
@@ -2856,16 +2860,24 @@
 	}
 
 	const step = ( key, by ) => {
-		const target = itemKeys()[ itemKeys().indexOf( key ) + by ];
-		if ( target ) {
+		const map = foldMap();
+		const own = stackOf( key );
+		// Inside a stack, among its own; else from one tile of the wall to the next.
+		const inside = own && ! ( S.wall && map.has( key ) );
+		const seq = inside ? own.keys : tops( itemKeys(), map );
+		const target = seq[ seq.indexOf( key ) + by ];
+		if ( target && ! map.size ) {
 			move( key, target );
+		} else if ( target ) {
+			placeKeys( inside ? [ key ] : whole( [ key ] ), by < 0 ? target : '', by > 0 ? ( inside ? target : whole( [ target ] ).pop() ) : '' );
 		}
 	};
 	function remove( key ) {
 		const i = itemKeys().indexOf( key );
+		const gone = whole( [ key ] );
 		change( () => {
-			dropItems( new Set( [ key ] ) );
-			delete S.data.tagged[ key ];
+			dropItems( new Set( gone ) );
+			gone.forEach( ( k ) => delete S.data.tagged[ k ] );
 			S.pick = itemKeys()[ Math.min( i, S.data.items.length - 1 ) ] || '';
 		} );
 		refresh( true );
@@ -2951,6 +2963,7 @@
 		if ( X.handBack ) {
 			X.handBack();
 		}
+		S.stack = ''; // what arrives goes beside the stacks, not in the open one
 		change( () => ids.forEach( ( id ) => {
 			if ( ! photoIds().includes( id ) ) {
 				const at = placeBefore ? itemKeys().indexOf( placeBefore ) : -1;
@@ -3492,6 +3505,14 @@
 		const zips = given.filter( isZip );
 		const opened = zips.length ? await unzipAll( zips ) : { files: [], others: [] };
 		given = given.filter( ( f ) => ! zips.includes( f ) ).concat( opened.files.map( typed ) );
+		// An add-on may take some files for itself (a PDF, that becomes photos): the others go on.
+		if ( X.apart ) {
+			given = X.apart( given );
+			if ( ! given.length && ! opened.others.length && ! lost.length ) {
+				placeBefore = '';
+				return;
+			}
+		}
 		// An add-on may take other files too.
 		const list = given.filter( ( f ) => /^(image|video|audio)\//.test( f.type ) || !! ( X.takes && X.takes( f ) ) );
 		const others2 = given.filter( ( f ) => ! list.includes( f ) ).map( ( f ) => ( { file: f, why: /\.(7z|rar|gz|bz2|xz)$/i.test( f.name ) ? t( 'Make it a .zip file first: this kind of archive cannot be opened here.' ) : onlyMedia(), no: true } ) ).concat( opened.others, lost.map( ( name ) => ( { file: { name }, why: '', no: true } ) ) );
@@ -4385,6 +4406,9 @@
 		}
 		if ( letGo() ) {
 			e.preventDefault();
+		} else if ( S.wall && ! S.many && openStack() ) {
+			e.preventDefault();
+			setStack( '' );
 		}
 	} );
 	// In Media, the preview for a moment: one button back to the photos.
@@ -4398,11 +4422,93 @@
 		} catch ( e ) {}
 		return WALLS[ size ] ? size : 'm';
 	};
+	/* Stacks: items that go together, as the pages of a PDF of an add-on (X.stacks). On the wall each is one tile,
+	   known by its first item; what is done to the tile is done to all. It opens, and the wall shows only its items. */
+	let folds = new Map(); // item → its stack, as the wall was last drawn
+	const stacks = () => ( X.stacks ? X.stacks() : [] );
+	const stackOf = ( key ) => stacks().find( ( s ) => s.keys.includes( key ) );
+	const openStack = () => ( S.stack && stacks().find( ( s ) => s.id === S.stack ) ) || null;
+	function foldMap() {
+		const open = openStack();
+		return new Map( stacks().filter( ( s ) => ! open || s.id !== open.id ).flatMap( ( s ) => s.keys.map( ( k ) => [ k, s ] ) ) );
+	}
+	const tops = ( keys, map ) => [ ...new Set( keys.map( ( k ) => ( map.has( k ) ? map.get( k ).keys[ 0 ] : k ) ) ) ];
+	/** The items of these tiles. In the preview an item is only itself. */
+	function whole( keys ) {
+		const map = S.wall ? foldMap() : new Map();
+		return [ ...new Set( [ ...keys ].flatMap( ( k ) => ( map.has( k ) ? map.get( k ).keys : [ k ] ) ) ) ];
+	}
+	const tileOf = ( key ) => wall.querySelector( '.tsl-s-wall__grid [data-id="' + key + '"]' );
+	let closedAt = 0; // how far the wall was scrolled before a stack was opened
+	/** Opens a stack, or closes the open one: its items come out of its tile, and go back in it. */
+	function setStack( id ) {
+		const was = openStack();
+		const to = stacks().find( ( s ) => s.id === id );
+		if ( ! S.wall || ( ! was && ! to ) || ( was && to && was.id === to.id ) ) {
+			return;
+		}
+		const cover = to && tileOf( to.keys[ 0 ] );
+		const start = cover ? cover.getBoundingClientRect() : null;
+		const ghosts = [];
+		if ( was && ! to && ! calm.matches ) {
+			const space = wall.getBoundingClientRect();
+			[ ...wall.querySelectorAll( '.tsl-s-wall__grid .tsl-s-thumb' ) ].map( ( el ) => [ el, el.getBoundingClientRect() ] ).filter( ( [ , r ] ) => r.bottom > space.top && r.top < space.bottom ).slice( 0, 30 ).forEach( ( [ el, r ] ) => {
+				const ghost = el.cloneNode( true );
+				ghost.className = 'tsl-s-thumb is-inside tsl-s-wall__ghost is-back';
+				ghost.removeAttribute( 'data-id' );
+				ghost.setAttribute( 'aria-hidden', 'true' );
+				ghost.tabIndex = -1;
+				Object.assign( ghost.style, { width: r.width + 'px', height: r.height + 'px', left: r.left + 'px', top: r.top + 'px' } );
+				ghosts.push( [ ghost, r ] );
+			} );
+		}
+		if ( to && ! was ) {
+			closedAt = wall.scrollTop;
+		}
+		S.stack = to ? to.id : '';
+		S.pick = '';
+		S.many = null;
+		S.writing = false;
+		S.paint = '';
+		S.wallFind = '';
+		S.wallShow = 'all';
+		wallSign = '';
+		refresh( true );
+		wall.scrollTop = to ? 0 : closedAt;
+		const tile = to ? wall.querySelector( '.tsl-s-wall__grid .tsl-s-thumb' ) : tileOf( was.keys[ 0 ] );
+		if ( tile ) {
+			tile.focus( { preventScroll: true } );
+		}
+		speak( to ? to.name : t( 'Back to the items' ) );
+		if ( calm.matches ) {
+			return;
+		}
+		const easing = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
+		if ( start ) {
+			wall.querySelectorAll( '.tsl-s-wall__grid .tsl-s-thumb' ).forEach( ( el, i ) => {
+				const r = el.getBoundingClientRect();
+				if ( r.width && r.top < window.innerHeight ) {
+					el.animate( [ { transform: 'translate(' + ( start.left + start.width / 2 - r.left - r.width / 2 ) + 'px,' + ( start.top + start.height / 2 - r.top - r.height / 2 ) + 'px) scale(0.6)', opacity: 0 }, { opacity: 1, offset: 0.5 }, { transform: 'none', opacity: 1 } ], { duration: 380, delay: Math.min( i, 14 ) * 14, easing, fill: 'backwards' } );
+				}
+			} );
+		} else if ( ghosts.length && tile ) {
+			const end = tile.getBoundingClientRect();
+			const grid = wall.querySelector( '.tsl-s-wall__grid, .tsl-s-wall__bands' );
+			grid.animate( [ { opacity: 0 }, { opacity: 1 } ], { duration: 280, easing: 'ease-out' } );
+			ghosts.reverse().forEach( ( [ ghost, r ] ) => {
+				document.body.append( ghost );
+				const gone = () => ghost.remove();
+				ghost.animate( [ { transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.5 }, { transform: 'translate(' + ( end.left + end.width / 2 - r.left - r.width / 2 ) + 'px,' + ( end.top + end.height / 2 - r.top - r.height / 2 ) + 'px) scale(0.6)', opacity: 0 } ], { duration: 320, easing, fill: 'forwards' } ).finished.then( gone, gone );
+			} );
+		}
+	}
 	const noDescription = ( key ) => !! idOf( key ) && ! ( S.photos[ idOf( key ) ] || {} ).alt;
 	/** What the wall shows now: the photos that pass the filter and the search. */
 	function wallKeys() {
 		const words = plain( S.wallFind.trim() );
-		return itemKeys().filter( ( key ) => {
+		const open = openStack();
+		folds = foldMap();
+		return tops( ( open ? open.keys : itemKeys() ).filter( ( key ) => {
 			if ( S.wallShow === 'missing' && ! noDescription( key ) ) {
 				return false;
 			}
@@ -4418,8 +4524,8 @@
 			const p = S.photos[ idOf( key ) ] || {};
 			const m = fileOf( key ) || {};
 			const x = textOf( key ) || {};
-			return plain( [ nameOf( key ), p.title, p.alt, p.caption, m.caption, m.url, x.title, x.text ].filter( Boolean ).join( ' ' ) ).includes( words );
-		} );
+			return plain( [ nameOf( key ), ( folds.get( key ) || {} ).name, p.title, p.alt, p.caption, m.caption, m.url, x.title, x.text ].filter( Boolean ).join( ' ' ) ).includes( words );
+		} ), folds );
 	}
 	/** The Media tab shows the photos in the large space: a gallery of one's own, not an album or one that fills itself. */
 	const wallOn = () => ! HOME && S.tab === 'items' && ! S.peek && S.data.kind !== 'album' && ! fillsItself();
@@ -4442,24 +4548,33 @@
 		}
 	}
 	/** A tile is pressed when it is chosen: one, several, or those of the category being chosen. */
-	const wallPressed = ( key ) => ( S.many ? S.many.has( key ) : S.paint ? tagsOf( key ).includes( S.paint ) : S.pick === key );
+	const wallPressed = ( key ) => ( S.many ? S.many.has( key ) : S.paint ? tagsOf( key ).includes( S.paint ) : S.pick === key || ( !! folds.get( key ) && folds.get( key ) === folds.get( S.pick ) ) );
 	/** One tile of the wall. */
 	function wallTile( key, i ) {
+		const stack = folds.get( key );
+		if ( stack ) {
+			return h( 'button', {
+				type: 'button', class: 'tsl-s-thumb is-stack' + ( stack.keys.every( isHidden ) ? ' is-hidden' : '' ), 'data-id': key, 'data-i': i, draggable: 'false',
+				'aria-pressed': String( wallPressed( key ) ), 'aria-label': stack.label, title: stack.keys.every( isHidden ) ? t( 'Hidden from the site' ) : null,
+			}, ...stack.tile() );
+		}
 		const m = fileOf( key );
 		const x = textOf( key );
 		const p = x ? { thumb: '' } : m ? { thumb: m.poster ? ( S.photos[ m.poster ] || {} ).thumb || '' : ( X.still && X.still( m.url ) ) || '' } : S.photos[ idOf( key ) ] || { thumb: '' };
 		const on = wallPressed( key );
+		const open = openStack();
+		const page = open ? open.keys.indexOf( key ) + 1 : 0; // in an open stack: whole, with its number
 		return h( 'button', {
-			type: 'button', class: 'tsl-s-thumb' + ( m ? ' is-media' : '' ) + ( x ? ' is-text' : '' ) + ( isHidden( key ) ? ' is-hidden' : '' ), 'data-id': key, 'data-i': i, draggable: 'false',
+			type: 'button', class: 'tsl-s-thumb' + ( m ? ' is-media' : '' ) + ( x ? ' is-text' : '' ) + ( page ? ' is-inside' : '' ) + ( isHidden( key ) ? ' is-hidden' : '' ), 'data-id': key, 'data-i': i, draggable: 'false',
 			'aria-pressed': String( on ), 'aria-label': x ? i + 1 + '. ' + nameOf( key ) : t( 'Photo %1$d: %2$s', i + 1, nameOf( key ) ), title: isHidden( key ) ? t( 'Hidden from the site' ) : null,
 		}, x ? h( 'span', { class: 'tsl-s-letters', 'aria-hidden': 'true', style: x.bg ? 'background:' + x.bg + ';color:' + ( x.ink || ( contrast( x.bg, '#111111' ) < 4.5 ? '#ffffff' : '#111111' ) ) : '', text: ( x.title || x.text ).trim().slice( 0, 24 ) } )
-			: p.thumb ? h( 'img', { src: p.thumb, alt: '', loading: 'lazy', draggable: 'false' } ) : h( 'span', { class: 'tsl-s-noimg' }, icon( m ? ( isAudio( m.url ) ? 'audio' : 'video' ) : 'photos' ) ),
+			: p.thumb ? h( 'img', { src: ( page && p.medium ) || p.thumb, alt: '', loading: 'lazy', draggable: 'false' } ) : h( 'span', { class: 'tsl-s-noimg' }, icon( m ? ( isAudio( m.url ) ? 'audio' : 'video' ) : 'photos' ) ),
 		// With a cover, a video or audio looks like a photo: a small sign in its corner says what it is.
 		m && p.thumb ? h( 'span', { class: 'tsl-s-kind', 'aria-hidden': 'true' }, icon( isAudio( m.url ) ? 'audio' : 'play' ) ) : null,
 		// What an add-on knows of it.
 		...( X.badge ? X.badge( key ) : [] ),
 		// Its name: always on a video or audio (Audio, Video, YouTube look alike), under the mouse on a photo.
-		x ? null : tileName( m, p ) );
+		page ? h( 'span', { class: 'tsl-s-pageno', 'aria-hidden': 'true', text: page } ) : x ? null : tileName( m, p ) );
 	}
 	/** The name of a tile of the wall: the caption, else the file's name; for YouTube and the like, the site. */
 	function tileName( m, p ) {
@@ -4552,7 +4667,8 @@
 			return;
 		}
 		const keys = wallKeys();
-		const sign = [ keys.join(), S.wallShow, S.paint, fileItems().map( ( v ) => v.poster ).join(), Object.keys( S.photos ).length, S.data.categories.map( ( c ) => c.id + c.name ).join(), ( S.data.hidden || [] ).join(), S.many ? 'many' + S.many.size + ( S.writing ? 'w' : '' ) : '', itemKeys().filter( noDescription ).length, S.coming.length, groupsOn() ? 'g' + JSON.stringify( S.data.tagged ) : '' ].join( '|' );
+		const open = openStack();
+		const sign = [ keys.join(), S.stack, open ? open.keys.join() : '', stacks().map( ( s ) => s.id + s.name + s.keys.length ).join(), S.wallShow, S.paint, fileItems().map( ( v ) => v.poster ).join(), Object.keys( S.photos ).length, S.data.categories.map( ( c ) => c.id + c.name ).join(), ( S.data.hidden || [] ).join(), S.many ? 'many' + S.many.size + ( S.writing ? 'w' : '' ) : '', itemKeys().filter( noDescription ).length, S.coming.length, groupsOn() ? 'g' + JSON.stringify( S.data.tagged ) : '' ].join( '|' );
 		if ( sign === wallSign ) {
 			wall.querySelectorAll( '.tsl-s-thumb:not(.is-coming)' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( wallPressed( b.dataset.id ) ) ) );
 			return;
@@ -4581,7 +4697,7 @@
 			sizes.querySelectorAll( 'button' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.size === key ) ) );
 		} }, squaresIcon( n ) ) ) );
 		const order = itemKeys();
-		const grouped = groupsOn();
+		const grouped = groupsOn() && ! open;
 		const W = groupWords();
 		const cats = S.data.categories;
 		if ( grouped && cats.some( ( c ) => c.id === S.wallShow ) ) {
@@ -4647,11 +4763,13 @@
 			D.canUpload && [ t( 'Upload from your computer' ), 'plus', fromComputer ],
 			D.canUpload && 'webkitdirectory' in folderIn && [ t( 'Upload a folder' ), 'folder', fromFolder ],
 			[ t( 'From the media library' ), 'folder', fromLibrary ],
+			...( X.adds ? X.adds() : [] ),
 			[ t( 'Video link' ), 'video', askLink ],
 			[ t( 'A text' ), 'text', addText ],
 		] ) || placeMenu( addBtn ) ) }, 'plus' );
 		addBtn.append( icon( 'down' ) );
-		const count = keys.length === all ? t( 'Items: %d', all ) : t( '%1$d of %2$d', keys.length, all );
+		const tiles = open ? open.keys.length : tops( itemKeys(), folds ).length;
+		const count = keys.length === tiles ? t( 'Items: %d', tiles ) : t( '%1$d of %2$d', keys.length, tiles );
 		const writeAll = S.wallShow === 'missing' && missing > 1 && ! S.many ? btn( t( 'Write them all' ), { class: 'tsl-s-btn tsl-s-wall__write', onclick: () => {
 			S.many = new Set( itemKeys().filter( noDescription ) );
 			S.writing = true;
@@ -4660,11 +4778,11 @@
 		} }, 'text' ) : null;
 		const bar = h( 'div', { class: 'tsl-s-wall__bar' },
 			h( 'div', { class: 'tsl-s-wall__row' },
-				addBtn,
-				h( 'label', { class: 'tsl-s-wall__find' }, icon( 'search' ), find ),
+				open ? btn( h( 'span', { text: t( 'Back to the items' ) } ), { class: 'tsl-s-btn tsl-s-wall__out', 'data-tool': 'wall-out', onclick: () => setStack( '' ) }, 'left' ) : addBtn,
+				open ? h( 'b', { class: 'tsl-s-wall__stack', text: open.name } ) : h( 'label', { class: 'tsl-s-wall__find' }, icon( 'search' ), find ),
 				h( 'span', { class: 'tsl-s-wall__tools' },
 					sizes,
-					S.many || ! all ? null : btn( [ h( 'span', { text: W.many } ), cats.length ? h( 'b', { class: 'tsl-s-wall__groupsn', text: String( cats.length ) } ) : null ], { class: 'tsl-s-btn tsl-s-wall__groups', 'data-tool': 'wall-groups', 'aria-pressed': String( grouped ), title: t( 'Drag the items where they go; with Alt held they stay where they were too.' ), onclick: () => {
+					S.many || ! all || open ? null : btn( [ h( 'span', { text: W.many } ), cats.length ? h( 'b', { class: 'tsl-s-wall__groupsn', text: String( cats.length ) } ) : null ], { class: 'tsl-s-btn tsl-s-wall__groups', 'data-tool': 'wall-groups', 'aria-pressed': String( grouped ), title: t( 'Drag the items where they go; with Alt held they stay where they were too.' ), onclick: () => {
 						setGroups( ! grouped );
 						wallSign = '';
 						drawWall();
@@ -4679,7 +4797,7 @@
 					btn( h( 'span', { text: t( 'Preview' ) } ), { class: 'tsl-s-btn tsl-s-btn--quiet tsl-s-wall__peek', title: t( 'See the gallery as on the site' ), 'data-tool': 'wall-peek', onclick: () => setWall( false ) }, 'eye' )
 				)
 			),
-			h( 'div', { class: 'tsl-s-wall__row tsl-s-wall__row--second' },
+			open ? null : h( 'div', { class: 'tsl-s-wall__row tsl-s-wall__row--second' },
 				h( 'b', { class: 'tsl-s-wall__count', text: count } ),
 				h( 'div', { class: 'tsl-s-wall__chips', role: 'group', 'aria-label': t( 'Show' ) },
 					missing || hidden || ( S.data.categories.length && ! grouped ) ? chip( 'all', t( 'All' ) ) : null,
@@ -4702,6 +4820,7 @@
 			h( 'div', { class: 'tsl-s-wall__more' },
 				D.canUpload && 'webkitdirectory' in folderIn ? btn( t( 'Upload a folder' ), { class: 'tsl-s-link', 'data-tool': 'wall-folder', onclick: fromFolder }, 'folder' ) : null,
 				btn( t( 'From the media library' ), { class: 'tsl-s-link', 'data-tool': 'wall-library', onclick: fromLibrary }, 'photos' ),
+				...( X.adds ? X.adds() : [] ).map( ( [ label, icon2, act ] ) => btn( label, { class: 'tsl-s-link', onclick: act }, icon2 ) ),
 				btn( t( 'Video link' ), { class: 'tsl-s-link', onclick: askLink }, 'video' ),
 				btn( t( 'A text' ), { class: 'tsl-s-link', onclick: addText }, 'text' ),
 				// A new site: its galleries may come from another one.
@@ -4736,9 +4855,10 @@
 	function placeKeys( group, before, after ) {
 		change( () => {
 			const rest = itemKeys().filter( ( k ) => ! group.includes( k ) );
+			const past2 = after && after !== before ? whole( [ after ] ).pop() : ''; // after a stack: after its last
 			let at = before ? rest.indexOf( before ) : -1;
 			if ( at < 0 ) {
-				at = after ? rest.indexOf( after ) + 1 : rest.length;
+				at = past2 ? rest.indexOf( past2 ) + 1 : after ? rest.indexOf( after ) + 1 : rest.length;
 			}
 			rest.splice( at, 0, ...group );
 			setOrder( rest );
@@ -4787,6 +4907,11 @@
 				carried = false;
 				return;
 			}
+			// Two clicks on a stack open it.
+			if ( e.detail > 1 && folds.get( b.dataset.id ) && ! S.many && ! S.paint ) {
+				setStack( folds.get( b.dataset.id ).id );
+				return;
+			}
 			pickOne( b.dataset.id, e );
 		} );
 		grid.addEventListener( 'keydown', ( e ) => {
@@ -4819,6 +4944,10 @@
 				pickOne( key, { metaKey: true } );
 			} else if ( e.key === 'Enter' ) {
 				e.preventDefault();
+				if ( folds.get( key ) ) {
+					setStack( folds.get( key ).id );
+					return;
+				}
 				choose( key, true );
 				const field = rail.querySelector( '.tsl-s-photo textarea, .tsl-s-photo input' );
 				if ( field ) {
@@ -4857,7 +4986,7 @@
 			const group = S.many && S.many.has( key ) ? itemKeys().filter( ( k ) => S.many.has( k ) && keys.includes( k ) ) : [ key ];
 			const box = press.el.getBoundingClientRect();
 			const ghost = press.el.cloneNode( true );
-			ghost.className = 'tsl-s-thumb tsl-s-wall__ghost';
+			ghost.className = 'tsl-s-thumb tsl-s-wall__ghost' + ( press.el.classList.contains( 'is-stack' ) ? ' is-stack' : press.el.classList.contains( 'is-inside' ) ? ' is-inside' : '' );
 			ghost.removeAttribute( 'data-id' );
 			Object.assign( ghost.style, { width: box.width + 'px', height: box.height + 'px', left: box.left + 'px', top: box.top + 'px' } );
 			if ( group.length > 1 ) {
@@ -4939,7 +5068,7 @@
 			if ( bands ) {
 				wall.querySelectorAll( '.is-lifted, .is-over' ).forEach( ( el ) => el.classList.remove( 'is-lifted', 'is-over' ) );
 				if ( keep && p.over && p.over.dataset.band !== p.from ) {
-					groupMove( p.group, p.from, p.over.dataset.band, copy );
+					groupMove( whole( p.group ), p.from, p.over.dataset.band, copy );
 					return;
 				}
 				wallSign = '';
@@ -4951,7 +5080,7 @@
 			if ( moved ) {
 				const next = list.slice( list.indexOf( p.el ) + 1 ).find( ( el ) => ! el.classList.contains( 'is-carried' ) );
 				const prev = list.slice( 0, list.indexOf( p.el ) ).reverse().find( ( el ) => ! el.classList.contains( 'is-carried' ) );
-				placeKeys( p.group, next ? next.dataset.id : '', prev ? prev.dataset.id : '' );
+				placeKeys( whole( p.group ), next ? next.dataset.id : '', prev ? prev.dataset.id : '' );
 				speak( t( 'Moved' ) );
 			}
 			wallSign = '';
@@ -5073,7 +5202,7 @@
 		};
 		grid.ondrop = ( e ) => {
 			const over = e.target.closest( '.tsl-s-thumb:not(.is-coming)' );
-			placeBefore = isFiles( e ) && over ? over.dataset.id : '';
+			placeBefore = isFiles( e ) && over && ! openStack() ? over.dataset.id : '';
 			grid.querySelectorAll( '.is-drop' ).forEach( ( el ) => el.classList.remove( 'is-drop' ) );
 		};
 	}
@@ -5088,9 +5217,10 @@
 			return [ source.head, source.instead ].flat().filter( Boolean );
 		}
 		const ids = itemKeys();
+		const stack = S.wall && ! S.many ? ( S.pick ? foldMap().get( S.pick ) : openStack() ) : null;
 		// See all on a narrow screen: what comes up over the photos says what it is, and closes.
 		const sheetHead = S.wall && ( S.pick || ( S.many && S.writing ) ) ? h( 'div', { class: 'tsl-s-sheethead' },
-			h( 'b', { text: S.pick ? nameOf( S.pick ) : t( 'Write the texts' ) } ),
+			h( 'b', { text: S.pick ? ( stack ? stack.name : nameOf( S.pick ) ) : t( 'Write the texts' ) } ),
 			btn( t( 'Done' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: () => {
 				if ( S.pick ) {
 					choose( '' );
@@ -5110,7 +5240,7 @@
 			} } ) ) );
 		}
 		out.push( trouble );
-		const details = S.many && S.writing ? writeBox( itemKeys().filter( ( k ) => S.many.has( k ) ) ) : S.pick && textOf( S.pick ) ? textBox( S.pick ) : S.pick && fileOf( S.pick ) ? mediaBox( S.pick ) : S.pick && S.photos[ idOf( S.pick ) ] ? photoBox( S.pick ) : null;
+		const details = S.many && S.writing ? writeBox( itemKeys().filter( ( k ) => whole( S.many ).includes( k ) ) ) : stack ? stack.box( ! S.pick ) : S.pick && textOf( S.pick ) ? textBox( S.pick ) : S.pick && fileOf( S.pick ) ? mediaBox( S.pick ) : S.pick && S.photos[ idOf( S.pick ) ] ? photoBox( S.pick ) : null;
 		if ( details ) {
 			out.push( details );
 			return source && source.head ? [ source.head ].concat( out ) : out;
@@ -5164,13 +5294,15 @@
 		const b = pick( [ 'lightbox_share' ] );
 		const c = pick( moves );
 		const d = pick( videos );
+		const e = pick( [ 'protect' ] ); // for the page too: its own group, seen with the lightbox off
 		const rest = all.filter( ( x ) => ! placed.has( x.key ) );
 		return [ h( 'div', { class: 'tsl-s-plain' },
 			all.filter( ( x ) => x.key === 'lightbox' ).map( control ),
 			section( t( 'What it shows' ), a.concat( rest ) ),
 			section( t( 'Sharing' ), b, share ),
 			section( t( 'How it moves' ), c ),
-			d.length ? section( t( 'Videos' ), d ) : null
+			d.length ? section( t( 'Videos' ), d ) : null,
+			e.length ? section( t( 'Protection' ), e ) : null
 		) ];
 	}
 
@@ -5698,7 +5830,7 @@
 			S.peek = false;
 		}
 		S.wall = wallOn();
-		const sign = S.tab + '|' + ( S.wall ? 'wall|' : '' ) + S.styles.length + ( X.sign ? X.sign() : '' ) + '|' + S.data.layout + '|' + ( S.tab === 'items' ? S.pick + '|' + S.data.kind + '|' + S.data.albums.join() + '|' + itemKeys().join() + S.paint + ( S.many ? 'many' : '' ) + ( S.many && S.writing ? 'w' : '' ) + S.shown + S.data.categories.map( ( c ) => c.id ).join() : '' );
+		const sign = S.tab + '|' + S.stack + '|' + ( S.wall ? 'wall|' : '' ) + S.styles.length + ( X.sign ? X.sign() : '' ) + '|' + S.data.layout + '|' + ( S.tab === 'items' ? S.pick + '|' + S.data.kind + '|' + S.data.albums.join() + '|' + itemKeys().join() + S.paint + ( S.many ? 'many' : '' ) + ( S.many && S.writing ? 'w' : '' ) + S.shown + S.data.categories.map( ( c ) => c.id ).join() : '' );
 		if ( all || sign !== built ) {
 			const at = panel.scrollTop;
 			const active = document.activeElement;
@@ -6506,7 +6638,7 @@
 		// Media.
 		choose, move, know, library, near, send, calmly, addMedia,
 		// The parts of the screen.
-		refresh, state, picture, rail, panel, update, root,
+		refresh, state, picture, rail, panel, update, root, setStack,
 	};
 	// What changes is always asked for anew.
 	Object.defineProperties( kit, {

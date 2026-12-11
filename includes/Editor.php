@@ -767,7 +767,8 @@ final class Editor {
 		$slug     = (string) $this->plugin->get( 'slug' );
 		$pictures = array_map(
 			static fn( array $g ): array => array(
-				'src'  => $g['picture'],
+				'src'   => $g['picture'],
+				'title' => $g['name'],
 				/* translators: %s: name of a gallery. */
 				'name' => sprintf( __( 'Open %s', 'taselo-gallery' ), $g['name'] ),
 				'url'  => admin_url( 'admin.php?page=' . $slug . '&collection=' . rawurlencode( $g['id'] ) ),
@@ -776,15 +777,15 @@ final class Editor {
 		);
 		$tell = array(
 			'facts'    => $count ? array(
-				array( number_format_i18n( $count ), __( 'Galleries', 'taselo-gallery' ) ),
-				array( number_format_i18n( count( $photos ) ), __( 'Photos', 'taselo-gallery' ) ),
+				array( number_format_i18n( $count ), _nx( 'gallery', 'galleries', $count, 'how many, after the number', 'taselo-gallery' ) ),
+				array( number_format_i18n( count( $photos ) ), _nx( 'photo', 'photos', count( $photos ), 'how many, after the number', 'taselo-gallery' ) ),
 			) : array(),
 			'pictures' => array_values( $pictures ),
 			'open'     => $count ? __( 'Open the galleries', 'taselo-gallery' ) : __( 'Create your first gallery', 'taselo-gallery' ),
 			'new'      => $count ? array( __( 'New gallery', 'taselo-gallery' ), admin_url( 'admin.php?page=' . $slug . '&new=1' ) ) : array(),
 			'todo'     => $bare ? array(
 				/* translators: %d: how many photos have no description */
-				sprintf( _n( '%d photo has no description, for who cannot see it and for search engines.', '%d photos have no description, for who cannot see them and for search engines.', count( $bare ), 'taselo-gallery' ), count( $bare ) ),
+				sprintf( _n( '%d photo has no description.', '%d photos have no description.', count( $bare ), 'taselo-gallery' ), count( $bare ) ),
 				__( 'Add descriptions', 'taselo-gallery' ),
 				admin_url( 'admin.php?page=' . $slug . '&collection=' . rawurlencode( $of[ $bare[0] ] ?? '' ) . '&show=missing' ),
 			) : array(),
@@ -804,7 +805,7 @@ final class Editor {
 						__( 'My styles: save a design and use it again', 'taselo-gallery' ),
 						__( 'See where each gallery is shown, and edit it from the page', 'taselo-gallery' ),
 						__( 'Make one photo larger by dragging it', 'taselo-gallery' ),
-						__( 'Five photo colours and five effects', 'taselo-gallery' ),
+						__( 'Six photo colours and five effects', 'taselo-gallery' ),
 						__( 'Your video and audio files, and YouTube, Vimeo, Dailymotion and TikTok videos', 'taselo-gallery' ),
 						__( 'Categories, “Show more” and page numbers', 'taselo-gallery' ),
 						__( 'Hidden photos: in the gallery, not on the site', 'taselo-gallery' ),

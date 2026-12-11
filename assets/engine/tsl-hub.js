@@ -1,14 +1,25 @@
 /**
- * Taselo Hub: copies the technical summary, and plays or stops the moving logo.
+ * Taselo Hub: opens its windows, copies the technical summary, and plays or stops the moving logo.
  */
 ( function () {
 	'use strict';
 
 	const T = window.taseloHub || {};
 	document.addEventListener( 'click', ( e ) => {
+		const open = e.target.closest( '[data-hub-open]' );
+		if ( open ) {
+			document.getElementById( open.dataset.hubOpen ).showModal();
+			return;
+		}
+		// Its button, or a click outside it, closes a window (Escape too, by itself).
+		const box = e.target.closest( '.tsl-hub__box' );
+		if ( box && ( e.target === box || e.target.closest( '[data-hub-close]' ) ) ) {
+			box.close();
+			return;
+		}
 		const copy = e.target.closest( '[data-copy]' );
 		if ( copy ) {
-			const card = copy.closest( '.tsl-hub__card' );
+			const card = copy.closest( 'dialog' );
 			const lines = card.querySelector( '.tsl-hub__lines' );
 			const done = () => ( card.querySelector( '.tsl-hub__say' ).textContent = T.copied );
 			const byHand = () => {

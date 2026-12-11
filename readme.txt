@@ -1,18 +1,18 @@
 === Taselo Gallery – Photo Gallery, Masonry, Albums & Lightbox ===
 Contributors: taselo
-Tags: gallery, image gallery, photo gallery, masonry, wordpress gallery plugin
+Tags: photo gallery, image gallery, masonry gallery, justified gallery, bento grid
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Photo gallery with no gaps: masonry, justified, grid and carousel layouts, albums, video gallery and a fast lightbox. Free, with no limits.
+Photo gallery with no gaps: masonry, justified, bento, grid and carousel layouts, albums, video gallery and a fast lightbox. Free, no limits.
 
 == Description ==
 
-Taselo Gallery turns your photos into a fast, good-looking gallery in a few clicks: for photographers, shops, restaurants, artists, studios and anyone with photos to show. Choose images from your media library, pick one of eight layouts, and add the gallery anywhere with the "Taselo Gallery" block, Elementor, Divi, Bricks or a shortcode. Every row is always full, whatever the number of photos, on every screen.
+Taselo Gallery turns your photos into a fast, responsive, good-looking gallery in a few clicks: for a photographer's portfolio, shops, restaurants, artists, studios and anyone with photos to show. Choose images from your media library, pick one of nine layouts, and add the gallery anywhere with the "Taselo Gallery" block, Elementor, Divi, Bricks or a shortcode. Every row is always full, whatever the number of photos, on every screen.
 
 https://www.youtube.com/watch?v=FSyBG_R4BRg
 
@@ -22,15 +22,17 @@ https://www.youtube.com/watch?v=FSyBG_R4BRg
 
 * **No gaps** – whatever the number of photos, every row and column is filled to the edge. The layout is plain CSS, so nothing moves while the page loads.
 * **A panel you understand at once** – the real gallery on one side, clear choices on the other. Everything saves itself in a draft, everything can be undone, and your site changes when you choose Publish. See it as on a computer, a tablet or a phone, and drag the photos right in the preview.
-* **Eight layouts** – grid, bento, masonry, justified rows, showcase, wide first, curtains and carousel, which can move by itself.
+* **Nine layouts** – grid, bento grid, masonry, justified rows (a tiled mosaic of whole photos), showcase, wide first, curtains, carousel, which can move by itself, and book, with pages that turn.
 * **Focus point** – mark the face or the dish in a photo once (the panel calls it the important point), and that part stays visible whenever the photo is cropped.
 * **A size for each photo** – drag a corner or a side of a photo in the preview, up to 3 columns wide and 3 rows high in Grid and Bento (2 wide in Masonry): the others slide to fill the space, with no gaps on any screen.
 * **Lightbox** – zoom by button, double click or pinch, thumbnails, slideshow with pause, swipe and keyboard. Photos and videos grow from the page into the lightbox and photos go back to their place, or open in another way you choose. Every photo has its own link, on a phone a button opens the share menu, on a computer it copies the link or opens a social sharing menu with the services you choose, a download button can save the photo, and the Back button closes the lightbox.
-* **Fast by design** – responsive image sizes, lazy loading and a few kilobytes of code, loaded only where a gallery appears. Nothing jumps while the page loads, which keeps Core Web Vitals green.
+* **Fast and lightweight by design** – responsive image sizes, lazy loading and a few kilobytes of code, loaded only where a gallery appears. Nothing jumps while the page loads, which keeps Core Web Vitals green.
 
 = Coming from another gallery plugin? =
 
 **WordPress galleries** – if your pages have galleries of WordPress itself (the Gallery block or the [gallery] shortcode), an **Import from WordPress** button appears on the page of your galleries. Each gallery you choose becomes a Taselo gallery with the same photos in their order, captions, links and columns, and the page shows it in its place. The photos stay in your media library, and the page as it was is kept in its revisions.
+
+Looking for a free alternative to NextGEN Gallery, Envira Gallery, Modula, FooGallery or Photo Gallery by 10Web? Taselo Gallery is a lightweight alternative to each of them, and its importer does the migration for you.
 
 If NextGEN Gallery, Photo Gallery by 10Web, FooGallery, Modula or Envira Gallery has galleries on your site, an **Import** button appears on the page of your galleries. It works with the other plugin on or off. Choose what to bring:
 
@@ -46,7 +48,7 @@ Photos that are already in the media library stay where they are: nothing is cop
 
 * **Yours to change** – colours, borders, shadows, text sizes, effects and the lightbox.
 * **Six photo colours** – original, black and white, sepia, warm, cool and vivid. The files never change, and the original can appear on hover.
-* **Five effects** – zoom, lift, dim the others, colour on hover and blur, and photos that fade, rise or grow as they appear.
+* **Five effects** – zoom, lift, dim the others, colour on hover and blur, and photos that fade, rise, grow, slide in, settle or come into focus as they appear, as quickly or slowly as you choose.
 * **A filter for one photo** – or the same for the whole gallery.
 * **Right on every screen** – different columns, spaces and row heights on computer, tablet and phone.
 * **Whole photos in equal tiles** – if you do not want them cut.
@@ -58,6 +60,7 @@ Photos that are already in the media library stay where they are: nothing is cop
 
 = Photos and videos =
 
+* **A PDF as a book** – a catalogue, a brochure, a menu or a price list becomes a flipbook with pages that turn, up to 200 pages. Put several PDFs in a gallery, and they are read one after the other. Visitors see all the pages together, fill the screen, enlarge a page, send the link to the page they read, and download the PDF if you allow it. The pages are made in your browser and kept in your media library: nothing goes to another site, and your visitors load no PDF reader. PDFs with a password work too.
 * **Videos and audio** – your own video and audio files, and YouTube, Vimeo, Dailymotion and TikTok videos, mixed with your photos in any order and played in the lightbox. A video without a cover shows its first picture.
 * **Photos from anywhere** – upload a whole folder, or a .zip, .tar or .tgz file (as Google Takeout makes them), and its folders can become categories. In the media library of WordPress, choose files and add them to a gallery, or make a new one with them. Your photos shows the photos of all your galleries, kept in a folder of their own, to use them again.
 * **Many photos at once** – select, move, remove or put in a category. On a tablet or phone, hold a photo and drag it.
@@ -68,9 +71,9 @@ Photos that are already in the media library stay where they are: nothing is cop
 
 = For your visitors =
 
-* **Filters** – give your photos categories, and visitors choose one. The gallery rearranges itself with no gaps. As many categories as you like.
+* **Filters** – a filterable gallery: give your photos categories, and visitors choose one. The gallery rearranges itself with no gaps. As many categories as you like.
 * **Albums** – bring galleries together: on the page an album shows a cover for each gallery, with its name, the number of its photos and a line of your own, and a click opens that gallery. Each gallery has its own address, so the Back button and shared links work, without JavaScript too. In the panel, albums keep your galleries in order, as many as they are.
-* **Galleries with a password** – visitors see a form instead of the photos, and the photos once they write the password, remembered for ten days. A new password asks again. Who can change the gallery always sees it, with a note. A gallery with a password is not in the sitemaps, nor in what the page loads later.
+* **Galleries with a password** – a password-protected gallery for a few people: visitors see a form instead of the photos, and the photos once they write the password, remembered for ten days. A new password asks again. Who can change the gallery always sees it, with a note. A gallery with a password is not in the sitemaps, nor in what the page loads later.
 * **Load more or page numbers** – show the first few images, then one more group with each click, or one page at a time with its numbers under the photos. Both work with or without JavaScript. Galleries of thousands of photos load in parts, each with its own address.
 * **One cover** – one photo on the page that opens the whole gallery.
 * **A link for each photo** – send a click to a page instead of the lightbox.
@@ -102,7 +105,17 @@ The plugin sends nothing to us: no tracking, no usage data, and no notices fetch
 
 = Source code =
 
-Every JavaScript and CSS file is its own human-readable source, as it was written: nothing is minified or bundled, and there is no build step. The full source, with the tools that write the two generated files (`assets/css/tsl-tokens.css` and `languages/taselo-gallery.pot`), is public on GitHub: [github.com/taselo/taselo-gallery](https://github.com/taselo/taselo-gallery).
+Our JavaScript and CSS files are minified one by one, under the same names, with [esbuild](https://esbuild.github.io): `npx esbuild@0.28.2 <files> --minify` (`--minify-whitespace` for the CSS) `--target=esnext --charset=utf8 --outdir=. --outbase=. --allow-overwrite`. Their human-readable source, all of it ours and written by hand, is public on GitHub: [github.com/taselo/taselo-gallery](https://github.com/taselo/taselo-gallery). PDF.js by Mozilla, in `assets/pdf`, is as it is released (version 6.5.438, minified, Apache License 2.0): its source is [github.com/mozilla/pdf.js](https://github.com/mozilla/pdf.js/tree/v6.5.438), and that of its three WebAssembly parts is [pdf.js.openjpeg](https://github.com/mozilla/pdf.js.openjpeg), [pdf.js.jbig2](https://github.com/mozilla/pdf.js.jbig2) and [pdf.js.qcms](https://github.com/mozilla/pdf.js.qcms). It is loaded only in the panel, when you choose a PDF. The tools that write the two generated files (`assets/css/tsl-tokens.css` and `languages/taselo-gallery.pot`) are on GitHub too.
+
+= Taselo Gallery Pro, coming soon =
+
+A paid plugin will sit beside the free one, in three yearly plans. It only adds: everything in Taselo Gallery stays free, with no limits, and your galleries stay as they are.
+
+* **Starter** – 20 more layouts (a slider, a timeline, stories and more), more photo colours and hover effects, a player for video and audio in any shape, music that moves the page and a transcript to read, combined filters and infinite scroll, and for your PDF books links that work, a search in their words and a new PDF in the place of the old one.
+* **Plus** – everything in Starter, and galleries filled by your WooCommerce products or your posts, points on a photo that open a card or a product, photos that appear and go away on the days you choose, a search box for your visitors, 360° photos, before-and-after, and a shelf of covers for a gallery with several PDFs.
+* **Business** – everything in Plus, and an exhibition with rooms and framed works, 3D models your visitors turn and see in their own room, galleries for the TVs in your shop, and galleries on sites that are not WordPress.
+
+[See what each plan adds, and hear first by email](https://taselo.com/gallery/pro).
 
 = Help and links =
 
@@ -137,7 +150,7 @@ Yes, for free. When one of them has galleries on your site, an **Import** button
 
 = Is it really free? =
 
-Yes. Everything on this page is in the free plugin, with no limits on galleries or photos. Taselo Gallery Pro and Plus, coming later, are separate plugins that add more; they take nothing away from the free one.
+Yes. Everything on this page is in the free plugin, with no limits on galleries or photos. Taselo Gallery Pro, coming soon, is a separate plugin that adds more; it takes nothing away from the free one. See [what it adds](https://taselo.com/gallery/pro).
 
 = Is it responsive? Does it work on phones? =
 
@@ -230,6 +243,12 @@ Administrators and editors.
 11. In the block editor, where you see the same gallery as on your site.
 
 == Changelog ==
+
+= 1.2.0 =
+* A PDF as a book: Add a PDF, in Items, turns the pages of a catalogue or a brochure into a book with pages that turn, up to 200 pages. Several PDFs in a gallery are read one after the other. Visitors see all the pages, fill the screen, enlarge a page, send the link to a page, and download the PDF if you allow it. Search engines read the words of the pages. PDFs with a password work too.
+* New layout, Book: your photos as the pages of a book, that turn with a click, a drag or a swipe.
+* Fixed: in the block editor, photos added to a new gallery block could make more than one gallery.
+* Tested with WordPress 7.2.
 
 = 1.1.0 =
 * Categories you can see: in Items, the Categories button shows the gallery as bands, one for each category, with its photos. Drag photos from one to another (with Alt held they stay in the old one too), onto New category to start one with them, or onto Without a category; rename a band where its name is, move it up or down, remove it (its photos stay). Each photo, text and video shows its categories in view, with New category, which starts one with it.

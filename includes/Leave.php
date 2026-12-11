@@ -83,7 +83,7 @@ final class Leave {
 			$found = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( $begins ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- once, when the plugin is deleted.
 			array_map( 'delete_option', $found );
 		}
-		foreach ( array( 'focus', 'cover_of', 'lens', 'nextgen', 'crc', 'from' ) as $name ) {
+		foreach ( array( 'focus', 'cover_of', 'lens', 'nextgen', 'crc', 'from', 'page_text' ) as $name ) {
 			delete_post_meta_by_key( '_taselo_' . $name );
 		}
 		/** For what an add-on keeps. */

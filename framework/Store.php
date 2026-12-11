@@ -24,14 +24,14 @@ namespace Taselo\Gallery\Framework;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Store {
+class Store {
 
 	public const MAIN = 'main';
 
 	/** @var array<string, mixed>|null */
 	private ?array $cache = null;
 
-	public function __construct( private Plugin $plugin ) {
+	public function __construct( protected Plugin $plugin ) {
 		// In a network, every site has its own data.
 		add_action( 'switch_blog', fn() => $this->cache = null );
 	}
@@ -119,6 +119,16 @@ final class Store {
 		$entry = $this->raw()['collections'][ $this->resolve( $id ) ] ?? array();
 		$data  = isset( $entry['data'] ) && is_array( $entry['data'] ) ? $entry['data'] : array();
 		return array_replace( (array) $this->plugin->get( 'defaults' ), $data );
+	}
+
+	/**
+	 * What the block editor needs of a collection: the values of its options. A product with a lot of
+	 * content in each collection answers without reading it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function looks( string $id ): array {
+		return $this->data( $id );
 	}
 
 	/** @return array{schema: string, collection: string, name: string, updated: string|null, data: array<string, mixed>} */

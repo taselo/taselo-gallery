@@ -242,6 +242,12 @@
 .tsl-lightbox.is-single .tsl-lightbox__stage {
 	padding: 0 16px;
 }
+/* Protected photos: no saving them by a long press, and they do not go away with the mouse. */
+.tsl-lightbox.is-protected :is(img, video, canvas) {
+	-webkit-touch-callout: none;
+	-webkit-user-drag: none;
+	user-select: none;
+}
 .tsl-lightbox .tsl-lightbox__photo {
 	display: block;
 	max-width: none;

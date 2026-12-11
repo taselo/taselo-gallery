@@ -37,6 +37,7 @@ abstract class Plugin {
 	 * - capability  who may use the panel (default manage_options)
 	 * - attributes  extra block attributes, name => type
 	 * - editor      true = the product has an editor of its own, on the whole window, see editor_data()
+	 * - block_texts the words of the block's sidebar that are its own (English => words), see Block::block_data()
 	 * - options     the settings of the product (block sidebar, panel, shortcode), see Options::normalize()
 	 *
 	 * @return array<string, mixed>

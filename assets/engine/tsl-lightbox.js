@@ -6,6 +6,7 @@
  *   options.more = async () => more items, [] when there are none; options.total = how many in all.
  *   options = { thumbs, zoom, slideshow, share, download, captions, info, ambient, seconds }
  *   options.download = a button that saves the file of the photo (not of a YouTube or Vimeo video).
+ *   options.protect = no menu to save the photo and no dragging it away (the Download button, when on, still saves it).
  *   options.open = how it opens: grow (from options.from, a picture on the page), fade, rise or none.
  *   options.change = from one photo to the next: fade, slide or none.
  *   options.networks = services in the share menu, when the device has no share menu of its own:
@@ -43,7 +44,7 @@
 	}
 
 	const MAX_ZOOM = 4;
-	const DEFAULTS = { thumbs: true, zoom: true, slideshow: true, share: true, download: false, captions: true, info: false, ambient: true, seconds: 4, open: 'grow', change: 'fade', networks: [] };
+	const DEFAULTS = { thumbs: true, zoom: true, slideshow: true, share: true, download: false, protect: false, captions: true, info: false, ambient: true, seconds: 4, open: 'grow', change: 'fade', networks: [] };
 
 	/** Seconds from "90", "90s", "1m30s" or "1h2m3s" (a start time in a link): 0 when there is none. */
 	function seconds( text ) {
@@ -186,6 +187,10 @@
 		/* Structure ------------------------------------------------------------- */
 		const dialog = el( 'dialog', 'tsl-lightbox' );
 		dialog.setAttribute( 'aria-label', t( 'Lightbox' ) );
+		if ( o.protect ) {
+			dialog.classList.add( 'is-protected' );
+			[ 'contextmenu', 'dragstart' ].forEach( ( type ) => dialog.addEventListener( type, ( e ) => ( type === 'dragstart' || e.target.closest( 'img, video, canvas, picture' ) ) && e.preventDefault() ) );
+		}
 		const ambient = el( 'div', 'tsl-lightbox__ambient' );
 		const bar = el( 'div', 'tsl-lightbox__bar' );
 		const count = el( 'p', 'tsl-lightbox__count' );

@@ -112,6 +112,26 @@ final class Layout {
 		return array( round( $area ), round( $flat ), round( min( 230, $word ) ), '' !== $button ? 46.0 : 0.0 );
 	}
 
+	/** The space between the items on a screen of this size: the phone's, the tablet's, or the computer's, the first one set. */
+	public static function gap_of( array $opts, string $size ): float {
+		$chain = array( 's' => array( 'gap_mobile', 'gap_tablet', 'gap' ), 'm' => array( 'gap_tablet', 'gap' ) )[ $size ] ?? array( 'gap' );
+		foreach ( $chain as $key ) {
+			if ( isset( $opts[ $key ] ) ) {
+				return (float) $opts[ $key ];
+			}
+		}
+		return 0.0;
+	}
+
+	/** The height of a row on a screen of this size: the one set for phones or tablets, or the computer's made smaller or larger. */
+	public static function row_of( array $opts, string $size ): float {
+		$own = array( 's' => 'row_height_mobile', 'm' => 'row_height_tablet' )[ $size ] ?? '';
+		if ( '' !== $own && isset( $opts[ $own ] ) ) {
+			return (float) $opts[ $own ];
+		}
+		return (float) $opts['row_height'] * array( 's' => 0.68, 'm' => 0.85, 'l' => 1, 'xl' => 1.15 )[ $size ];
+	}
+
 	/**
 	 * Where tiles flow, how many columns a text takes on a phone, a tablet and a computer: with
 	 * one column, a long text would be much higher than the photos next to it.
@@ -123,7 +143,7 @@ final class Layout {
 		$out = array();
 		foreach ( array( 's' => $opts['columns_mobile'], 'm' => $opts['columns_tablet'], 'l' => $opts['columns'] ) as $size => $columns ) {
 			$columns = max( 1, (int) $columns );
-			$gap     = (float) ( 's' === $size ? $opts['gap_mobile'] ?? $opts['gap'] : $opts['gap'] );
+			$gap     = self::gap_of( $opts, $size );
 			$cell    = max( 1, ( self::NARROW[ $size ] - $gap * ( $columns - 1 ) ) / $columns );
 			$n       = 1;
 			while ( $n < $columns && self::need( $words, $n * $cell + ( $n - 1 ) * $gap, 1.0 ) > max( 180, 1.25 * $cell ) ) {
@@ -155,11 +175,8 @@ final class Layout {
 	private static function with_words( array $plan, array $ratios, string $size, int $width, int $columns, array $opts, array $asked, array $words ): array {
 		$low   = self::NARROW[ $size ];
 		$least = self::LETTERS[ count( self::LETTERS ) - 1 ];
-		$phone = 's' === $size;
-		$gap   = (float) ( $phone ? $opts['gap_mobile'] ?? $opts['gap'] : $opts['gap'] );
-		$row   = ( $phone && isset( $opts['row_height_mobile'] )
-			? (float) $opts['row_height_mobile']
-			: (float) $opts['row_height'] * array( 's' => 0.68, 'm' => 0.85, 'l' => 1, 'xl' => 1.15 )[ $size ] ) * $low / $width;
+		$gap   = self::gap_of( $opts, $size );
+		$row   = self::row_of( $opts, $size ) * $low / $width;
 		$free  = 'columns' === $plan['place'] || ( 'grid' === $plan['place'] && 'original' === $opts['ratio'] );
 		$cell  = ( $low - $gap * ( $columns - 1 ) ) / $columns;
 		$band  = array();
@@ -280,11 +297,8 @@ final class Layout {
 
 	/** @return array{height: float[], tiles: array<int, array<string, float[]>>} */
 	private static function size( array $plan, array $ratios, string $size, int $width, int $columns, array $opts, array $asked ): array {
-		$phone = 's' === $size;
-		$gap   = (float) ( $phone ? $opts['gap_mobile'] ?? $opts['gap'] : $opts['gap'] );
-		$row   = $phone && isset( $opts['row_height_mobile'] )
-			? (float) $opts['row_height_mobile']
-			: (float) $opts['row_height'] * array( 's' => 0.68, 'm' => 0.85, 'l' => 1, 'xl' => 1.15 )[ $size ];
+		$gap   = self::gap_of( $opts, $size );
+		$row   = self::row_of( $opts, $size );
 		$count = count( $ratios );
 		$tiles = array();
 

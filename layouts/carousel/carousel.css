@@ -35,9 +35,6 @@
 	.tsl-gal--hover-lift.tsl-gal--carousel .tsl-gal__item:hover .tsl-gal__fig { box-shadow: 0 9px 14px -5px rgba(0, 0, 0, 0.32); }
 }
 
-/* A row that goes sideways: its photos do not appear with the scroll of the page. */
-.tsl-gal--carousel[class*="tsl-gal--enter-"] .tsl-gal__fig { animation: none; }
-
 /* Small slides: the same as small tiles */
 .tsl-gal--carousel.tsl-gal--dense .tsl-gal__play {
 	gap: 0;

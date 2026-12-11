@@ -1,6 +1,6 @@
-/* Taselo Hub. Same buttons, corners and colours as the panels of the plugins (tsl-admin.css, tsl-editor.css).
-   Signature: the piece on its way in, tilted as in the logo, finds its place. */
+/* Taselo Hub: the same card for every plugin. Buttons, corners and colours as in the panels (tsl-admin.css, tsl-editor.css). */
 .tsl-hub {
+	max-width: 1240px;
 	padding-bottom: 40px;
 }
 :where(.tsl-admin .tsl-hub) :is(h2, h3, h4, p, ul, li, pre) {
@@ -10,102 +10,445 @@
 .tsl-hub ul {
 	list-style: none;
 }
-.tsl-hub__hero {
-	padding: 14px 0 22px;
-}
-.tsl-admin .tsl-hub__hero h2 {
-	font-size: clamp(26px, 2.6vw, 34px);
-	font-weight: 600;
-	line-height: 1.08;
-	letter-spacing: -0.035em;
-	color: var(--tsl-ink);
-	text-wrap: balance;
-}
-.tsl-admin .tsl-hub__hero p {
-	margin-top: 10px;
-	font-size: 16px;
-	color: var(--tsl-muted);
-}
 .tsl-admin .tsl-hub__note {
-	margin-top: 8px;
-	padding: 12px 16px;
-	border: 1px solid color-mix(in srgb, #16a34a 45%, var(--tsl-line));
+	margin: 0 0 16px;
+	padding: 10px 14px;
 	border-radius: var(--tsl-radius);
-	background: color-mix(in srgb, #16a34a 10%, var(--tsl-card));
-	font-size: 14px;
+	background: color-mix(in srgb, #16a34a 12%, var(--tsl-card));
 	color: var(--tsl-text);
 }
 
-/* Pieces in place */
-.tsl-hub__here {
+/* The cards */
+.tsl-hub__list {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-	gap: 12px;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+	gap: 20px;
 }
-.tsl-hub__here.is-one {
-	grid-template-columns: minmax(0, 1fr);
+.tsl-hub__list.is-one {
+	grid-template-columns: minmax(0, 640px);
 }
-.tsl-hub__piece {
-	display: grid;
-	overflow: hidden;
+.tsl-hub .tsl-hub__piece {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+	padding: 24px 24px 0;
 	border: 1px solid var(--tsl-line);
 	border-radius: 16px;
 	background: var(--tsl-card);
 	box-shadow: var(--tsl-shadow);
 }
-.is-one .tsl-hub__piece.has-pictures:not(.has-levels) {
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-}
-.tsl-hub__body {
+.tsl-hub__head {
 	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
+	align-items: center;
 	gap: 14px;
-	padding: 28px;
+	min-width: 0;
 }
-.tsl-hub__body .tsl-hub__acts {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-	margin-top: auto;
+.tsl-admin .tsl-hub__logo {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 56px;
+	height: 56px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 14px;
+	background: color-mix(in srgb, var(--tsl-c) 13%, var(--tsl-card));
+	color: inherit;
+}
+.tsl-hub__logo .tsl-logo {
+	width: 42px;
+	height: 42px;
+	overflow: visible;
+}
+.tsl-admin .tsl-hub__logo:focus-visible {
+	outline: 2px solid var(--tsl-blue);
+	outline-offset: 2px;
 }
 .tsl-admin .tsl-hub__name {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 10px;
+	gap: 4px 10px;
 	font-size: 20px;
 	font-weight: 600;
-	line-height: 1.2;
+	line-height: 1.25;
 	letter-spacing: -0.02em;
 	color: var(--tsl-ink);
 }
-.tsl-hub__name .tsl-logo {
-	width: 34px;
-	height: 34px;
+.tsl-hub__name b {
+	font-weight: 600;
+	color: var(--tsl-ct);
 }
-/* A logo that moves: the tiles of gallery change layout.
-   A click plays it again (tsl-hub.js). */
-.tsl-admin .tsl-hub__logo {
+.tsl-hub__now {
+	letter-spacing: 0;
+}
+.tsl-hub__now.is-bright,
+.tsl-hub__level.is-on .tsl-badge {
+	background: color-mix(in srgb, var(--tsl-ct) 14%, var(--tsl-card));
+	color: var(--tsl-ct);
+}
+.tsl-admin .tsl-hub__facts {
+	margin-top: 2px;
+	font-size: 14px;
+	color: var(--tsl-muted);
+	text-wrap: pretty;
+}
+.tsl-hub__facts span + span::before {
+	content: "·";
+	margin-inline-end: 4px;
+}
+
+/* What was changed last */
+.tsl-hub__recent {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 12px;
+}
+.tsl-hub__one {
+	display: block;
+	border-radius: 10px;
+	color: var(--tsl-text);
+	text-decoration: none;
+}
+.tsl-hub__one > :first-child {
+	display: block;
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	border-radius: 10px;
+	background: var(--tsl-soft);
+	object-fit: cover;
+	transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.tsl-hub__one:hover > :first-child {
+	transform: translateY(-3px);
+}
+.tsl-hub .tsl-hub__one:is(:hover, :focus) {
+	color: var(--tsl-ink);
+}
+.tsl-admin .tsl-hub__one:focus-visible {
+	outline: 2px solid var(--tsl-blue);
+	outline-offset: 3px;
+	box-shadow: none;
+}
+.tsl-hub__title {
+	display: block;
+	overflow: hidden;
+	margin-top: 6px;
+	font-size: 13px;
+	line-height: 1.4;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+/* A small sheet, for what has no picture */
+.tsl-hub__one > .tsl-hub__sheet {
+	display: grid;
+	grid-template-columns: 1.4fr 1fr;
+	gap: 6px;
+	padding: 14% 12%;
+	background: color-mix(in srgb, var(--tsl-c) 12%, var(--tsl-card));
+}
+.tsl-hub__sheet i {
+	border-radius: 3px;
+	background: color-mix(in srgb, var(--tsl-c) 32%, var(--tsl-card));
+}
+.tsl-hub__sheet i:nth-child(-n + 2) {
+	background: var(--tsl-c);
+}
+
+/* Something worth doing now: one line */
+.tsl-admin .tsl-hub__todo {
+	position: relative;
+	padding-inline-start: 18px;
+	font-size: 13px;
+	color: var(--tsl-muted);
+}
+.tsl-hub__todo::before {
+	content: "";
+	position: absolute;
+	inset-block-start: 6px;
+	inset-inline-start: 2px;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #f59e0b;
+}
+.tsl-hub .tsl-hub__todo a {
+	color: var(--tsl-ink);
+	font-weight: 600;
+	white-space: nowrap;
+	text-underline-offset: 3px;
+}
+
+/* Buttons, 40 px high */
+.tsl-hub__acts {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+.tsl-hub__piece > .tsl-hub__acts {
+	margin-top: auto;
+}
+.tsl-hub__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 40px;
+	padding: 8px 14px;
+	border: 1px solid var(--tsl-line-strong);
+	border-radius: 10px;
+	background: var(--tsl-card);
+	color: var(--tsl-ink);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.3;
+	text-decoration: none;
+	cursor: pointer;
+}
+.tsl-hub__btn:hover {
+	border-color: var(--tsl-ink);
+	color: var(--tsl-ink);
+}
+.tsl-admin .tsl-hub__btn--main,
+.tsl-admin .tsl-hub__btn--main:hover {
+	border-color: #2563eb;
+	background: #2563eb;
+	color: #fff;
+}
+.tsl-admin .tsl-hub__btn--main:hover {
+	border-color: #1d4ed8;
+	background: #1d4ed8;
+}
+.tsl-hub__end {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 48px;
+	border-top: 1px solid var(--tsl-line);
+	font-size: 13px;
+	color: var(--tsl-muted);
+}
+.tsl-hub .tsl-hub__text {
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	margin: 0;
+	padding: 4px 8px;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: var(--tsl-muted);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	text-decoration: none;
+	cursor: pointer;
+}
+.tsl-hub__end > div {
+	display: flex;
+	gap: 4px;
+	margin-inline-end: -8px;
+}
+.tsl-hub .tsl-hub__text:hover {
+	background: var(--tsl-soft);
+	color: var(--tsl-ink);
+}
+.tsl-admin :is(.tsl-hub__btn, .tsl-hub__text, .tsl-hub__x, .tsl-hub__in):focus-visible {
+	outline: 2px solid var(--tsl-blue);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+.tsl-admin .tsl-hub__in:focus-visible {
+	outline-offset: -2px;
+}
+.tsl-hub .tsl-hub__foot {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-top: 16px;
+	margin-inline-start: -8px;
+}
+
+/* A window over the page */
+.tsl-hub__box {
+	width: min(760px, calc(100vw - 32px));
+	max-height: min(80vh, 820px);
+	padding: 0;
+	border: 1px solid var(--tsl-line);
+	border-radius: 16px;
+	background: var(--tsl-card);
+	color: var(--tsl-text);
+	box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+	opacity: 0;
+	transform: translateY(12px);
+	transition: opacity 0.2s, transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), overlay 0.25s allow-discrete, display 0.25s allow-discrete;
+}
+.tsl-hub__box[open] {
+	display: flex;
+	flex-direction: column;
+	opacity: 1;
+	transform: none;
+}
+.tsl-hub__box::backdrop {
+	background: rgba(0, 0, 0, 0.55);
+	opacity: 0;
+	transition: opacity 0.25s, overlay 0.25s allow-discrete, display 0.25s allow-discrete;
+}
+.tsl-hub__box[open]::backdrop {
+	opacity: 1;
+}
+@starting-style {
+	.tsl-hub__box[open] {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+	.tsl-hub__box[open]::backdrop {
+		opacity: 0;
+	}
+}
+html:has(.tsl-hub__box[open]) {
+	overflow: hidden;
+}
+.tsl-hub__bar {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 16px 16px 16px 24px;
+	border-bottom: 1px solid var(--tsl-line);
+}
+.tsl-admin .tsl-hub__bar h3 {
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--tsl-ink);
+}
+.tsl-hub__x {
 	display: grid;
 	place-items: center;
-	width: 64px;
-	height: 64px;
-	margin: 0 4px 0 0;
+	width: 40px;
+	height: 40px;
 	padding: 0;
 	border: 0;
-	border-radius: 16px;
-	background: color-mix(in srgb, var(--tsl-c) 13%, var(--tsl-card));
-	color: inherit;
+	border-radius: 10px;
+	background: none;
+	color: var(--tsl-muted);
+	cursor: pointer;
 }
-.tsl-hub__logo .tsl-logo {
-	width: 48px;
-	height: 48px;
-	overflow: visible;
+.tsl-hub__x:hover {
+	background: var(--tsl-soft);
+	color: var(--tsl-ink);
 }
+.tsl-hub__x svg {
+	width: 20px;
+	height: 20px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+}
+.tsl-hub__in {
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 24px;
+}
+.tsl-hub__in > * + * {
+	margin-top: 14px;
+}
+.tsl-hub__in > .tsl-hub__level + .tsl-hub__level {
+	margin-top: 24px;
+	padding-top: 24px;
+	border-top: 1px solid var(--tsl-line);
+}
+.tsl-admin .tsl-hub__level h4 {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--tsl-ink);
+}
+.tsl-hub__level p {
+	margin-top: 2px;
+	color: var(--tsl-muted);
+}
+.tsl-hub .tsl-hub__level ul {
+	margin-top: 12px;
+	columns: 2 260px;
+	column-gap: 32px;
+}
+.tsl-hub .tsl-hub__level li {
+	position: relative;
+	break-inside: avoid;
+	padding: 0 0 9px 24px;
+	font-size: 14px;
+	line-height: 1.45;
+}
+.tsl-hub__level li::before {
+	content: "";
+	position: absolute;
+	inset-block-start: 5px;
+	inset-inline-start: 3px;
+	width: 10px;
+	height: 5px;
+	border: solid var(--tsl-ct);
+	border-width: 0 0 2px 2px;
+	rotate: -45deg;
+}
+.tsl-hub__level:not(.is-on) li,
+.tsl-hub__level li.is-later {
+	color: var(--tsl-muted);
+}
+.tsl-hub__level:not(.is-on) li::before,
+.tsl-hub__level li.is-later::before {
+	inset-block-start: 9px;
+	height: 0;
+	border: solid currentColor;
+	border-width: 0 0 2px;
+	rotate: none;
+}
+.tsl-hub__level li small {
+	font-size: 12px;
+	font-style: italic;
+}
+.tsl-hub__lines {
+	font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+	color: var(--tsl-text);
+	white-space: pre-wrap;
+}
+.tsl-hub__say {
+	font-size: 13px;
+	color: var(--tsl-muted);
+}
+@media (max-width: 600px) {
+	.tsl-hub .tsl-hub__piece {
+		gap: 18px;
+		padding: 18px 18px 0;
+	}
+	.tsl-hub__recent {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.tsl-hub__in {
+		padding: 18px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.tsl-hub *,
+	.tsl-hub__box::backdrop {
+		transition: none !important;
+		animation: none !important;
+	}
+}
+
+/* The logo of Gallery moves; a click plays it again (tsl-hub.js). */
 /* The coloured tile turns about its own centre, so its transform is written for that: still, it is
    where the animation starts and ends, as in the Taselo logo, and nothing jumps. */
-.tsl-hub__logo rect {
+.tsl-hub__logo--gallery rect {
 	transform-box: fill-box;
 	transform-origin: center;
 }
@@ -435,505 +778,6 @@
 	95.74% { opacity: 0; }
 	100% { opacity: 0; }
 }
-.tsl-hub__name b {
-	font-weight: 600;
-	color: var(--tsl-ct);
-}
-.tsl-hub__text {
-	max-width: 46ch;
-	font-size: 14px;
-	color: var(--tsl-muted);
-	text-wrap: pretty;
-}
-.tsl-hub__facts {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px 28px;
-	padding-block: 6px 8px;
-}
-.tsl-hub__facts li {
-	font-size: 13px;
-	color: var(--tsl-muted);
-}
-.tsl-hub__facts b {
-	display: block;
-	font-size: 30px;
-	font-weight: 600;
-	line-height: 1.1;
-	letter-spacing: -0.03em;
-	color: var(--tsl-ink);
-	font-variant-numeric: tabular-nums;
-}
-/* A row of its own: the piece, and its levels beside it. */
-.tsl-hub__here + .tsl-hub__here {
-	margin-top: 12px;
-}
-.tsl-hub__now.is-bright {
-	background: color-mix(in srgb, var(--tsl-ct) 14%, var(--tsl-card));
-	color: var(--tsl-ct);
-}
-.tsl-hub__piece.has-levels {
-	grid-template-columns: minmax(270px, 1fr) minmax(0, 3fr);
-}
-.tsl-hub__levels {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-	border-inline-start: 1px solid var(--tsl-line);
-}
-.tsl-hub__level {
-	display: flex;
-	flex-direction: column;
-	padding: 28px 24px;
-	font-size: 14px;
-	color: var(--tsl-ink);
-}
-.tsl-hub__level + .tsl-hub__level {
-	border-inline-start: 1px solid var(--tsl-line);
-}
-.tsl-hub__level.is-on {
-	background: color-mix(in srgb, var(--tsl-ct) 5%, transparent);
-}
-.tsl-admin .tsl-hub__level h5 {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px;
-	margin: 0;
-	font-size: 16px;
-	font-weight: 600;
-	color: var(--tsl-ink);
-}
-.tsl-hub__level.is-on .tsl-badge {
-	background: color-mix(in srgb, var(--tsl-ct) 14%, var(--tsl-card));
-	color: var(--tsl-ct);
-}
-.tsl-admin .tsl-hub__level p {
-	min-height: 1.5em;
-	margin-top: 4px;
-	font-size: 13px;
-	line-height: 1.5;
-	color: var(--tsl-muted);
-}
-.tsl-hub__level ul {
-	display: grid;
-	align-content: start;
-	gap: 9px;
-	margin-top: 14px;
-}
-.tsl-hub__rest {
-	margin-top: 12px;
-}
-.tsl-hub__rest > summary {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	min-height: 32px;
-	padding: 0 12px;
-	border: 1px solid var(--tsl-line);
-	border-radius: 9px;
-	color: var(--tsl-ink);
-	font-size: 13px;
-	font-weight: 600;
-	list-style: none;
-	cursor: pointer;
-}
-.tsl-hub__rest > summary::-webkit-details-marker {
-	display: none;
-}
-.tsl-hub__rest > summary:hover {
-	border-color: var(--tsl-faint, var(--tsl-line));
-}
-.tsl-hub__rest[open] > summary {
-	display: none;
-}
-.tsl-hub__rest ul {
-	margin-top: 9px;
-}
-.tsl-hub__level li {
-	position: relative;
-	padding-inline-start: 24px;
-	line-height: 1.45;
-}
-.tsl-hub__level li::before {
-	content: "";
-	position: absolute;
-	inset-block-start: 5px;
-	inset-inline-start: 3px;
-	width: 10px;
-	height: 5px;
-	border: solid var(--tsl-ct);
-	border-width: 0 0 2px 2px;
-	rotate: -45deg;
-}
-.tsl-hub__level:not(.is-on) li {
-	color: var(--tsl-muted);
-}
-.tsl-hub__level:not(.is-on) li::before,
-.tsl-hub__levels.is-alone ul {
-	columns: 2 280px;
-	column-gap: 32px;
-}
-.tsl-hub__levels.is-alone li {
-	break-inside: avoid;
-}
-.tsl-hub__level li.is-later::before {
-	inset-block-start: 9px;
-	height: 0;
-	border: solid currentColor;
-	border-width: 0 0 2px;
-	rotate: none;
-}
-.tsl-hub__level li.is-later {
-	color: var(--tsl-muted);
-}
-.tsl-hub__level li small {
-	margin-inline-start: 4px;
-	font-size: 12px;
-	font-style: italic;
-}
-.tsl-hub__here .has-levels .tsl-hub__pictures {
-	grid-template-columns: repeat(4, minmax(0, 64px));
-	grid-auto-rows: auto;
-	align-self: auto;
-	gap: 8px;
-	width: 100%;
-	height: auto;
-	padding: 0;
-	background: none;
-}
-.tsl-hub__here .has-levels .tsl-hub__pictures > * {
-	grid-column: auto;
-	aspect-ratio: 1;
-	height: auto;
-}
-.tsl-hub .tsl-hub__foot {
-	grid-template-columns: minmax(0, 1fr);
-	gap: 12px;
-}
-.tsl-hub__card summary .tsl-badge {
-	margin-inline-start: 8px;
-}
-/* Title, words and buttons in one line. */
-.tsl-hub__card.is-line {
-	flex-flow: row wrap;
-	align-items: center;
-	gap: 10px 20px;
-}
-.tsl-hub__card.is-line .tsl-hub__buttons {
-	margin-inline-start: auto;
-}
-.tsl-hub__card.is-line > p {
-	flex: 1 1 320px;
-	max-width: 70ch;
-	margin: 0;
-}
-.tsl-hub__card.is-line > h3 .tsl-badge {
-	margin-inline-start: 8px;
-	vertical-align: 0.1em;
-}
-.tsl-hub__pictures.is-blank span {
-	aspect-ratio: 1;
-	border: 1.5px dashed var(--tsl-line-strong);
-	border-radius: 10px;
-}
-.is-one .tsl-hub__piece:not(.has-levels, .has-pictures) .tsl-hub__body {
-	flex-flow: row wrap;
-	align-items: center;
-	gap: 14px 24px;
-	padding: 20px 28px;
-}
-.is-one .tsl-hub__piece:not(.has-levels, .has-pictures) .tsl-hub__btn {
-	margin-block: 0;
-	margin-inline-start: auto;
-}
-@media (max-width: 1180px) {
-	.tsl-hub__piece.has-levels {
-		grid-template-columns: minmax(0, 1fr);
-	}
-	.tsl-hub__levels {
-		border-inline-start: 0;
-		border-block-start: 1px solid var(--tsl-line);
-	}
-}
-@media (max-width: 960px) {
-	.tsl-hub__level {
-		padding: 20px 28px;
-	}
-	.tsl-hub__level + .tsl-hub__level {
-		border-inline-start: 0;
-		border-block-start: 1px solid var(--tsl-line);
-	}
-}
-.tsl-hub__pictures {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	grid-auto-rows: minmax(0, 1fr);
-	align-self: stretch;
-	gap: 10px;
-	height: 300px;
-	padding: 24px;
-	background: color-mix(in srgb, var(--tsl-c) 13%, var(--tsl-card));
-}
-.tsl-hub__pictures img {
-	display: block;
-	width: 100%;
-	height: 100%;
-	min-height: 0;
-	border-radius: 10px;
-	object-fit: cover;
-}
-/* A picture that opens its gallery */
-.tsl-hub__pic {
-	display: block;
-	min-height: 0;
-	border-radius: 10px;
-	transition: transform 0.15s;
-}
-.tsl-hub__pic:hover {
-	transform: translateY(-2px);
-}
-.tsl-admin .tsl-hub__pic:focus-visible {
-	outline: 2px solid var(--tsl-blue);
-	outline-offset: 2px;
-	box-shadow: none;
-}
-.tsl-hub__pictures[data-n="1"] { grid-template-columns: 1fr; }
-.tsl-hub__pictures:is([data-n="2"], [data-n="4"]) { grid-template-columns: 1fr 1fr; }
-.tsl-hub__pictures[data-n="5"] > :first-child { grid-column: span 2; }
-/* The one on its way in: third of the first row, as in the logo. */
-.tsl-hub__pictures:is([data-n="3"], [data-n="6"]) > :nth-child(3),
-.tsl-hub__pictures[data-n="5"] > :nth-child(2) {
-	outline: 3px solid var(--tsl-c);
-	outline-offset: 2px;
-	transform: translateY(-5px) rotate(5deg);
-	transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.tsl-hub__piece:is(:hover, :focus-within) .tsl-hub__pictures > * {
-	transform: none;
-}
-
-/* Two or more: small cards, so that all of them are seen at once. The whole card opens. */
-.tsl-hub__here:not(.is-one) .tsl-hub__piece {
-	position: relative;
-	grid-template-rows: 1fr auto;
-	transition: border-color 0.2s;
-}
-.tsl-hub__here:not(.is-one) .tsl-hub__piece:is(:hover, :focus-within) {
-	border-color: var(--tsl-c);
-}
-.tsl-hub__here:not(.is-one) .tsl-hub__body {
-	gap: 8px;
-	padding: 18px 20px;
-}
-.tsl-hub__here:not(.is-one) .tsl-hub__name {
-	width: 100%;
-	font-size: 17px;
-}
-.tsl-hub__here:not(.is-one) .tsl-hub__name .tsl-logo {
-	width: 28px;
-	height: 28px;
-}
-.tsl-hub__here:not(.is-one) .tsl-badge {
-	margin-inline-start: auto;
-}
-.tsl-hub__here:not(.is-one) .tsl-hub__text {
-	display: -webkit-box;
-	overflow: hidden;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-	font-size: 13px;
-}
-.tsl-hub__here:not(.is-one) .tsl-hub__facts {
-	padding-block: 0;
-	gap: 2px 14px;
-}
-.tsl-hub__here:not(.is-one) .tsl-hub__facts b {
-	display: inline;
-	font-size: 15px;
-	letter-spacing: 0;
-}
-.tsl-hub__here:not(.is-one) .tsl-hub__acts .tsl-hub__btn:not(.tsl-hub__btn--main) {
-	position: relative;
-	z-index: 1; /* above the link that covers the whole card */
-}
-.tsl-admin .tsl-hub__here:not(.is-one) .tsl-hub__btn {
-	align-self: flex-start;
-	min-height: 34px;
-	margin-top: auto;
-	padding: 0 14px;
-	font-size: 13px;
-}
-.tsl-hub__here:not(.is-one) .tsl-hub__btn--main::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	border-radius: 16px;
-}
-.tsl-hub__here:not(.is-one) .tsl-hub__btn--main:focus-visible {
-	outline: 0;
-}
-.tsl-hub__here:not(.is-one) .tsl-hub__btn--main:focus-visible::after {
-	outline: 2px solid var(--tsl-blue);
-	outline-offset: -3px;
-}
-.tsl-hub__here:not(.is-one) .tsl-hub__pictures {
-	position: absolute;
-	inset: auto 14px 14px auto;
-	grid-template-columns: repeat(3, 40px);
-	gap: 6px;
-	height: 40px;
-	padding: 0;
-	background: none;
-	pointer-events: none;
-}
-.tsl-hub__here:not(.is-one) .tsl-hub__pictures img {
-	grid-column: auto;
-	width: 40px;
-	height: 40px;
-	border-radius: 8px;
-}
-.tsl-hub__here:not(.is-one) .tsl-hub__pictures img:nth-child(n + 4) {
-	display: none;
-}
-.tsl-hub__here:not(.is-one) .tsl-hub__pictures img:nth-child(3) {
-	outline-width: 2px;
-	outline-offset: 1px;
-}
-@keyframes tsl-hub-in {
-	from { transform: rotate(14deg) translateY(-4px); }
-	to { transform: none; }
-}
-.tsl-hub__say:empty {
-	display: none;
-}
-.tsl-hub__say {
-	font-size: 13px;
-	color: var(--tsl-muted);
-}
-
-/* Help */
-.tsl-hub__foot {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-	gap: 16px;
-	align-items: start;
-	margin-top: 28px;
-}
-.tsl-hub__card {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 10px;
-	padding: 22px 24px;
-	border-radius: 16px;
-	background: color-mix(in srgb, var(--tsl-ink) 5%, transparent);
-}
-.tsl-admin .tsl-hub__card h3 {
-	font-size: 16px;
-	font-weight: 600;
-	color: var(--tsl-ink);
-}
-.tsl-hub__card p {
-	max-width: 52ch;
-	font-size: 14px;
-	color: var(--tsl-muted);
-}
-.tsl-hub__card details {
-	width: 100%;
-}
-.tsl-hub__card summary {
-	cursor: pointer;
-}
-.tsl-hub__card summary h3 {
-	display: inline;
-}
-.tsl-hub__card details > :not(summary) {
-	margin-top: 10px;
-}
-.tsl-hub__lines {
-	font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
-	color: var(--tsl-text);
-	white-space: pre-wrap;
-}
-.tsl-hub__buttons {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-}
-
-/* Buttons, 40 px high */
-.tsl-hub__btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	min-height: 40px;
-	padding: 8px 14px;
-	border: 1px solid var(--tsl-line-strong);
-	border-radius: 10px;
-	background: var(--tsl-card);
-	color: var(--tsl-ink);
-	font: inherit;
-	font-size: 14px;
-	font-weight: 600;
-	line-height: 1.3;
-	text-decoration: none;
-	cursor: pointer;
-}
-.tsl-hub__btn:hover {
-	border-color: var(--tsl-ink);
-	color: var(--tsl-ink);
-}
-.tsl-admin .tsl-hub__btn--main,
-.tsl-admin .tsl-hub__btn--main:hover {
-	border-color: #2563eb;
-	background: #2563eb;
-	color: #fff;
-}
-.tsl-admin .tsl-hub__btn--main:hover {
-	background: #1d4ed8;
-}
-.tsl-hub__btn:disabled {
-	opacity: 0.55;
-	cursor: default;
-}
-@media (max-width: 782px) {
-	.is-one .tsl-hub__piece.has-pictures {
-		grid-template-columns: minmax(0, 1fr);
-	}
-	.is-one .tsl-hub__pictures {
-		grid-row: 1;
-		height: 220px;
-		padding: 20px;
-	}
-	.tsl-hub__body {
-		padding: 22px;
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	.tsl-hub * {
-		transition: none !important;
-		animation: none !important;
-	}
-}
-
-/* Something worth doing now (photos without a description): one line and its button. */
-.tsl-hub__todo {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px 12px;
-	margin: 12px 0 0;
-	padding: 10px 12px;
-	border-radius: 10px;
-	background: color-mix(in srgb, #f59e0b 14%, transparent);
-	font-size: 13px;
-}
-/* The technical summary opens with a button, like the other cards. */
-.tsl-hub__tech > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; cursor: pointer; }
-.tsl-hub__tech > summary::-webkit-details-marker { display: none; }
-.tsl-hub__tech > summary h3 { margin: 0; }
-.tsl-hub__tech[open] > summary .tsl-hub__btn { visibility: hidden; }
-
 /* The tile that turns, in the logo of Gallery (in its CSS, as wp_kses() keeps only the plain styles). */
 .tsl-hub__logo--gallery .tsl-t2 {
 	fill: var(--tsl-c);

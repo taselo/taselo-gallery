@@ -9,7 +9,7 @@
 		return;
 	}
 	const el = wp.element.createElement;
-	const { useState, useEffect } = wp.element;
+	const { useState, useEffect, useRef } = wp.element;
 	const BE = wp.blockEditor;
 	const C = wp.components;
 	const api = wp.apiFetch;
@@ -75,11 +75,16 @@
 			const galleries = x.galleries || ( x.galleries = {} );
 			const [ refresh, setRefresh ] = useState( 0 );
 			const [ busy, setBusy ] = useState( false );
+			const asked = useRef( '' ); // what is being saved: the media library may say the same choice twice
 			// The first-use screen: only for a block just added, until something is chosen.
 			const [ fresh, setFresh ] = useState( () => ! attributes.collection && ! attributes.from && !! wp.data.select( 'core/block-editor' ).wasBlockJustInserted( props.clientId ) );
 			const error = () => wp.data.dispatch( 'core/notices' ).createErrorNotice( t( 'The gallery could not be saved.' ), { type: 'snackbar' } );
 
 			const create = ( ids ) => {
+				if ( ! ids.length || asked.current === 'new' ) {
+					return;
+				}
+				asked.current = 'new';
 				setBusy( true );
 				const post = wp.data.select( 'core/editor' );
 				const name = ( post && post.getEditedPostAttribute && post.getEditedPostAttribute( 'title' ) ) || '';
@@ -92,12 +97,43 @@
 						setFresh( false );
 					} )
 					.catch( error )
-					.finally( () => setBusy( false ) );
+					.finally( () => {
+						asked.current = '';
+						setBusy( false );
+					} );
+			};
+			// Photos sent from the computer: one gallery, when all of them are there. WordPress says more than once how
+			// far each file is (from 7.1 the browser may make the sizes itself), so it is asked file by file.
+			const upload = async ( files ) => {
+				const send = wp.data.select( 'core/block-editor' ).getSettings().mediaUpload;
+				if ( ! send ) {
+					return;
+				}
+				setBusy( true );
+				const ids = await Promise.all( files.map( ( file ) => new Promise( ( resolve ) => send( {
+					filesList: [ file ],
+					allowedTypes: [ 'image' ],
+					onFileChange: ( [ m ] ) => m && m.id && resolve( m.id ),
+					onError: ( e ) => {
+						wp.data.dispatch( 'core/notices' ).createErrorNotice( ( e && e.message ) || String( e ), { type: 'snackbar' } );
+						resolve( 0 );
+					},
+				} ) ) ) );
+				const queue = wp.data.select( 'core/upload-media' ); // the sizes still on their way
+				for ( let n = 0; n < 240 && queue && queue.isUploading && queue.isUploading(); n++ ) {
+					await new Promise( ( r ) => setTimeout( r, 500 ) );
+				}
+				const there = ids.filter( Boolean );
+				return there.length ? create( there ) : setBusy( false );
 			};
 			// The gallery is one thing, the same on every page that shows it: the change is on the site at once,
 			// whether this page is saved or not. So it is said, with a way back to the photos of before.
 			const change = ( ids, back ) => {
 				const before = ( galleries[ collection ] || {} ).photos || [];
+				if ( asked.current === ids.join() ) {
+					return;
+				}
+				asked.current = ids.join();
 				setBusy( true );
 				api( { path: PATH + '/photos', method: 'POST', data: { collection, photos: ids } } )
 					.then( ( r ) => {
@@ -112,7 +148,10 @@
 						}
 					} )
 					.catch( error )
-					.finally( () => setBusy( false ) );
+					.finally( () => {
+						asked.current = '';
+						setBusy( false );
+					} );
 			};
 
 			// A WordPress gallery being converted.
@@ -149,10 +188,13 @@
 					accept: 'image/*',
 					allowedTypes: [ 'image' ],
 					multiple: true,
+					handleUpload: false, // files come here as they are: see upload()
 					onSelect: ( list ) => {
-						const ids = list.map( ( m ) => m.id );
-						if ( ids.length && ids.every( Boolean ) ) {
-							create( ids );
+						const all = Array.from( list );
+						if ( all[ 0 ] && all[ 0 ].arrayBuffer ) { // a file (of the editor's frame: no instanceof)
+							upload( all );
+						} else if ( all.length ) {
+							create( all.map( ( m ) => m.id ).filter( Boolean ) );
 						}
 					},
 				}, others.length ? ( () => {

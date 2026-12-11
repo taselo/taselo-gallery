@@ -46,6 +46,10 @@
 		return loading;
 	};
 	window.taseloLightboxLoad = lightbox;
+
+	/* Protected photos: no menu to save them and no dragging them away. It stops most visitors, not all. */
+	const guard = ( e ) => e.target.closest && e.target.closest( '.tsl-gal--protect' ) && ( e.type === 'dragstart' || e.target.closest( 'img, video, canvas, picture, .tsl-gal__fig' ) ) && e.preventDefault();
+	[ 'contextmenu', 'dragstart' ].forEach( ( type ) => document.addEventListener( type, guard ) );
 	const soon = ( e ) => e.target.closest && e.target.closest( '.tsl-gal a' ) && lightbox().catch( () => {} );
 	[ 'pointerover', 'focusin', 'touchstart' ].forEach( ( type ) => document.addEventListener( type, soon, { passive: true, capture: true } ) );
 
@@ -75,6 +79,49 @@
 	};
 
 	const kit = { byTab, written, editing, reduceMotion, lasting };
+
+	/**
+	 * When photos appear: each photo plays the gallery's way once, for the time chosen, as it comes into view.
+	 * Photos already in view play at once, those of one row a moment after each other. A photo is only held
+	 * back once this script has it in hand, so without it (or for who prefers less motion) photos are simply there.
+	 */
+	function enter( gal, box ) {
+		if ( ! /\btsl-gal--enter-/.test( gal.className ) || reduceMotion() || ! ( 'IntersectionObserver' in window ) ) {
+			return;
+		}
+		// With the scroll, CSS does it all where it can.
+		if ( gal.classList.contains( 'tsl-gal--enter-scroll' ) && window.CSS && CSS.supports( 'animation-timeline: view()' ) ) {
+			return;
+		}
+		const figs = [ ...box.querySelectorAll( '.tsl-gal__fig' ) ].filter( ( fig ) => ! fig.dataset.entered && fig.closest( '.tsl-gal' ) === gal );
+		if ( ! figs.length ) {
+			return;
+		}
+		const done = ( fig ) => fig.classList.remove( 'is-waiting', 'is-in' );
+		const seen = gal.taseloSeen || ( gal.taseloSeen = new IntersectionObserver( ( entries ) => {
+			let n = 0;
+			entries.filter( ( e ) => e.isIntersecting ).forEach( ( e ) => {
+				const fig = e.target.taseloFig || e.target;
+				seen.unobserve( e.target );
+				// Those seen together go one a moment after the other. The wait is kept here: a held animation whose
+				// delay changes jumps to its end in Chromium, and the photo would simply be there.
+				const wait = Math.min( n++, 5 ) * 70;
+				// Its own way only: a video or a layout may move things of their own inside it.
+				const end = ( ev ) => /^tsl-gal-(enter|focus|develop|wipe|aperture)/.test( ev.animationName ) && ( fig.removeEventListener( 'animationend', end ), done( fig ) );
+				fig.addEventListener( 'animationend', end );
+				setTimeout( () => done( fig ), 2500 + wait ); // in case it was hidden on the way and never ended
+				setTimeout( () => fig.classList.add( 'is-in' ), wait );
+			} );
+		}, { rootMargin: '0px 0px -6% 0px', threshold: 0.12 } ) );
+		figs.forEach( ( fig ) => {
+			fig.dataset.entered = '1';
+			fig.classList.add( 'is-waiting' );
+			// Its place is watched, not the photo: one that waits lower, smaller or lying back is already in view.
+			const place = fig.parentElement || fig;
+			place.taseloFig = fig;
+			seen.observe( place );
+		} );
+	}
 
 	/* Album: covers first, then the chosen gallery. Each gallery has its own address
 	   (#album-…), so Back and shared links work; without JavaScript CSS does the same. */
@@ -389,6 +436,7 @@
 		/* Tiles just added to the page, at the start or with "Show more". */
 		arrive( gal, box ) {
 			fitWords( box ); // the first ones, and those that come with Show more
+			enter( gal, box );
 			// Fade images in when they arrive (already-loaded ones show at once).
 			box.querySelectorAll( '.tsl-gal__img' ).forEach( ( img ) => {
 				const done = () => img.classList.add( 'is-loaded' );

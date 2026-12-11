@@ -18,6 +18,12 @@
 	const times = ( l, by ) => [ l[ 0 ] * by, l[ 1 ] * by ];
 	const tile = ( x, y, w, h ) => ( { x, y, w, h } );
 	const isSet = ( v ) => v !== null && v !== undefined;
+	/* The space and the row of a screen of this size, as Layout::gap_of() and Layout::row_of(). */
+	const gapOf = ( o, size ) => Number( ( { s: [ 'gap_mobile', 'gap_tablet', 'gap' ], m: [ 'gap_tablet', 'gap' ] }[ size ] || [ 'gap' ] ).map( ( k ) => o[ k ] ).find( isSet ) || 0 );
+	const rowOf = ( o, size ) => {
+		const own = { s: o.row_height_mobile, m: o.row_height_tablet }[ size ];
+		return isSet( own ) ? Number( own ) : Number( o.row_height ) * { s: 0.68, m: 0.85, l: 1, xl: 1.15 }[ size ];
+	};
 
 	/* recipe: the layout's own (its layout.php): { place: grid | columns | rows, lead: { three, one }, pattern }. */
 	function build( plan, ratios, o, asked, words ) {
@@ -57,9 +63,8 @@
 	function withWords( plan, ratios, size, width, columns, o, asked, words ) {
 		const low = NARROW[ size ];
 		const least = LETTERS[ LETTERS.length - 1 ];
-		const phone = size === 's';
-		const gap = Number( phone && isSet( o.gap_mobile ) ? o.gap_mobile : o.gap );
-		const row = ( phone && isSet( o.row_height_mobile ) ? Number( o.row_height_mobile ) : Number( o.row_height ) * { s: 0.68, m: 0.85, l: 1, xl: 1.15 }[ size ] ) * low / width;
+		const gap = gapOf( o, size );
+		const row = rowOf( o, size ) * low / width;
 		const free = plan.place === 'columns' || ( plan.place === 'grid' && o.ratio === 'original' );
 		const cell = ( low - gap * ( columns - 1 ) ) / columns;
 		const band = {};
@@ -151,9 +156,8 @@
 	}
 
 	function one( plan, ratios, size, width, columns, o, asked ) {
-		const phone = size === 's';
-		const gap = Number( phone && isSet( o.gap_mobile ) ? o.gap_mobile : o.gap );
-		const row = phone && isSet( o.row_height_mobile ) ? Number( o.row_height_mobile ) : Number( o.row_height ) * { s: 0.68, m: 0.85, l: 1, xl: 1.15 }[ size ];
+		const gap = gapOf( o, size );
+		const row = rowOf( o, size );
 		const count = ratios.length;
 		if ( ! count ) {
 			return { height: [ 0, 0 ], tiles: [] };

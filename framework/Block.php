@@ -104,7 +104,7 @@ final class Block {
 				'value' => $id,
 				'label' => $name,
 			);
-			$inherit[ $id ] = Options::resolve( $options, array(), $store->data( $id ) );
+			$inherit[ $id ] = Options::resolve( $options, array(), $store->looks( (string) $id ) );
 		}
 		$labels = (array) $this->plugin->get( 'collections' );
 		return array(
@@ -118,7 +118,7 @@ final class Block {
 			'fallback'    => Options::resolve( $options, array(), array() ),
 			'canEdit'     => current_user_can( $this->plugin->capability() ),
 			'extra'       => $this->plugin->block_data(),
-			'i18n'        => array(
+			'i18n'        => array_merge( array(
 				'Content'                   => __( 'Content', 'taselo-gallery' ),
 				'Edit the gallery'          => __( 'Edit the gallery', 'taselo-gallery' ),
 				'(opens in a new tab)'      => __( '(opens in a new tab)', 'taselo-gallery' ),
@@ -131,7 +131,7 @@ final class Block {
 				'Automatic'                 => __( 'Automatic', 'taselo-gallery' ),
 				/* translators: %s: the value the gallery has, used when this setting is not changed here. */
 				'As in the gallery: %s'     => __( 'As in the gallery: %s', 'taselo-gallery' ),
-			),
+			), (array) $this->plugin->get( 'block_texts' ) ), // the words of the product, where they are not those of a gallery
 		);
 	}
 
