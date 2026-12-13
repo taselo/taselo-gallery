@@ -19,6 +19,19 @@ defined( 'ABSPATH' ) || exit;
 
 final class Plugin extends Framework\Plugin {
 
+	/** Who makes the galleries: what they can do in WordPress, chosen in Settings. Administrators always can. */
+	public const WHO     = 'taselo_gallery_who';
+	public const WHO_CAN = array( 'manage_options', 'edit_pages', 'publish_posts' );
+
+	public static function who(): string {
+		$who = (string) get_option( self::WHO, 'edit_pages' );
+		return in_array( $who, self::WHO_CAN, true ) ? $who : 'edit_pages';
+	}
+
+	public function capability(): string {
+		return self::who();
+	}
+
 	/** Galleries with more than this are loaded in parts. */
 	private const MANY = 200;
 
@@ -94,6 +107,7 @@ final class Plugin extends Framework\Plugin {
 				'is'    => array_keys( array_filter( $l, static fn( $v ) => true === $v ) ),
 				'art'   => (array) ( $l['art'] ?? array() ), // its small drawing (layout.php: art, spin)
 				'spin'  => (float) ( $l['spin'] ?? 0 ),
+				'looks' => self::looks_of( $l ), // its quick styles (layout.php: looks)
 			);
 		}
 		return $out;
@@ -200,6 +214,76 @@ final class Plugin extends Framework\Plugin {
 	}
 
 	/** How the photos look. The files themselves never change. */
+	/**
+	 * Quick styles: a few looks made of settings that exist, the same in every layout that offers them
+	 * (layout.php: looks). One meaning, one look: Dark is the same dark in a Grid and in a Carousel.
+	 * Colours: those of Taselo (brand/tokens.css): white, stone #f7f7f5, the greys #e5e7eb and #f3f4f6, ink #0a0a0a,
+	 * night #0b0f19, the blues of the site and the fuchsia of Gallery for Pop; Vintage and Terracotta keep warm
+	 * tones of their own. The three darks apart: Dark the night of the site, Cinema black, Noir slate.
+	 *
+	 * @return array<string, array{label: string, values: array<string, mixed>, art?: array}>
+	 */
+	public static function looks(): array {
+		return (array) apply_filters(
+			'taselo_gallery_looks',
+			array(
+				'simple'     => array( 'label' => __( 'Simple', 'taselo-gallery' ), 'values' => array() ),
+				'framed'     => array( 'label' => __( 'Framed', 'taselo-gallery' ), 'values' => array( 'bg' => '#e5e7eb', 'ink' => '#0a0a0a', 'border' => 10, 'border_color' => '#ffffff', 'shadow' => 'soft', 'gap' => 28, 'gap_mobile' => 14, 'captions' => 'below', 'caption_align' => 'center', 'hover' => 'lift', 'enter' => 'fade' ) ),
+				'museum'     => array( 'label' => __( 'Museum', 'taselo-gallery' ), 'values' => array( 'bg' => '#ffffff', 'ink' => '#0a0a0a', 'inset' => 'l', 'gap' => 40, 'gap_mobile' => 18, 'shadow' => 'soft', 'captions' => 'below', 'caption_align' => 'center', 'caption_size' => 's', 'hover' => 'none', 'enter' => 'fade' ) ),
+				'editorial'  => array( 'label' => __( 'Editorial', 'taselo-gallery' ), 'values' => array( 'bg' => '#f7f7f5', 'ink' => '#0a0a0a', 'ratio' => '4/5', 'gap' => 32, 'gap_mobile' => 16, 'captions' => 'below', 'caption_size' => 's', 'heading_font' => 'sans', 'hover' => 'none', 'enter' => 'rise' ) ),
+				'rounded'    => array( 'label' => __( 'Rounded', 'taselo-gallery' ), 'values' => array( 'radius' => 16, 'shadow' => 'soft', 'gap' => 18, 'captions' => 'below', 'hover' => 'lift', 'enter' => 'rise' ) ),
+				'seamless'   => array( 'label' => __( 'No gaps', 'taselo-gallery' ), 'values' => array( 'gap' => 0, 'inset' => 'none', 'captions' => 'overlay', 'hover' => 'dim' ) ),
+				'dark'       => array( 'label' => __( 'Dark', 'taselo-gallery' ), 'values' => array( 'bg' => '#0b0f19', 'ink' => '#f9fafb', 'gap' => 8, 'captions' => 'overlay', 'hover' => 'dim', 'enter' => 'fade' ) ),
+				'midnight'   => array( 'label' => __( 'Midnight', 'taselo-gallery' ), 'values' => array( 'bg' => '#0f1b3d', 'ink' => '#dbeafe', 'radius' => 10, 'border' => 2, 'border_color' => '#60a5fa', 'gap' => 14, 'captions' => 'overlay', 'hover' => 'lift', 'enter' => 'grow' ) ),
+				'cinema'     => array( 'label' => __( 'Cinema', 'taselo-gallery' ), 'values' => array( 'bg' => '#000000', 'ink' => '#d1d5db', 'ratio' => '16/9', 'gap' => 2, 'captions' => 'always', 'hover' => 'none', 'enter' => 'focus' ) ),
+				'bw'         => array( 'label' => __( 'Black and white', 'taselo-gallery' ), 'values' => array( 'bg' => '#f3f4f6', 'ink' => '#0a0a0a', 'photo_filter' => 'bw', 'filter_hover' => true, 'gap' => 4, 'captions' => 'overlay', 'hover' => 'none', 'enter' => 'fade' ) ),
+				'noir'       => array( 'label' => __( 'Noir', 'taselo-gallery' ), 'values' => array( 'bg' => '#1f2937', 'ink' => '#f9fafb', 'photo_filter' => 'bw', 'filter_hover' => false, 'gap' => 6, 'captions' => 'always', 'heading_font' => 'mono', 'hover' => 'none', 'enter' => 'focus' ) ),
+				'vintage'    => array( 'label' => __( 'Vintage', 'taselo-gallery' ), 'values' => array( 'bg' => '#f5efe6', 'ink' => '#4b3a28', 'photo_filter' => 'sepia', 'border' => 6, 'border_color' => '#fffdf8', 'gap' => 20, 'captions' => 'below', 'caption_align' => 'center', 'heading_font' => 'serif', 'hover' => 'none', 'enter' => 'fade' ) ),
+				'terracotta' => array( 'label' => __( 'Terracotta', 'taselo-gallery' ), 'values' => array( 'bg' => '#f8e9e1', 'ink' => '#7c2d12', 'photo_filter' => 'warm', 'radius' => 10, 'gap' => 14, 'captions' => 'below', 'hover' => 'zoom', 'enter' => 'rise' ) ),
+				'nordic'     => array( 'label' => __( 'Nordic', 'taselo-gallery' ), 'values' => array( 'bg' => '#eff4fa', 'ink' => '#1e3a5f', 'photo_filter' => 'cool', 'radius' => 10, 'gap' => 16, 'captions' => 'below', 'heading_font' => 'sans', 'hover' => 'lift', 'enter' => 'fade' ) ),
+				'pop'        => array( 'label' => __( 'Pop', 'taselo-gallery' ), 'values' => array( 'bg' => '#d946ef', 'ink' => '#0a0a0a', 'photo_filter' => 'vivid', 'border' => 4, 'border_color' => '#0a0a0a', 'gap' => 14, 'captions' => 'overlay', 'heading_font' => 'sans', 'hover' => 'lift', 'enter' => 'grow' ) ),
+				// One photo at a time, moving by itself: the slideshow people look for. It sets how many photos and the moving too,
+				// which the other styles leave as they are (tsl-editor.js: SHAPE_KEYS). Its own drawing: one photo and dots.
+				'slideshow'  => array( 'label' => __( 'Slideshow', 'taselo-gallery' ), 'values' => array( 'columns' => 1, 'columns_tablet' => 1, 'columns_mobile' => 1, 'autoplay' => true, 'ratio' => '3/2', 'gap' => 0, 'captions' => 'overlay', 'hover' => 'none' ), 'art' => array( array( 6, 5, 84, 42 ), array( 41, 52, 4, 4 ), array( 48, 52, 4, 4, 0, 0.45 ), array( 55, 52, 4, 4, 0, 0.45 ) ) ),
+			)
+		);
+	}
+
+	/** The quick styles of a layout, without what it does not have: no shadow, no gap, captions of its own, a hover it turns away. */
+	private static function looks_of( array $l ): array {
+		$drop = array_merge(
+			empty( $l['no_shadow'] ) ? array() : array( 'shadow' ),
+			empty( $l['no_gap'] ) ? array() : array( 'gap', 'gap_tablet', 'gap_mobile' ),
+			empty( $l['own_caption'] ) ? array() : array( 'captions', 'caption_align' ),
+			empty( $l['no_frame'] ) ? array() : array( 'radius', 'border', 'border_color' ),
+			empty( $l['no_enter'] ) ? array() : array( 'enter' ),
+			empty( $l['no_inset'] ) ? array() : array( 'inset' ),
+			empty( $l['no_hover'] ) ? array() : array( 'hover' ),
+			empty( $l['no_align'] ) ? array() : array( 'caption_align' ),
+			empty( $l['true_photos'] ) ? array() : array( 'filter_hover', 'filter_lightbox' ),
+			empty( $l['shape'] ) ? array( 'ratio' ) : array()
+		);
+		$all = self::looks();
+		$out = array();
+		foreach ( (array) ( $l['looks'] ?? array() ) as $key ) {
+			if ( ! isset( $all[ $key ] ) ) {
+				continue;
+			}
+			$values = array_diff_key( (array) $all[ $key ]['values'], array_flip( $drop ) );
+			if ( ! empty( $l['true_photos'] ) && isset( $values['photo_filter'] ) ) {
+				$values['photo_filter'] = 'none'; // products, dishes, work: their own colours, whatever the style was before
+			}
+			if ( isset( $values['hover'] ) && in_array( $values['hover'], (array) ( $l['off']['hover'] ?? array() ), true ) ) {
+				unset( $values['hover'] );
+			}
+			if ( in_array( $values, array_map( static fn( $x ) => (array) $x['values'], $out ), false ) ) {
+				continue; // the same as one before, once what this layout has not is taken away
+			}
+			$out[] = array( 'key' => $key, 'label' => (string) $all[ $key ]['label'], 'values' => (object) $values, 'art' => $all[ $key ]['art'] ?? null );
+		}
+		return $out;
+	}
+
 	private static function photo_filters(): array {
 		$filters = array(
 			'none'  => __( 'Original', 'taselo-gallery' ),
@@ -294,7 +378,6 @@ final class Plugin extends Framework\Plugin {
 			'strict'      => true,
 			// The page always has the gallery made by the server: the options are not sent again for the script.
 			'inline_options' => false,
-			'capability'  => 'edit_pages', // Editors look after galleries too.
 			// Photos of a gallery being converted: a block keeps them.
 			'attributes'  => array( 'from' => 'string' ),
 			'defaults'    => array(
@@ -402,14 +485,18 @@ final class Plugin extends Framework\Plugin {
 
 			array( 'key' => 'bg', 'type' => 'color', 'label' => __( 'Background', 'taselo-gallery' ), 'panel' => $colour, 'default' => '' ),
 			array( 'key' => 'ink', 'type' => 'color', 'label' => __( 'Text', 'taselo-gallery' ), 'panel' => $colour, 'default' => '' ),
-			array( 'key' => 'radius', 'type' => 'range', 'label' => __( 'Rounded corners', 'taselo-gallery' ), 'panel' => $colour, 'min' => 0, 'max' => 40, 'unit' => 'px', 'default' => 8, 'show_if' => $not( 'no_frame' ) ),
+			array( 'key' => 'radius', 'type' => 'range', 'label' => __( 'Rounded corners', 'taselo-gallery' ), 'panel' => $colour, 'min' => 0, 'max' => 40, 'unit' => 'px', 'default' => 0, 'show_if' => $not( 'no_frame' ) ),
 			array( 'key' => 'border', 'type' => 'range', 'label' => __( 'Photo border', 'taselo-gallery' ), 'panel' => $colour, 'min' => 0, 'max' => 12, 'unit' => 'px', 'default' => 0, 'show_if' => $not( 'no_frame' ) ),
 			array( 'key' => 'border_color', 'type' => 'color', 'label' => __( 'Border colour', 'taselo-gallery' ), 'panel' => $colour, 'default' => '', 'show_if' => $all( $not( 'no_frame' ), array( 'border', array( '!0' ) ) ) ),
 			array( 'key' => 'shadow', 'type' => 'segmented', 'label' => __( 'Photo shadow', 'taselo-gallery' ), 'panel' => $colour, 'choices' => array( 'none' => __( 'No shadow', 'taselo-gallery' ), 'soft' => __( 'Soft', 'taselo-gallery' ), 'strong' => __( 'Strong', 'taselo-gallery' ) ), 'default' => 'none', 'show_if' => $not( 'no_shadow' ) ),
 			array( 'key' => 'inset', 'type' => 'select', 'label' => __( 'Space around the photos', 'taselo-gallery' ), 'panel' => $colour, 'choices' => array( 'auto' => __( 'Automatic', 'taselo-gallery' ), 'none' => __( 'None', 'taselo-gallery' ) ) + $sizes + array( 'own' => __( 'Custom', 'taselo-gallery' ) ), 'default' => 'auto', 'help' => __( 'Between the photos and the edge of the background.', 'taselo-gallery' ), 'show_if' => $not( 'no_inset' ) ),
 			array( 'key' => 'inset_sides', 'type' => 'text', 'ui' => 'sides', 'label' => __( 'Space on each side', 'taselo-gallery' ), 'panel' => $colour, 'default' => '24 24 24 24', 'placeholder' => '24 24 24 24', 'help' => __( 'Top, right, bottom, left, in pixels.', 'taselo-gallery' ), 'show_if' => $all( $not( 'no_inset' ), array( 'inset', array( 'own' ) ) ) ),
-			array( 'key' => 'max_width', 'type' => 'range', 'label' => __( 'Largest width', 'taselo-gallery' ), 'panel' => $colour, 'min' => 0, 'max' => 2400, 'step' => 20, 'unit' => 'px', 'default' => 0, 'help' => __( 'With 0 the gallery takes all the width its place on the page gives it.', 'taselo-gallery' ) ),
-			array( 'key' => 'page_align', 'type' => 'segmented', 'label' => __( 'Position on the page', 'taselo-gallery' ), 'panel' => $colour, 'choices' => array( 'start' => __( 'Start', 'taselo-gallery' ), 'center' => __( 'Centre', 'taselo-gallery' ), 'end' => __( 'End', 'taselo-gallery' ) ), 'default' => 'center', 'show_if' => array( 'max_width', array( '!0' ) ) ),
+			array( 'key' => 'width_fit', 'type' => 'segmented', 'label' => __( 'Width', 'taselo-gallery' ), 'panel' => $colour, 'choices' => array( 'auto' => __( 'Automatic', 'taselo-gallery' ), 'full' => __( 'Whole width', 'taselo-gallery' ), 'own' => __( 'Custom', 'taselo-gallery' ) ), 'default' => 'auto', 'help' => __( 'Whole width never narrows the gallery, even when a photo is taller than the screen.', 'taselo-gallery' ) ),
+			// A width chosen before there was Width stays, and is shown, with Automatic.
+			array( 'key' => 'max_width', 'type' => 'range', 'label' => __( 'Largest width', 'taselo-gallery' ), 'panel' => $colour, 'min' => 0, 'max' => 2400, 'step' => 20, 'unit' => 'px', 'default' => 0, 'help' => __( 'With 0 the gallery takes all the width its place on the page gives it.', 'taselo-gallery' ), 'show_if' => array( 'any', array( array( 'width_fit', array( 'own' ) ), array( 'all', array( array( 'width_fit', array( 'auto' ) ), array( 'max_width', array( '!0' ) ) ) ) ) ) ),
+			array( 'key' => 'page_align', 'type' => 'segmented', 'label' => __( 'Position on the page', 'taselo-gallery' ), 'panel' => $colour, 'choices' => array( 'start' => __( 'Start', 'taselo-gallery' ), 'center' => __( 'Centre', 'taselo-gallery' ), 'end' => __( 'End', 'taselo-gallery' ) ), 'default' => 'center', 'show_if' => array( 'all', array( array( 'width_fit', array( '!full' ) ), array( 'max_width', array( '!0' ) ) ) ) ),
+			array( 'key' => 'height_fit', 'type' => 'segmented', 'label' => __( 'Height', 'taselo-gallery' ), 'panel' => $colour, 'choices' => array( 'auto' => __( 'Automatic', 'taselo-gallery' ), 'none' => __( 'No limit', 'taselo-gallery' ), 'own' => __( 'Custom', 'taselo-gallery' ) ), 'default' => 'auto', 'help' => __( 'With a few photos, Automatic keeps the gallery no taller than the screen, narrowing it.', 'taselo-gallery' ), 'show_if' => array( 'width_fit', array( '!full' ) ) ),
+			array( 'key' => 'max_height', 'type' => 'range', 'label' => __( 'Largest height', 'taselo-gallery' ), 'panel' => $colour, 'min' => 100, 'max' => 3000, 'step' => 20, 'unit' => 'px', 'default' => 600, 'help' => __( 'With a few photos, the gallery narrows so it is no taller than this.', 'taselo-gallery' ), 'show_if' => array( 'all', array( array( 'width_fit', array( '!full' ) ), array( 'height_fit', array( 'own' ) ) ) ) ),
 
 			array( 'key' => 'btn_ink', 'type' => 'color', 'label' => __( 'Colour', 'taselo-gallery' ), 'panel' => $buttons, 'default' => '', 'help' => __( 'Of the arrows, the pause button and the other buttons on the gallery, where its layout has them.', 'taselo-gallery' ) , 'show_if' => $buttons_on ),
 			array( 'key' => 'btn_bg', 'type' => 'color', 'label' => __( 'Background', 'taselo-gallery' ), 'panel' => $buttons, 'default' => '' , 'show_if' => $buttons_on ),
@@ -435,7 +522,7 @@ final class Plugin extends Framework\Plugin {
 
 			array( 'key' => 'hover', 'type' => 'select', 'ui' => 'chips', 'label' => __( 'Hover effect', 'taselo-gallery' ), 'panel' => $motion, 'choices' => self::hovers(), 'default' => 'zoom' ),
 			array( 'key' => 'enter', 'type' => 'select', 'ui' => 'chips', 'label' => __( 'When photos appear', 'taselo-gallery' ), 'panel' => $motion, 'choices' => self::enters(), 'default' => 'none', 'help' => __( 'Never shown to visitors who prefer less motion.', 'taselo-gallery' ), 'show_if' => $not( 'no_enter' ) ),
-			array( 'key' => 'enter_mode', 'type' => 'segmented', 'label' => __( 'The animation plays', 'taselo-gallery' ), 'panel' => $motion, 'choices' => array( 'time' => __( 'In its time', 'taselo-gallery' ), 'scroll' => __( 'With the scroll', 'taselo-gallery' ) ), 'default' => 'time', 'help' => __( 'In its time: once, as each photo comes into view. With the scroll: it moves as the page moves, and goes back if the page goes back.', 'taselo-gallery' ), 'show_if' => $all( $not( 'no_enter' ), array( 'enter', array( '!none' ) ) ) ),
+			array( 'key' => 'enter_mode', 'type' => 'segmented', 'label' => __( 'The animation plays', 'taselo-gallery' ), 'panel' => $motion, 'choices' => array( 'time' => __( 'In its time', 'taselo-gallery' ), 'scroll' => __( 'With the scroll', 'taselo-gallery' ) ), 'default' => 'time', 'help' => __( 'In its time: once, as each photo appears. With the scroll: it follows the page, both ways.', 'taselo-gallery' ), 'show_if' => $all( $not( 'no_enter' ), array( 'enter', array( '!none' ) ) ) ),
 			array( 'key' => 'enter_time', 'type' => 'range', 'label' => __( 'Length of the animation', 'taselo-gallery' ), 'panel' => $motion, 'min' => 0.3, 'max' => 1.5, 'step' => 0.1, 'unit' => 's', 'default' => 0.6, 'show_if' => $all( $not( 'no_enter' ), array( 'enter', array( '!none' ) ), array( 'enter_mode', array( 'time' ) ) ) ),
 
 			array( 'key' => 'video_bar', 'type' => 'toggle', 'label' => __( 'Our controls under YouTube and Vimeo videos', 'taselo-gallery' ), 'panel' => $av, 'default' => false, 'help' => __( 'The same controls as your own videos. YouTube also keeps its own.', 'taselo-gallery' ), 'show_if' => $videos ),
@@ -460,7 +547,8 @@ final class Plugin extends Framework\Plugin {
 				self::networks()
 			),
 			array( 'key' => 'lightbox_download', 'type' => 'toggle', 'label' => __( 'Download button', 'taselo-gallery' ), 'help' => __( 'Visitors save the photo, at its largest size.', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => false, 'show_if' => $open ),
-			array( 'key' => 'protect', 'type' => 'toggle', 'label' => __( 'Protect the photos', 'taselo-gallery' ), 'help' => __( 'No menu to save them and no dragging them away, on the page and in the lightbox. It stops most visitors, not all: what is on a screen can always be copied.', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => false ),
+			array( 'key' => 'protect', 'type' => 'toggle', 'label' => __( 'Protect the photos', 'taselo-gallery' ), 'help' => __( 'No menu to save the photos and no dragging them away: it stops most visitors, not all.', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => false ),
+			array( 'key' => 'watermark', 'type' => 'toggle', 'label' => __( 'Watermark', 'taselo-gallery' ), 'help' => __( 'The mark of your site on these photos, in the gallery and in the lightbox, after Publish.', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => false, 'style' => false, 'show_if' => array( '_kind', array( 'photos' ) ) ),
 			array( 'key' => 'lightbox_captions', 'type' => 'toggle', 'label' => __( 'Captions', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => true, 'show_if' => $open ),
 			array( 'key' => 'lightbox_data', 'type' => 'toggle', 'label' => __( 'Camera data', 'taselo-gallery' ), 'help' => __( 'Camera, lens, focal length, aperture, exposure time and ISO, when the file has them. Never the place.', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => false, 'show_if' => $open ),
 			array( 'key' => 'lightbox_ambient', 'type' => 'toggle', 'label' => __( 'Blurred photo in the background', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => true, 'show_if' => $open ),
@@ -491,7 +579,7 @@ final class Plugin extends Framework\Plugin {
 	 * @return string[]
 	 */
 	public static function layout_keys(): array {
-		return (array) apply_filters( 'taselo_gallery_layout_keys', array( 'columns', 'columns_tablet', 'columns_mobile', 'row_height', 'row_height_tablet', 'row_height_mobile', 'ratio', 'fit', 'gap', 'gap_tablet', 'gap_mobile', 'strips', 'blind_screen', 'blind_height', 'book_screen', 'book_height', 'autoplay', 'autoplay_seconds', 'direction', 'rest', 'pause_place' ) );
+		return (array) apply_filters( 'taselo_gallery_layout_keys', array( 'columns', 'columns_tablet', 'columns_mobile', 'row_height', 'row_height_tablet', 'row_height_mobile', 'ratio', 'fit', 'gap', 'gap_tablet', 'gap_mobile', 'strips', 'blind_screen', 'blind_height', 'book_screen', 'book_height', 'book_read', 'autoplay', 'autoplay_seconds', 'direction', 'rest', 'pause_place' ) );
 	}
 
 	/** The options, made once. */
@@ -1067,12 +1155,12 @@ final class Plugin extends Framework\Plugin {
 		( new Editor( $this ) )->register();
 		( new Abilities( $this ) )->register();
 		( new Elementor( $this ) )->register();
-		Builders::register();
 		( new Import( $this ) )->register();
 		( new Transfer( $this ) )->register();
 		( new Sitemaps( $this ) )->register();
 		Uses::register();
 		( new Everywhere( $this ) )->register();
+		( new With_Tables( $this ) )->register(); // a gallery in a cell of Taselo Tables
 		Hidden::register();
 		Lighter::register();
 		Yours::register();
@@ -1082,6 +1170,7 @@ final class Plugin extends Framework\Plugin {
 		add_filter( 'taselo_gallery_edit_button', array( $this, 'edit_button' ), 10, 2 );
 		add_filter( 'taselo_gallery_public_data', array( $this, 'public_data' ), 10, 2 );
 		Lock::register();
+		Watermark::register( $this );
 		add_action(
 			'init',
 			function (): void {
@@ -1795,12 +1884,14 @@ final class Plugin extends Framework\Plugin {
 			$vars['--tsl-gap-t'] = (int) $opts['gap_tablet'] . 'px';
 		}
 		// The largest the gallery may be on the page, and where it stays when the page is wider.
-		$widest = max( 0, min( 2400, (int) ( $opts['max_width'] ?? 0 ) ) );
+		// Whole width: all of it, always, whatever Height says. Custom: no wider than the width chosen.
+		$fit    = in_array( $opts['width_fit'] ?? 'auto', array( 'full', 'own' ), true ) ? $opts['width_fit'] : 'auto';
+		$widest = 'full' === $fit ? 0 : max( 0, min( 2400, (int) ( $opts['max_width'] ?? 0 ) ) );
 		if ( $widest ) {
 			$vars['--tsl-max'] = $widest . 'px';
 		}
 		// One or two photos never grow taller than the screen: the gallery is narrower, in the middle.
-		if ( $placed && '' !== $this->widest ) {
+		if ( $placed && '' !== $this->widest && 'full' !== $fit ) {
 			$vars['--tsl-widest'] = $this->widest;
 		}
 
@@ -2002,7 +2093,9 @@ final class Plugin extends Framework\Plugin {
 		$layout = $placed ? Layout::build( self::recipe( (string) $opts['layout'] ), array_column( $tiles, 'ratio' ), $opts, array_column( $tiles, 'size' ), array_map( static fn( $tile ) => $tile['words'] ?? null, $tiles ) ) : array();
 		if ( 0 === $first ) {
 			// Only a gallery of a few photos, one row on a computer: a long one has small photos anyway.
-			$this->widest = $placed && count( $tiles ) <= max( 1, (int) $opts['columns'] ) ? Layout::widest( $layout ) : '';
+			// Height: Automatic, the screen; Custom, the height chosen; No limit, as tall as the photos are.
+			$high         = (string) ( $opts['height_fit'] ?? 'auto' );
+			$this->widest = $placed && 'none' !== $high && count( $tiles ) <= max( 1, (int) $opts['columns'] ) ? Layout::widest( $layout, 'own' === $high ? max( 100, min( 3000, (int) ( $opts['max_height'] ?? 600 ) ) ) . 'px' : '' ) : '';
 		}
 		$cols   = max( 1, (int) $opts['columns'] );
 		$flow   = sprintf( '(max-width: 600px) %dvw, (max-width: 1024px) %dvw, %dvw', (int) ( 100 / max( 1, $opts['columns_mobile'] ) ), (int) ( 100 / max( 1, $opts['columns_tablet'] ) ), (int) ( 100 / $cols ) );

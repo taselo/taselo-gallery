@@ -284,7 +284,11 @@
 		if ( asked === 'tall' ) {
 			return [ 1, 2 ];
 		}
-		return columns > 1 && asked === 'wide' ? [ 2, 1 ] : columns > 1 && asked === 'big' ? [ 2, 2 ] : [ 1, 1 ];
+		// Big with two columns would be a square as wide as the gallery: it is wide instead (as Layout.php).
+		if ( asked === 'big' ) {
+			return columns > 2 ? [ 2, 2 ] : columns > 1 ? [ 2, 1 ] : [ 1, 1 ];
+		}
+		return columns > 1 && asked === 'wide' ? [ 2, 1 ] : [ 1, 1 ];
 	}
 
 	function mosaic( spans, columns, ratio, gap ) {

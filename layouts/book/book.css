@@ -338,3 +338,26 @@
 .tsl-gal--book.tsl-gal--inset-s { --tsl-around: clamp(10px, 2vw, 20px); }
 .tsl-gal--book.tsl-gal--inset-m { --tsl-around: clamp(16px, 4vw, 48px); }
 .tsl-gal--book.tsl-gal--inset-l { --tsl-around: clamp(24px, 7vw, 96px); }
+
+/* Read from right to left: the book as in a mirror, its pages the right way round, the spine's shadow on its side */
+.tsl-gal--book.tsl-gal--read-rtl { direction: rtl; }
+.tsl-gal--book.tsl-gal--read-ltr { direction: ltr; }
+.tsl-gal--book.is-book.is-rtl .tsl-gal__list.tsl-gal__list { scale: -1 1; }
+.tsl-gal--book.is-book.is-rtl .tsl-gal__item .tsl-gal__fig { scale: -1 1; }
+.tsl-gal--book.is-book.is-rtl.is-closed-front .tsl-gal__list.tsl-gal__list { translate: calc(var(--pw) / 2) 0; }
+.tsl-gal--book.is-book.is-rtl.is-closed-back .tsl-gal__list.tsl-gal__list { translate: calc(var(--pw) / -2) 0; }
+.tsl-gal--book.is-book.is-rtl .tsl-gal__item:not(.is-left) .tsl-gal__fig { border-radius: 4px 0 0 4px; box-shadow: inset -14px 0 18px -14px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.12); }
+.tsl-gal--book.is-book.is-rtl .tsl-gal__item.is-left .tsl-gal__fig { border-radius: 0 4px 4px 0; box-shadow: inset 14px 0 18px -14px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.12); }
+.tsl-gal--book.is-book.is-rtl .tsl-gal__item--page:not(.is-left) .tsl-gal__fig::after { box-shadow: inset -16px 0 20px -16px rgba(0, 0, 0, 0.4); }
+.tsl-gal--book.is-book.is-rtl .tsl-gal__item--page.is-left .tsl-gal__fig::after { box-shadow: inset 16px 0 20px -16px rgba(0, 0, 0, 0.4); }
+.tsl-gal--book.is-book.is-rtl.is-single .tsl-gal__item--page .tsl-gal__fig::after { box-shadow: none; }
+@media (hover: hover) {
+	.tsl-gal--hover-lift.tsl-gal--book.is-rtl .tsl-gal__item:not(.is-left):hover .tsl-gal__fig { box-shadow: inset -14px 0 18px -14px rgba(0, 0, 0, 0.45), 0 14px 30px rgba(0, 0, 0, 0.18); }
+	.tsl-gal--hover-lift.tsl-gal--book.is-rtl .tsl-gal__item.is-left:hover .tsl-gal__fig { box-shadow: inset 14px 0 18px -14px rgba(0, 0, 0, 0.45), 0 14px 30px rgba(0, 0, 0, 0.18); }
+}
+/* The arrows point the way the pages go */
+.tsl-gal--book.is-rtl :is(.tsl-gal__arrow, .tsl-gal__pdf-turn) svg { scale: -1 1; }
+/* The page number reads 1 / 14 in any direction */
+.tsl-gal--book .tsl-gal__pdf-n { direction: ltr; unicode-bidi: isolate; }
+/* Its enlarge button in the corner on the other side, as the book */
+.tsl-gal.tsl-gal--book.is-rtl .tsl-gal__item--page .tsl-gal__zoom { right: auto; left: 10px; }

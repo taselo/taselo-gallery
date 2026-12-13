@@ -1,7 +1,48 @@
 /* Taselo Hub: the same card for every plugin. Buttons, corners and colours as in the panels (tsl-admin.css, tsl-editor.css). */
 .tsl-hub {
+	position: relative;
+	isolation: isolate;
 	max-width: 1240px;
 	padding-bottom: 40px;
+}
+/* Behind the cards, the mosaic of the website: its tiles, still and faint, across the whole page, strongest
+   under the bar and gone before the end of the screen. What goes past the side is clipped at the edge of the WordPress
+   menu, not 20px further in, so the bar and the tiles reach the menu. */
+#wpcontent:has(.tsl-hub) {
+	overflow-x: clip;
+}
+.tsl-hub::before {
+	content: "";
+	position: absolute;
+	inset-block-start: -24px;
+	inset-inline-start: -24px;
+	z-index: -1;
+	width: 100vw;
+	height: 100vh;
+	background: color-mix(in srgb, var(--tsl-c) 22%, var(--tsl-line-strong));
+	opacity: 0.4;
+	pointer-events: none;
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23000' fill-opacity='.22' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E"), radial-gradient(120% 100% at 50% 0, #000 0, rgb(0 0 0 / 55%) 45%, transparent 85%);
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23000' fill-opacity='.22' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E"), radial-gradient(120% 100% at 50% 0, #000 0, rgb(0 0 0 / 55%) 45%, transparent 85%);
+	-webkit-mask-position: 12px 10px, 0 0;
+	mask-position: 12px 10px, 0 0;
+	-webkit-mask-repeat: repeat, no-repeat;
+	mask-repeat: repeat, no-repeat;
+	-webkit-mask-composite: source-in;
+	mask-composite: intersect;
+}
+/* With the script the same tiles are drawn, and move (tsl-hub.js): the still ones give way. */
+.tsl-hub.has-mosaic::before {
+	display: none;
+}
+.tsl-hub__mosaic {
+	position: absolute;
+	inset-block-start: -24px;
+	inset-inline-start: -24px;
+	z-index: -1;
+	width: 100vw;
+	height: 100vh;
+	pointer-events: none;
 }
 :where(.tsl-admin .tsl-hub) :is(h2, h3, h4, p, ul, li, pre) {
 	margin: 0;
@@ -19,6 +60,13 @@
 }
 
 /* The cards */
+/* The Taselo plugins that are not here, under the others (Hub::more). */
+.tsl-hub .tsl-hub__more {
+	margin: 36px 0 14px;
+	color: var(--tsl-text);
+	font-size: 15px;
+	font-weight: 600;
+}
 .tsl-hub__list {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
@@ -33,10 +81,38 @@
 	gap: 20px;
 	min-width: 0;
 	padding: 24px 24px 0;
-	border: 1px solid var(--tsl-line);
+	border: 1px solid color-mix(in srgb, var(--tsl-c) 26%, var(--tsl-line));
 	border-radius: 16px;
-	background: var(--tsl-card);
+	/* The light of the product from the top corner, and a soft one that follows the mouse (tsl-hub.js). */
+	background:
+		radial-gradient(340px circle at var(--tsl-mx, 50%) var(--tsl-my, 0%), color-mix(in srgb, var(--tsl-c) calc(var(--tsl-lit) * 10%), transparent), transparent 72%),
+		radial-gradient(520px circle at 100% 0, color-mix(in srgb, var(--tsl-c) 13%, transparent), transparent 70%),
+		var(--tsl-card);
 	box-shadow: var(--tsl-shadow);
+	transition: --tsl-lit 0.45s ease, border-color 0.25s ease;
+	animation: tsl-hub-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@property --tsl-lit {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+	.tsl-hub .tsl-hub__piece:hover {
+		--tsl-lit: 1;
+		border-color: color-mix(in srgb, var(--tsl-c) 48%, var(--tsl-line));
+	}
+}
+/* The cards come up one after the other, once. */
+.tsl-hub__piece:nth-child(2) { animation-delay: 0.07s; }
+.tsl-hub__piece:nth-child(3) { animation-delay: 0.14s; }
+.tsl-hub__piece:nth-child(4) { animation-delay: 0.21s; }
+.tsl-hub__piece:nth-child(n + 5) { animation-delay: 0.28s; }
+@keyframes tsl-hub-in {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
 }
 .tsl-hub__head {
 	display: flex;
@@ -119,10 +195,11 @@
 	border-radius: 10px;
 	background: var(--tsl-soft);
 	object-fit: cover;
-	transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+	transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s ease;
 }
 .tsl-hub__one:hover > :first-child {
 	transform: translateY(-3px);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--tsl-c) 55%, transparent), 0 14px 28px -14px color-mix(in srgb, var(--tsl-c) 70%, transparent);
 }
 .tsl-hub .tsl-hub__one:is(:hover, :focus) {
 	color: var(--tsl-ink);
@@ -155,6 +232,36 @@
 }
 .tsl-hub__sheet i:nth-child(-n + 2) {
 	background: var(--tsl-c);
+}
+
+/* A table drawn small, with its own first cells: the headings over the line in the colour of the product */
+.tsl-hub__one > .tsl-hub__peek {
+	display: grid;
+	grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+	align-content: start;
+	gap: 1px 0;
+	overflow: hidden;
+	box-sizing: border-box;
+	padding: 8px;
+	background: color-mix(in srgb, var(--tsl-c) 10%, var(--tsl-card));
+	color: var(--tsl-muted);
+	font-size: 9px;
+	line-height: 1.3;
+}
+.tsl-hub__peek > span {
+	overflow: hidden;
+	min-height: 18px;
+	box-sizing: border-box;
+	padding: 3px 4px;
+	border-bottom: 1px solid var(--tsl-line);
+	background: var(--tsl-card);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.tsl-hub__peek > .is-head {
+	border-bottom: 2px solid var(--tsl-c);
+	color: var(--tsl-ink);
+	font-weight: 600;
 }
 
 /* Something worth doing now: one line */
@@ -207,20 +314,27 @@
 	line-height: 1.3;
 	text-decoration: none;
 	cursor: pointer;
+	transition: transform 0.15s ease, filter 0.15s ease, border-color 0.15s ease;
 }
 .tsl-hub__btn:hover {
 	border-color: var(--tsl-ink);
 	color: var(--tsl-ink);
 }
+/* The main button: a tile of the mosaic, in the colour of the product, as the buttons of the website. */
 .tsl-admin .tsl-hub__btn--main,
 .tsl-admin .tsl-hub__btn--main:hover {
-	border-color: #2563eb;
-	background: #2563eb;
-	color: #fff;
+	border-color: transparent;
+	background: var(--tsl-c);
+	color: color-mix(in srgb, var(--tsl-c) 16%, #000);
+	box-shadow: inset 0 -3px 0 rgb(0 0 0 / 22%), inset 0 1px 0 rgb(255 255 255 / 35%);
 }
 .tsl-admin .tsl-hub__btn--main:hover {
-	border-color: #1d4ed8;
-	background: #1d4ed8;
+	filter: brightness(1.08);
+	transform: translateY(-1px);
+}
+.tsl-admin .tsl-hub__btn--main:active {
+	transform: translateY(1px);
+	box-shadow: inset 0 -1px 0 rgb(0 0 0 / 22%);
 }
 .tsl-hub__end {
 	display: flex;
@@ -783,4 +897,217 @@ html:has(.tsl-hub__box[open]) {
 	fill: var(--tsl-c);
 	transform-box: fill-box;
 	transform-origin: center;
+}
+
+/* The logo of Tables moves too: its tiles become a table that is written, then come back, as the WordPress.org
+   icon (brand/logo-taselo/animated-tables/idea-a.svg, from tools/icon_animated.py). Once, then it stays still;
+   a click stops it while it moves and plays it again when it is still (tsl-hub.js). */
+.tsl-hub__logo--tables {
+	--tsl-sheet: #fff;
+}
+body.tsl-theme-dark .tsl-hub__logo--tables {
+	--tsl-sheet: #27324a;
+}
+@media (prefers-color-scheme: dark) {
+	body.tsl-theme-auto .tsl-hub__logo--tables {
+		--tsl-sheet: #27324a;
+	}
+}
+.tsl-hub__logo--tables rect {
+	transform-box: fill-box;
+	transform-origin: center;
+}
+.tsl-hub__logo--tables .tsl-q-card { opacity: 0; fill: var(--tsl-sheet); }
+.tsl-hub__logo--tables .tsl-q-t2 { fill: var(--tsl-c); transform: rotate(14deg); }
+.tsl-hub__logo--tables .tsl-q-body { opacity: 0; fill: var(--tsl-sheet); }
+.tsl-hub__logo--tables .tsl-q-h2 { opacity: 0; }
+.tsl-hub__logo--tables .tsl-q-h0 { opacity: 0; }
+.tsl-hub__logo--tables .tsl-q-v0 { opacity: 0; }
+.tsl-hub__logo--tables .tsl-q-v1 { opacity: 0; }
+.tsl-hub__logo--tables .tsl-q-h1 { opacity: 0; }
+.tsl-hub__logo--tables .tsl-q-d0 { opacity: 0; }
+.tsl-hub__logo--tables .tsl-q-d2 { opacity: 0; }
+.tsl-hub__logo--tables .tsl-q-w2 { opacity: 0; fill: #fff; }
+.tsl-hub__logo--tables .tsl-q-d1 { opacity: 0; }
+.tsl-hub__logo--tables .tsl-q-cell { opacity: 0; stroke: var(--tsl-c); }
+@media (prefers-reduced-motion: no-preference) {
+	.tsl-hub__logo--tables rect {
+		animation-duration: 8.05s;
+		animation-timing-function: linear;
+		animation-iteration-count: 1;
+	}
+	.tsl-hub__logo--tables .tsl-q-card { animation-name: tsl-hub-q-card; }
+	.tsl-hub__logo--tables .tsl-q-t2 { animation-name: tsl-hub-q-t2; }
+	.tsl-hub__logo--tables .tsl-q-body { animation-name: tsl-hub-q-body; }
+	.tsl-hub__logo--tables .tsl-q-h2 { animation-name: tsl-hub-q-h2; }
+	.tsl-hub__logo--tables .tsl-q-h0 { animation-name: tsl-hub-q-h0; }
+	.tsl-hub__logo--tables .tsl-q-v0 { animation-name: tsl-hub-q-v0; }
+	.tsl-hub__logo--tables .tsl-q-v1 { animation-name: tsl-hub-q-v1; }
+	.tsl-hub__logo--tables .tsl-q-h1 { animation-name: tsl-hub-q-h1; }
+	.tsl-hub__logo--tables .tsl-q-t0 { animation-name: tsl-hub-q-t0; }
+	.tsl-hub__logo--tables .tsl-q-t1 { animation-name: tsl-hub-q-t1; }
+	.tsl-hub__logo--tables .tsl-q-t3 { animation-name: tsl-hub-q-t3; }
+	.tsl-hub__logo--tables .tsl-q-t4 { animation-name: tsl-hub-q-t4; }
+	.tsl-hub__logo--tables .tsl-q-t5 { animation-name: tsl-hub-q-t5; }
+	.tsl-hub__logo--tables .tsl-q-t6 { animation-name: tsl-hub-q-t6; }
+	.tsl-hub__logo--tables .tsl-q-t7 { animation-name: tsl-hub-q-t7; }
+	.tsl-hub__logo--tables .tsl-q-t8 { animation-name: tsl-hub-q-t8; }
+	.tsl-hub__logo--tables .tsl-q-d0 { animation-name: tsl-hub-q-d0; }
+	.tsl-hub__logo--tables .tsl-q-d2 { animation-name: tsl-hub-q-d2; }
+	.tsl-hub__logo--tables .tsl-q-w2 { animation-name: tsl-hub-q-w2; }
+	.tsl-hub__logo--tables .tsl-q-d1 { animation-name: tsl-hub-q-d1; }
+	.tsl-hub__logo--tables .tsl-q-cell { animation-name: tsl-hub-q-cell; }
+	@keyframes tsl-hub-q-card {
+		0% { opacity: 0; }
+		31.06% { opacity: 0; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { opacity: 1; }
+		90.06% { opacity: 1; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { opacity: 0; }
+	}
+	@keyframes tsl-hub-q-t2 {
+		0% { x: 64px; y: 10px; width: 23px; height: 23px; rx: 6px; transform: rotate(14deg); }
+		21.12% { x: 64px; y: 10px; width: 23px; height: 23px; rx: 6px; transform: rotate(14deg); animation-timing-function: cubic-bezier(.34,1.56,.64,1); }
+		28.57% { x: 64px; y: 12px; width: 23px; height: 23px; rx: 6px; transform: rotate(0deg); }
+		31.06% { x: 64px; y: 12px; width: 23px; height: 23px; rx: 6px; transform: rotate(0deg); animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { x: 8px; y: 13px; width: 81px; height: 25px; rx: 7px; transform: rotate(0deg); }
+		90.06% { x: 8px; y: 13px; width: 81px; height: 25px; rx: 7px; transform: rotate(0deg); animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { x: 64px; y: 10px; width: 23px; height: 23px; rx: 6px; transform: rotate(14deg); }
+	}
+	@keyframes tsl-hub-q-body {
+		0% { opacity: 0; }
+		31.06% { opacity: 0; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { opacity: 1; }
+		90.06% { opacity: 1; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { opacity: 0; }
+	}
+	@keyframes tsl-hub-q-h2 {
+		0% { opacity: 0; }
+		31.06% { opacity: 0; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { opacity: 0.16; }
+		90.06% { opacity: 0.16; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { opacity: 0; }
+	}
+	@keyframes tsl-hub-q-h0 {
+		0% { opacity: 0; }
+		31.06% { opacity: 0; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { opacity: 0.16; }
+		90.06% { opacity: 0.16; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { opacity: 0; }
+	}
+	@keyframes tsl-hub-q-v0 {
+		0% { opacity: 0; }
+		31.06% { opacity: 0; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { opacity: 0.16; }
+		90.06% { opacity: 0.16; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { opacity: 0; }
+	}
+	@keyframes tsl-hub-q-v1 {
+		0% { opacity: 0; }
+		31.06% { opacity: 0; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { opacity: 0.16; }
+		90.06% { opacity: 0.16; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { opacity: 0; }
+	}
+	@keyframes tsl-hub-q-h1 {
+		0% { opacity: 0; }
+		31.06% { opacity: 0; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { opacity: 0.16; }
+		90.06% { opacity: 0.16; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { opacity: 0; }
+	}
+	@keyframes tsl-hub-q-t0 {
+		0% { x: 10px; y: 12px; width: 23px; height: 23px; rx: 6px; fill: currentColor; }
+		31.06% { x: 10px; y: 12px; width: 23px; height: 23px; rx: 6px; fill: currentColor; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { x: 13px; y: 19px; width: 13px; height: 5px; rx: 2.5px; fill: #fff; }
+		90.06% { x: 13px; y: 19px; width: 13px; height: 5px; rx: 2.5px; fill: #fff; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { x: 10px; y: 12px; width: 23px; height: 23px; rx: 6px; fill: currentColor; }
+	}
+	@keyframes tsl-hub-q-t1 {
+		0% { x: 37px; y: 12px; width: 23px; height: 23px; rx: 6px; fill: currentColor; }
+		31.06% { x: 37px; y: 12px; width: 23px; height: 23px; rx: 6px; fill: currentColor; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { x: 40px; y: 19px; width: 10px; height: 5px; rx: 2.5px; fill: #fff; }
+		90.06% { x: 40px; y: 19px; width: 10px; height: 5px; rx: 2.5px; fill: #fff; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { x: 37px; y: 12px; width: 23px; height: 23px; rx: 6px; fill: currentColor; }
+	}
+	@keyframes tsl-hub-q-t3 {
+		0% { x: 10px; y: 39px; width: 23px; height: 23px; rx: 6px; }
+		31.06% { x: 10px; y: 39px; width: 23px; height: 23px; rx: 6px; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { x: 13px; y: 36.8333px; width: 15px; height: 5px; rx: 2.5px; }
+		90.06% { x: 13px; y: 36.8333px; width: 15px; height: 5px; rx: 2.5px; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { x: 10px; y: 39px; width: 23px; height: 23px; rx: 6px; }
+	}
+	@keyframes tsl-hub-q-t4 {
+		0% { x: 37px; y: 39px; width: 23px; height: 23px; rx: 6px; }
+		31.06% { x: 37px; y: 39px; width: 23px; height: 23px; rx: 6px; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { x: 40px; y: 36.8333px; width: 9px; height: 5px; rx: 2.5px; }
+		90.06% { x: 40px; y: 36.8333px; width: 9px; height: 5px; rx: 2.5px; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { x: 37px; y: 39px; width: 23px; height: 23px; rx: 6px; }
+	}
+	@keyframes tsl-hub-q-t5 {
+		0% { x: 64px; y: 39px; width: 23px; height: 23px; rx: 6px; }
+		31.06% { x: 64px; y: 39px; width: 23px; height: 23px; rx: 6px; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { x: 67px; y: 36.8333px; width: 12px; height: 5px; rx: 2.5px; }
+		90.06% { x: 67px; y: 36.8333px; width: 12px; height: 5px; rx: 2.5px; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { x: 64px; y: 39px; width: 23px; height: 23px; rx: 6px; }
+	}
+	@keyframes tsl-hub-q-t6 {
+		0% { x: 10px; y: 66px; width: 23px; height: 23px; rx: 6px; }
+		31.06% { x: 10px; y: 66px; width: 23px; height: 23px; rx: 6px; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { x: 13px; y: 55.5px; width: 11px; height: 5px; rx: 2.5px; }
+		90.06% { x: 13px; y: 55.5px; width: 11px; height: 5px; rx: 2.5px; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { x: 10px; y: 66px; width: 23px; height: 23px; rx: 6px; }
+	}
+	@keyframes tsl-hub-q-t7 {
+		0% { x: 37px; y: 66px; width: 23px; height: 23px; rx: 6px; }
+		31.06% { x: 37px; y: 66px; width: 23px; height: 23px; rx: 6px; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { x: 40px; y: 55.5px; width: 13px; height: 5px; rx: 2.5px; }
+		90.06% { x: 40px; y: 55.5px; width: 13px; height: 5px; rx: 2.5px; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { x: 37px; y: 66px; width: 23px; height: 23px; rx: 6px; }
+	}
+	@keyframes tsl-hub-q-t8 {
+		0% { x: 64px; y: 66px; width: 23px; height: 23px; rx: 6px; }
+		31.06% { x: 64px; y: 66px; width: 23px; height: 23px; rx: 6px; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { x: 67px; y: 55.5px; width: 8px; height: 5px; rx: 2.5px; }
+		90.06% { x: 67px; y: 55.5px; width: 8px; height: 5px; rx: 2.5px; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { x: 64px; y: 66px; width: 23px; height: 23px; rx: 6px; }
+	}
+	@keyframes tsl-hub-q-d0 {
+		0% { width: 0.01px; rx: 0.005px; opacity: 0; }
+		44.1% { width: 0.01px; rx: 0.005px; opacity: 0; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		48.82% { width: 14px; rx: 2.5px; opacity: 1; }
+		90.06% { width: 14px; rx: 2.5px; opacity: 1; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { width: 0.01px; rx: 0.005px; opacity: 0; }
+	}
+	@keyframes tsl-hub-q-d2 {
+		0% { width: 0.01px; rx: 0.005px; opacity: 0; }
+		69.19% { width: 0.01px; rx: 0.005px; opacity: 0; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		73.91% { width: 11px; rx: 2.5px; opacity: 1; }
+		90.06% { width: 11px; rx: 2.5px; opacity: 1; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { width: 0.01px; rx: 0.005px; opacity: 0; }
+	}
+	@keyframes tsl-hub-q-w2 {
+		0% { opacity: 0; }
+		31.06% { opacity: 0; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { opacity: 1; }
+		90.06% { opacity: 1; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { opacity: 0; }
+	}
+	@keyframes tsl-hub-q-d1 {
+		0% { width: 0.01px; rx: 0.005px; opacity: 0; }
+		56.65% { width: 0.01px; rx: 0.005px; opacity: 0; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		61.37% { width: 7px; rx: 2.5px; opacity: 1; }
+		90.06% { width: 7px; rx: 2.5px; opacity: 1; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { width: 0.01px; rx: 0.005px; opacity: 0; }
+	}
+	@keyframes tsl-hub-q-cell {
+		0% { x: 9.7px; opacity: 0; }
+		31.06% { x: 9.7px; opacity: 0; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		40.99% { x: 9.7px; opacity: 1; }
+		50.68% { x: 9.7px; opacity: 1; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		55.4% { x: 36.7px; opacity: 1; }
+		63.23% { x: 36.7px; opacity: 1; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		67.95% { x: 63.7px; opacity: 1; }
+		90.06% { x: 63.7px; opacity: 1; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+		100% { x: 9.7px; opacity: 0; }
+	}
 }

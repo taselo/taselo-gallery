@@ -271,94 +271,17 @@
 	if ( ! D || ! root || ! window.wp || ! window.wp.apiFetch ) {
 		return;
 	}
-	const api = window.wp.apiFetch;
-	const t = ( text, ...values ) => {
-		let next = 0;
-		return ( D.text[ text ] || text ).replace( /%(?:(\d)\$)?[ds]/g, ( mark, n ) => {
-			const i = n ? n - 1 : next++;
-			return i < values.length ? values[ i ] : mark;
-		} );
-	};
-	const speak = ( text, how ) => window.wp.a11y && window.wp.a11y.speak( text, how );
+	// The panel every Taselo plugin shares (shared/js/tsl-panel.js): helpers, messages, windows, menus, the frame.
+	const env = { D, root, key: 'taseloGallery', watch: ( fn ) => watchers.push( fn ) };
+	const P = window.TaseloPanel( env );
+	const { api, t, speak, speakSoon, clone, plain, wordsOf, hasWords, h, SVG, icon, btn, iconBtn, toasts, toast, fail, failText, notSaved, job, later, finder, ask, askText, askTicks, closeActions, menuOf } = P;
+	const { page, wideBtn, backBtn, themeBtn, expand, drawExpanded, height, railBtn, showRail, folded, keepFolds, fold, openGroups, nameOnce } = P;
+	// A list to tick shows the cover of each gallery, and is searched by the name of a gallery or an album.
+	env.ticks = { picture: ( src ) => picture( src ), search: t( 'Search galleries' ), none: t( 'No gallery or album has this name.' ) };
 	const X = {}; // what the add-ons bring
-	const clone = ( value ) => JSON.parse( JSON.stringify( value ) );
 
 	/* Small helpers --------------------------------------------------------------- */
 	let uid = 0;
-	function h( tag, props, ...children ) {
-		const node = document.createElement( tag );
-		Object.entries( props || {} ).forEach( ( [ key, value ] ) => {
-			if ( key.startsWith( 'on' ) ) {
-				node.addEventListener( key.slice( 2 ), value );
-			} else if ( key === 'class' ) {
-				node.className = value;
-			} else if ( key === 'text' ) {
-				node.textContent = value;
-			} else if ( key === 'style' ) {
-				node.style.cssText = value;
-			} else if ( value === true ) {
-				node.setAttribute( key, '' );
-			} else if ( value !== false && value !== null && value !== undefined ) {
-				node.setAttribute( key, value );
-			}
-		} );
-		node.append( ...children.flat().filter( ( c ) => c !== null && c !== undefined && c !== false ) );
-		return node;
-	}
-	const SVG = {
-		text: 'M5 7V5h14v2M12 5v14M9 19h6',
-		expand: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7',
-		reduce: 'M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7',
-		undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
-		redo: 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
-		computer: 'M3 5h18v11H3zM9 20h6M12 16v4',
-		tablet: 'M6 3h12v18H6zM11 18h2',
-		phone: 'M8 3h8v18H8zM11 18h2',
-		bold: 'M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z',
-		italic: 'M11 5h7M6 19h7M14.5 5l-5 14',
-		link: 'M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1',
-		eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
-		bolt: 'M13 2 4 14h7l-1 8 9-12h-7z',
-		style: 'M4 20c3 0 4-1.5 4-4 0-1.7 1.3-3 3-3s3 1.3 3 3c0 3-3 4-10 4zM13 13l7-9',
-		up: 'M6 15l6-6 6 6',
-		grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
-		open: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
-		album: 'M4 8h16v12H4zM6 5h12M8 2h8',
-		picture: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.01',
-		photos: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
-		items: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', // the tab Items
-		folder: 'M3 6h6l2 2h10v11H3z',
-		lightbox: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
-		use: 'M5 12h14M13 6l6 6-6 6',
-		plus: 'M12 5v14M5 12h14',
-		video: 'M8 5v14l11-7z',
-		play: 'M8 5.5v13l10.5-6.5z',
-		pause: 'M8 5h2.5v14H8zM13.5 5H16v14h-2.5z',
-		audio: 'M9 18V6l10-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zm10-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3z',
-		down: 'M6 9l6 6 6-6',
-		close: 'M6 6l12 12M18 6L6 18',
-		left: 'M15 5l-7 7 7 7',
-		right: 'M9 5l7 7-7 7',
-		search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5',
-		more: 'M5 12h.01M12 12h.01M19 12h.01',
-		check: 'M5 13l4 4L19 7',
-		pencil: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
-		copy: 'M9 9h11v11H9zM15 9V4H4v11h5',
-		panel: 'M4 5h16v14H4zM15 5v14',
-		refresh: 'M20 11a8 8 0 1 0-2 6M20 5v6h-6',
-		export: 'M12 15V3M7 8l5-5 5 5M4 14v6h16v-6',
-		import: 'M12 3v12M7 10l5 5 5-5M4 14v6h16v-6',
-		trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
-		list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
-		gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
-	};
-	function icon( name ) {
-		const wrap = document.createElement( 'span' );
-		wrap.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + SVG[ name ] + '"/></svg>';
-		return wrap.firstChild;
-	}
-	const btn = ( text, props, ico ) => h( 'button', Object.assign( { type: 'button', class: 'tsl-s-btn' }, props ), ico && icon( ico ), text );
-	const iconBtn = ( label, ico, props ) => h( 'button', Object.assign( { type: 'button', class: 'tsl-s-icon', 'aria-label': label, title: label }, props ), icon( ico ) );
 
 	/* State ------------------------------------------------------------------------- */
 	const S = {
@@ -428,10 +351,7 @@
 		lastKey = key || '';
 		lastTime = Date.now();
 		now = next;
-		if ( onceChanged ) {
-			onceChanged();
-			onceChanged = null;
-		}
+		P.changed(); // a message that no longer fits leaves
 		after();
 	}
 	const set = ( key, value ) => change( () => ( S.data[ key ] = value ), 'data.' + key );
@@ -560,6 +480,9 @@
 				rev = r.rev;
 				hasDraft = r.draft;
 				wentLive = ! r.draft;
+				if ( wentLive && S.data.watermark ) {
+					markPhotos();
+				}
 				failures = 0;
 				again = null;
 				status( pending ? 'saving' : 'saved' );
@@ -588,6 +511,35 @@
 			} )
 			.finally( () => ( saving = null ) );
 		return saving;
+	}
+	/**
+	 * After Publish, the copies with the watermark of the photos of this gallery, a few seconds at a time:
+	 * what the panel does not finish, WordPress makes later.
+	 */
+	let marking = null;
+	function markPhotos( all ) {
+		if ( marking || ! D.mark ) {
+			return;
+		}
+		const work = job( t( 'Adding the watermark' ), { delay: 1200 } );
+		marking = ( async () => {
+			let last = -1;
+			try {
+				for ( let i = 0; i < 60; i++ ) {
+					const r = await api( { path: D.path + '/watermark', method: 'POST', data: { collection: all ? '' : D.collection } } );
+					work.say( t( 'Adding the watermark' ), t( '%1$d of %2$d photos', r.done - r.failed, r.total ), r.total ? r.done / r.total : null );
+					if ( r.done >= r.total || r.done === last ) {
+						if ( r.failed ) {
+							toast( t( 'The server could not put the watermark on %d photos: they show without it.', r.failed ) );
+						}
+						break;
+					}
+					last = r.done;
+				}
+			} catch ( e ) {} // WordPress makes them later.
+			work.end();
+			marking = null;
+		} )();
 	}
 	window.addEventListener( 'beforeunload', ( e ) => {
 		if ( ! deleted && ( pending || saving ) ) {
@@ -730,6 +682,10 @@
 			S.tall = m.tall;
 			fit();
 		}
+		if ( m.wide && String( m.wide ) !== String( S.wide || [] ) ) {
+			S.wide = m.wide.length ? m.wide : null;
+			fit();
+		}
 		if ( m.part ) {
 			const { id, collection, from, tags, seed } = m.part;
 			// A gallery inside an album is shown as published.
@@ -774,12 +730,20 @@
 		// As tall as the gallery, in the middle: no empty page under it. The frame keeps the whole height,
 		// so a gallery as tall as the screen measures the screen, not itself.
 		const shown = S.tall ? Math.min( hgt, Math.floor( S.tall * scale ) - 1 ) : hgt; // a pixel less: the scaled edge of the gallery blends with the page under it
-		screen.style.width = side + 'px';
+		// As wide as the photos, too: a gallery narrower than the page has no empty page beside it.
+		const [ left, across ] = S.wide && S.wide[ 1 ] < width ? S.wide : [ 0, width ];
+		const narrow = across < width;
+		// Narrowed to the photos: a pixel inside their scaled edge, so the white page never shows as a line beside them.
+		const seen = narrow ? Math.max( 1, Math.floor( across * scale ) - 1 ) : side;
+		screen.style.width = seen + 'px';
 		screen.style.height = Math.round( shown ) + 'px';
 		screen.style.marginTop = Math.max( 0, Math.round( ( hgt - shown ) / 2 ) ) + 'px';
+		screen.style.marginInlineStart = Math.max( 0, Math.floor( ( w - seen ) / 2 ) ) + 'px'; // in the middle on a whole pixel: a sharp edge
 		frame.style.width = width + 'px';
 		frame.style.height = Math.ceil( hgt / scale ) + 'px'; // never shorter than the screen once scaled
-		frame.style.transform = scale < 1 ? 'scale(' + scale + ')' : 'none';
+		// The frame slides so the photos are in the screen; on a page written from right to left it starts at the right edge.
+		const dx = ( getComputedStyle( screen ).direction === 'rtl' ? width - seen : 0 ) - ( narrow ? left * scale + 0.5 : 0 );
+		frame.style.transform = scale < 1 || dx ? 'translateX(' + dx.toFixed( 2 ) + 'px) scale(' + scale + ')' : 'none';
 	}
 	new ResizeObserver( fit ).observe( stage );
 
@@ -805,7 +769,9 @@
 		if ( state === 'error' && statusText.dataset.state === 'error' ) {
 			return; // Already said, and the button may have the focus.
 		}
-		statusText.dataset.state = state === 'saved' && hasDraft ? 'draft' : state;
+		// A new gallery, still empty: nothing of it is on the site yet, so it is not "Published".
+		const unborn = state === 'saved' && ! hasDraft && ! D.live && isEmpty();
+		statusText.dataset.state = unborn ? 'empty' : state === 'saved' && hasDraft ? 'draft' : state;
 		if ( state === 'conflict' ) {
 			statusText.replaceChildren( t( 'Someone else has changed this gallery.' ) + ' ',
 				btn( t( 'Load their version' ), { class: 'tsl-s-link', onclick: () => {
@@ -819,7 +785,7 @@
 				flush( again || {} );
 			} } ) );
 		} else {
-			statusText.replaceChildren( t( state === 'saving' ? 'Saving…' : hasDraft ? 'Draft saved' : 'Published' ) );
+			statusText.replaceChildren( t( state === 'saving' ? 'Saving…' : unborn ? 'Not published yet' : hasDraft ? 'Draft saved' : 'Published' ) );
 		}
 		if ( stepsReady ) {
 			updateSteps();
@@ -841,7 +807,6 @@
 	/* Galleries: the list, its actions and the trash ---------------------------------------- */
 	let galleries = D.galleries;
 	let trashed = D.trash;
-	let acting = null; // the open menu of actions: { box, button }
 	const HOME = !! D.home;
 	const params = new URLSearchParams( location.search );
 	/** Opens a gallery, or the page of the galleries: album = the album it is seen in. */
@@ -854,17 +819,6 @@
 			notSaved(); // nothing is left behind unsaved
 		}
 	};
-	function closeActions( focus ) {
-		if ( acting ) {
-			const { box, button } = acting;
-			acting = null;
-			box.remove();
-			button.setAttribute( 'aria-expanded', 'false' );
-			if ( focus ) {
-				button.focus( { preventScroll: true } );
-			}
-		}
-	}
 
 	/** What a gallery holds, only the kinds it has: in words ("6 photos, 1 video"), and as small icons with numbers. */
 	const HOLDS = [ [ 'photos', 'picture', '%d photo', '%d photos' ], [ 'videos', 'video', '%d video', '%d videos' ], [ 'audio', 'audio', '%d audio file', '%d audio files' ], [ 'texts', 'text', '%d text', '%d texts' ] ];
@@ -878,147 +832,7 @@
 		return all.length ? h( 'span', { class: 'tsl-s-holds', role: 'img', 'aria-label': holds( g ), title: holds( g ) }, all.map( ( k ) => h( 'span', { 'aria-hidden': 'true' }, icon( k.ico ), String( k.n ) ) ) ) : t( 'Empty' );
 	};
 	const about = ( g ) => ( g.kind === 'album' ? t( 'Galleries: %d', g.count ) : holds( g ) );
-	const plain = ( s ) => s.normalize( 'NFD' ).replace( /\p{M}/gu, '' ).toLowerCase();
-	/** The words someone looks for: all of them, in any order. */
-	const wordsOf = ( text ) => plain( text ).split( /\s+/ ).filter( Boolean );
-	const hasWords = ( text, words ) => words.every( ( w ) => text.includes( w ) );
-	let saying = 0;
-	/** Says it once whoever is writing has stopped. */
-	const speakSoon = ( text ) => {
-		clearTimeout( saying );
-		saying = setTimeout( () => speak( text ), 600 );
-	};
-	/** A search field: typed( text ) while someone writes. Escape empties it, Enter sends nothing. */
-	function finder( label, typed, props ) {
-		return h( 'label', { class: 'tsl-s-menu__search' }, icon( 'search' ), h( 'input', Object.assign( { type: 'search', class: 'tsl-s-input', placeholder: label, 'aria-label': label, autocomplete: 'off', spellcheck: 'false',
-			oninput: ( e ) => typed( e.target.value ),
-			onkeydown: ( e ) => {
-				if ( e.key === 'Enter' ) {
-					e.preventDefault();
-				} else if ( e.key === 'Escape' && e.target.value && ! e.isComposing ) {
-					e.preventDefault();
-					e.stopPropagation();
-					e.target.value = '';
-					typed( '' );
-				}
-			},
-		}, props ) ) );
-	}
-	/**
-	 * A window for one thing: title, what is inside, and what Save does (or nothing to save).
-	 * wait: Save sends something, and the window stays until it is saved; if that fails it says why, and nothing written is lost.
-	 */
-	function ask( title, content, save, label, wait ) {
-		const id = 'tsl-s-ask-' + ++uid;
-		const back = document.activeElement;
-		const tool = back && back.dataset ? back.dataset.tool : '';
-		const wrong = h( 'p', { class: 'tsl-s-help tsl-s-ask__wrong', role: 'alert', hidden: true } );
-		let busy = false;
-		const box = h( 'dialog', { class: 'tsl-s-ask', 'aria-labelledby': id }, h( 'form', { method: 'dialog', onsubmit: async ( e ) => {
-			e.preventDefault();
-			if ( wait ) {
-				if ( busy ) {
-					return;
-				}
-				busy = true;
-				wrong.hidden = true;
-				try {
-					await save();
-					box.close();
-				} catch ( err ) {
-					wrong.hidden = false;
-					wrong.textContent = failText( err );
-				}
-				busy = false;
-				return;
-			}
-			box.close();
-			if ( save ) {
-				save();
-			}
-		} }, h( 'div', { class: 'tsl-s-ask__head' }, h( 'h2', { id, text: title } ), iconBtn( t( 'Close' ), 'close', { onclick: () => box.close() } ) ),
-			h( 'div', { class: 'tsl-s-ask__in' }, content, wait ? wrong : null ),
-			h( 'div', { class: 'tsl-s-ask__foot' }, save ? btn( t( 'Cancel' ), { onclick: () => box.close() } ) : null, h( 'button', { type: 'submit', class: 'tsl-s-btn tsl-s-btn--main', text: label || t( save ? 'Save' : 'Close' ) } ) )
-		) );
-		box.addEventListener( 'close', () => {
-			box.remove();
-			const again = tool && root.querySelector( '[data-tool="' + tool + '"]' );
-			if ( back && back.isConnected ) {
-				back.focus( { preventScroll: true } );
-			} else if ( again ) {
-				again.focus( { preventScroll: true } );
-			}
-		} );
-		box.addEventListener( 'keydown', ( e ) => e.stopPropagation() );
-		box.addEventListener( 'click', ( e ) => e.target === box && box.close() );
-		root.append( box );
-		box.showModal();
-		return box;
-	}
-	function askText( title, value, max, done ) {
-		const input = h( 'input', { type: 'text', class: 'tsl-s-input', maxlength: max, value, 'aria-label': title } );
-		ask( title, input, () => input.value.trim() && input.value.trim() !== value && done( input.value.trim() ) );
-		input.focus();
-		input.select();
-	}
-	/** A list to tick: rows = [ id, name, small text, picture, ticked ]. */
-	function askTicks( title, rows, done, empty ) {
-		const on = new Set( rows.filter( ( r ) => r[ 4 ] ).map( ( r ) => r[ 0 ] ) );
-		const list = h( 'ul', { class: 'tsl-s-ticks' } );
-		const count = h( 'p', { class: 'tsl-s-help', role: 'status' } );
-		const all = rows.map( ( r ) => [ plain( r[ 1 ] ), h( 'li', {}, h( 'label', {}, h( 'input', { type: 'checkbox', checked: on.has( r[ 0 ] ), onchange: ( e ) => ( e.target.checked ? on.add( r[ 0 ] ) : on.delete( r[ 0 ] ) ) } ), picture( r[ 3 ] ), h( 'span', {}, h( 'b', { text: r[ 1 ] } ), h( 'small', { text: r[ 2 ] } ) ) ) ) ] );
-		const draw = ( text ) => {
-			const words = wordsOf( text );
-			const found = all.filter( ( [ name ] ) => hasWords( name, words ) ).map( ( x ) => x[ 1 ] );
-			count.textContent = ! words.length ? '' : found.length ? t( '%d found', found.length ) : t( 'No gallery or album has this name.' );
-			list.replaceChildren( ...( found.length ? found : [ h( 'li', { class: 'tsl-s-menu__none' }, rows.length ? btn( t( 'Clear the search' ), { onclick: () => {
-				const field = find.querySelector( 'input' );
-				field.value = '';
-				draw( '' );
-				field.focus();
-			} } ) : empty ) ] ) );
-		};
-		const find = h( 'div', { class: 'tsl-s-finder' }, finder( t( 'Search galleries' ), draw ), count );
-		draw( '' );
-		ask( title, [ rows.length > 7 ? find : null, list ], rows.length ? () => done( rows.map( ( r ) => r[ 0 ] ).filter( ( id ) => on.has( id ) ) ) : null );
-	}
 
-	/** A small menu under its button: items = [ text, icon, what it does, class ]. */
-	function menuOf( host, list, button, name, items ) {
-		closeActions();
-		const box = h( 'div', { class: 'tsl-s-menu__actions', role: 'menu', 'aria-label': t( 'Actions for %s', name ), onkeydown: ( e ) => {
-			const all = [ ...box.children ];
-			const at = all.indexOf( document.activeElement );
-			const next = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 }[ e.key ];
-			if ( next !== undefined ) {
-				e.preventDefault();
-				all[ ( next + all.length ) % all.length ].focus();
-			} else if ( e.key === 'Tab' || e.key === 'Escape' ) {
-				e.preventDefault();
-				e.stopPropagation();
-				closeActions( true );
-			}
-		} }, items.filter( Boolean ).map( ( [ text, ico, fn, cls ] ) => h( 'button', { type: 'button', role: 'menuitem', tabindex: '-1', class: cls || '', onclick: () => {
-			closeActions();
-			fn();
-		} }, icon( ico ), text ) ) );
-		acting = { box, button, at: list.scrollTop };
-		button.setAttribute( 'aria-expanded', 'true' );
-		host.append( box );
-		// Under its button, or above it where there is no room.
-		const b = button.getBoundingClientRect();
-		const p = host.getBoundingClientRect();
-		const below = b.bottom - p.top + 4;
-		const room = window.innerHeight - p.top - 12;
-		box.style.top = ( below + box.offsetHeight <= room ? below : Math.max( 60 - p.top, b.top - p.top - box.offsetHeight - 4 ) ) + 'px';
-		if ( host.matches( '.tsl-s-tile' ) ) {
-			// Inside the page, whatever the side the card is on.
-			const edge = root.getBoundingClientRect();
-			box.style.insetInline = 'auto';
-			box.style.left = Math.max( edge.left + 8, Math.min( b.right - box.offsetWidth, edge.right - box.offsetWidth - 8 ) ) - p.left + 'px';
-		}
-		box.firstChild.focus( { preventScroll: true } );
-	}
 	async function duplicate( g ) {
 		if ( ( pending || saving ) && ! await flush() ) {
 			if ( ! deleted ) {
@@ -1393,8 +1207,215 @@
 		].filter( Boolean ) );
 	}
 
+	/*
+	 * Watermark: one mark for the site, a text or a logo. The panel draws it as a PNG, and the server lays it on
+	 * copies of the photos (Watermark.php); the preview here uses the same places and sizes.
+	 */
+	const MARK_PLACES = [ [ 'tl', 'Top left' ], [ 'tc', 'Top' ], [ 'tr', 'Top right' ], [ 'ml', 'Left' ], [ 'mc', 'Middle' ], [ 'mr', 'Right' ], [ 'bl', 'Bottom left' ], [ 'bc', 'Bottom' ], [ 'br', 'Bottom right' ] ];
+	/** Where the mark goes on a picture w × h: as spots() in Watermark.php. */
+	function markSpots( w, h2, mw, mh, place ) {
+		if ( place === 'all' ) {
+			const out = [];
+			const step = [ Math.round( mw * 1.5 ), Math.round( mh * 2.6 ) + 8 ];
+			for ( let row = 0, y = Math.round( step[ 1 ] / 3 ); y < h2; y += step[ 1 ], row++ ) {
+				for ( let x = row % 2 ? Math.round( -step[ 0 ] / 2 ) : 0; x < w; x += step[ 0 ] ) {
+					out.push( [ x, y ] );
+				}
+			}
+			return out;
+		}
+		const gap = Math.round( Math.min( w, h2 ) * 0.03 );
+		const x = { l: gap, c: Math.round( ( w - mw ) / 2 ) }[ place[ 1 ] ] ?? w - mw - gap;
+		const y = { t: gap, m: Math.round( ( h2 - mh ) / 2 ) }[ place[ 0 ] ] ?? h2 - mh - gap;
+		return [ [ Math.max( 0, x ), Math.max( 0, y ) ] ];
+	}
+	/** The mark as a picture: the text or the logo, with its opacity, turned a little when it covers the photo. */
+	function drawMark( m, logo ) {
+		const flat = document.createElement( 'canvas' );
+		const c = flat.getContext( '2d' );
+		if ( m.kind === 'image' ) {
+			if ( ! logo || ! logo.naturalWidth ) {
+				return null;
+			}
+			const k = Math.min( 1, 1200 / logo.naturalWidth );
+			flat.width = Math.round( logo.naturalWidth * k );
+			flat.height = Math.round( logo.naturalHeight * k );
+			c.globalAlpha = m.opacity / 100;
+			c.drawImage( logo, 0, 0, flat.width, flat.height );
+		} else {
+			const text = ( m.text || '' ).trim();
+			if ( ! text ) {
+				return null;
+			}
+			const font = '600 96px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+			c.font = font;
+			const pad = 24;
+			flat.width = Math.ceil( c.measureText( text ).width ) + pad * 2;
+			flat.height = 96 + pad * 2;
+			c.font = font;
+			c.textBaseline = 'middle';
+			c.globalAlpha = m.opacity / 100;
+			// A thin edge and a shadow of the other colour: readable on light photos and on dark ones.
+			const dark = lum( m.color || '#ffffff' ) < 0.4;
+			const other = dark ? '255,255,255' : '0,0,0';
+			c.lineJoin = 'round';
+			c.lineWidth = 5;
+			c.strokeStyle = 'rgba(' + other + ',.35)';
+			c.shadowColor = 'rgba(' + other + ',.7)';
+			c.shadowBlur = 12;
+			c.strokeText( text, pad, flat.height / 2 );
+			c.shadowBlur = 4;
+			c.fillStyle = m.color || '#ffffff';
+			c.fillText( text, pad, flat.height / 2 );
+		}
+		if ( m.place !== 'all' ) {
+			return flat;
+		}
+		const turn = -Math.PI / 6;
+		const out = document.createElement( 'canvas' );
+		out.width = Math.ceil( Math.abs( flat.width * Math.cos( turn ) ) + Math.abs( flat.height * Math.sin( turn ) ) );
+		out.height = Math.ceil( Math.abs( flat.width * Math.sin( turn ) ) + Math.abs( flat.height * Math.cos( turn ) ) );
+		const o = out.getContext( '2d' );
+		o.translate( out.width / 2, out.height / 2 );
+		o.rotate( turn );
+		o.drawImage( flat, -flat.width / 2, -flat.height / 2 );
+		return out;
+	}
+	function lum( hex ) {
+		const n = parseInt( hex.replace( '#', '' ), 16 );
+		return ( 0.2126 * ( ( n >> 16 ) & 255 ) + 0.7152 * ( ( n >> 8 ) & 255 ) + 0.0722 * ( n & 255 ) ) / 255;
+	}
+	function markBox( now ) {
+		const m = Object.assign( { on: false, kind: 'text', text: '', image: 0, color: '#ffffff', place: 'br', size: 40, opacity: 85 }, now );
+		let logo = null;
+		const id = 'tsl-s-mark-' + ++uid;
+		const on = h( 'input', { type: 'checkbox', class: 'tsl-switch', role: 'switch', id, checked: m.on, 'aria-describedby': id + 'h' } );
+		const preview = h( 'canvas', { class: 'tsl-s-mark__preview', width: 480, height: 300, role: 'img', 'aria-label': t( 'How the watermark looks on a photo' ) } );
+		const draw = () => {
+			const c = preview.getContext( '2d' );
+			const g = c.createLinearGradient( 0, 0, preview.width, preview.height );
+			g.addColorStop( 0, '#e2725b' );
+			g.addColorStop( 0.5, '#c9a96e' );
+			g.addColorStop( 1, '#5b8c6e' );
+			c.fillStyle = g;
+			c.fillRect( 0, 0, preview.width, preview.height );
+			const mark = drawMark( m, logo );
+			if ( ! mark ) {
+				return;
+			}
+			const mw = Math.max( 16, Math.round( preview.width * m.size / 100 ) );
+			const mh = Math.max( 4, Math.round( mw * mark.height / mark.width ) );
+			markSpots( preview.width, preview.height, mw, mh, m.place ).forEach( ( [ x, y ] ) => c.drawImage( mark, x, y, mw, mh ) );
+		};
+		const loadLogo = ( url ) => {
+			if ( ! url ) {
+				logo = null;
+				draw();
+				return;
+			}
+			const img = new Image();
+			img.crossOrigin = 'anonymous';
+			img.onload = () => {
+				logo = img;
+				draw();
+			};
+			img.src = url;
+		};
+		const set = ( k, v ) => {
+			m[ k ] = v;
+			show();
+			draw();
+		};
+		const kinds = h( 'div', { class: 'tsl-s-seg tsl-s-seg--fill', role: 'group', 'aria-label': t( 'Watermark' ) }, [ [ 'text', t( 'Text' ) ], [ 'image', t( 'Logo' ) ] ].map( ( [ v, text ] ) => h( 'button', { type: 'button', 'data-v': v, text, onclick: () => set( 'kind', v ) } ) ) );
+		const textId = id + '-text';
+		const text = h( 'input', { type: 'text', class: 'tsl-s-input', id: textId, maxlength: 80, value: m.text, oninput: ( e ) => set( 'text', e.target.value ) } );
+		const textBox = h( 'div', { class: 'tsl-s-field' }, h( 'label', { class: 'tsl-s-label', for: textId, text: t( 'Text of the mark' ) } ), text );
+		const colorId = id + '-color';
+		const colorBox = h( 'div', { class: 'tsl-s-field' }, h( 'label', { class: 'tsl-s-label', for: colorId, text: t( 'Colour' ) } ),
+			h( 'input', { type: 'color', class: 'tsl-s-everylightbox__color', id: colorId, value: m.color, oninput: ( e ) => set( 'color', e.target.value ) } ) );
+		const logoName = h( 'span', { class: 'tsl-s-help', text: m.image ? decodeURIComponent( String( now.image_url || '' ).split( '/' ).pop() ) : t( 'No logo yet' ) } );
+		const logoBox = h( 'div', { class: 'tsl-s-field' }, h( 'span', { class: 'tsl-s-label', text: t( 'Logo' ) } ),
+			h( 'div', { class: 'tsl-s-row' }, btn( t( 'Choose a logo' ), { onclick: () => library( { title: t( 'Choose a logo' ), multiple: false }, ( list ) => {
+				const a = list[ 0 ];
+				if ( a ) {
+					m.image = a.id;
+					logoName.textContent = a.filename || a.title || '';
+					loadLogo( ( a.sizes && a.sizes.full || a ).url ); // the whole file: the mark is drawn up to 1200 pixels
+				}
+			} ) } ), logoName ),
+			h( 'p', { class: 'tsl-s-help', text: t( 'A PNG with a transparent background looks best.' ) } ) );
+		const placeName = 'tsl-s-mark-place-' + uid;
+		const placeBox = h( 'fieldset', { class: 'tsl-s-field tsl-s-mark__places', onchange: ( e ) => set( 'place', e.target.value ) },
+			h( 'legend', { class: 'tsl-s-label', text: t( 'Where' ) } ),
+			h( 'p', { class: 'tsl-s-help', text: t( 'A tile cut to a shape can hide a corner: the middle and All over always show.' ) } ),
+			h( 'div', { class: 'tsl-s-mark__grid' }, MARK_PLACES.map( ( [ v, label ] ) => h( 'label', { class: 'tsl-s-mark__spot', title: t( label ) },
+				h( 'input', { type: 'radio', name: placeName, value: v, checked: m.place === v, 'aria-label': t( label ) } ), h( 'span', { 'aria-hidden': 'true' } ) ) ) ),
+			h( 'label', { class: 'tsl-s-choice' }, h( 'input', { type: 'radio', name: placeName, value: 'all', checked: m.place === 'all' } ), h( 'span', {}, h( 'b', { text: t( 'All over the photo' ) } ), h( 'small', { text: t( 'Harder to cut away.' ) } ) ) )
+		);
+		const range = ( key, label, min, max ) => {
+			const rid = id + '-' + key;
+			const num = h( 'input', { type: 'number', class: 'tsl-s-input tsl-s-number', min, max, step: 1, value: m[ key ], 'aria-label': t( label ), oninput: ( e ) => {
+				const v = Math.max( min, Math.min( max, Number( e.target.value ) || min ) );
+				slide.value = v;
+				set( key, v );
+			} } );
+			const slide = h( 'input', { type: 'range', id: rid, min, max, step: 1, value: m[ key ], oninput: ( e ) => {
+				num.value = e.target.value;
+				set( key, Number( e.target.value ) );
+			} } );
+			return h( 'div', { class: 'tsl-s-field' }, h( 'label', { class: 'tsl-s-label', for: rid, text: t( label ) } ), h( 'div', { class: 'tsl-s-row' }, slide, num, h( 'span', { class: 'tsl-s-help', text: '%' } ) ) );
+		};
+		const body = h( 'div', { class: 'tsl-s-mark' }, kinds, textBox, colorBox, logoBox, preview, placeBox, range( 'size', 'Size of the mark', 5, 60 ), range( 'opacity', 'Opacity', 10, 100 ) );
+		function show() {
+			body.hidden = ! on.checked;
+			kinds.querySelectorAll( 'button' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.v === m.kind ) ) );
+			textBox.hidden = colorBox.hidden = m.kind !== 'text';
+			logoBox.hidden = m.kind !== 'image';
+		}
+		on.addEventListener( 'change', () => {
+			show();
+			draw();
+		} );
+		show();
+		loadLogo( now.image_url || '' );
+		draw();
+		return {
+			node: h( 'div', { class: 'tsl-s-field tsl-s-set' },
+				h( 'div', { class: 'tsl-s-set__head' }, h( 'label', { class: 'tsl-s-label', for: id, text: t( 'Watermark' ) } ), on ),
+				h( 'p', { class: 'tsl-s-help', id: id + 'h', text: t( 'Your mark on the photos of the galleries where you turn it on: Lightbox, Protection. The files in your media library do not change.' ) } ),
+				body
+			),
+			/** Opened from a gallery's Set the watermark: on, ready to set. */
+			start() {
+				if ( ! on.checked ) {
+					on.checked = true;
+					show();
+					draw();
+				}
+			},
+			read() {
+				const out = Object.assign( {}, m, { on: on.checked } );
+				delete out.image_url;
+				delete out.sign;
+				if ( ! on.checked ) {
+					return out;
+				}
+				const mark = drawMark( m, logo );
+				if ( ! mark ) {
+					throw { code: 'taselo_mark', message: m.kind === 'image' ? t( 'Choose a logo for the watermark.' ) : t( 'Write the text of the watermark.' ) };
+				}
+				try {
+					out.png = mark.toDataURL( 'image/png' );
+				} catch ( e ) {
+					throw { code: 'taselo_mark', message: t( 'This logo cannot be read here. Upload it to your media library and choose it again.' ) };
+				}
+				return out;
+			},
+		};
+	}
+
 	/** The settings of the whole site, for administrators: two choices, saved together. */
-	function openSettings() {
+	function openSettings( focus ) {
 		const now = D.settings;
 		const sid = 'tsl-s-set-' + ++uid;
 		const every = h( 'input', { type: 'checkbox', class: 'tsl-switch', role: 'switch', id: sid, checked: now.everywhere, 'aria-describedby': sid + 'h' } );
@@ -1440,6 +1461,14 @@
 		};
 		every.addEventListener( 'change', showV );
 		showV();
+		const wname = 'tsl-s-who-' + uid;
+		const whoChoice = ( value, label, more ) => h( 'label', { class: 'tsl-s-choice' }, h( 'input', { type: 'radio', name: wname, value, checked: ( now.who || 'edit_pages' ) === value } ), h( 'span', {}, h( 'b', { text: label } ), h( 'small', { text: more } ) ) );
+		const who = h( 'fieldset', { class: 'tsl-s-field tsl-s-set' },
+			h( 'legend', { class: 'tsl-s-label', text: t( 'Who can make galleries' ) } ),
+			whoChoice( 'manage_options', t( 'Administrators' ), t( 'Only who looks after the site.' ) ),
+			whoChoice( 'edit_pages', t( 'Editors and administrators' ), t( 'Who can change every page of the site.' ) ),
+			whoChoice( 'publish_posts', t( 'Authors too' ), t( 'Who writes and publishes posts. They see and change every gallery.' ) )
+		);
 		const name = 'tsl-s-leave-' + uid;
 		const choice = ( value, label, more ) => h( 'label', { class: 'tsl-s-choice' }, h( 'input', { type: 'radio', name, value, checked: now.leave === ( value === '1' ) } ), h( 'span', {}, h( 'b', { text: label } ), h( 'small', { text: more } ) ) );
 		const warn = h( 'p', { class: 'tsl-s-help tsl-s-warn', hidden: ! now.leave, text: t( 'Deleting the plugin will also delete all the galleries (now %d), with their styles, drafts and trash, for good. The photos of your media library stay.', now.galleries ) } );
@@ -1457,6 +1486,8 @@
 			sideChoice( 2560, t( 'Lighter copy: 2560 pixels' ), t( 'As WordPress does with large photos. Fast pages.' ) ),
 			sideChoice( 3840, t( 'Sharper copy: 3840 pixels' ), t( 'For big screens. Pages load more.' ) )
 		);
+		const mark = markBox( now.watermark || {} );
+		const colours = window.TaseloColours ? window.TaseloColours( now.colours || {}, t ) : null; // the colours of the site, for every Taselo plugin
 		// An add-on's own settings of the site.
 		const more = X.siteSettings ? X.siteSettings( now ) : null;
 		ask( t( 'Settings' ), [
@@ -1466,14 +1497,34 @@
 				lightboxBox
 			),
 			sides,
+			mark.node,
+			colours ? colours.node : null,
 			more ? more.node : null,
+			who,
 			leave,
 		].filter( Boolean ), async () => {
-			const next = Object.assign( { everywhere: every.checked, lightbox: vals, leave: leave.querySelector( 'input:checked' ).value === '1', side: Number( sides.querySelector( 'input:checked' ).value ) }, more ? more.read() : {} );
+			const next = Object.assign( { everywhere: every.checked, lightbox: vals, who: who.querySelector( 'input:checked' ).value, leave: leave.querySelector( 'input:checked' ).value === '1', side: Number( sides.querySelector( 'input:checked' ).value ), watermark: mark.read() }, more ? more.read() : {} );
+			const c = colours && colours.read();
+			if ( c ) {
+				next.colours = c;
+			}
 			D.settings = await api( { path: D.path + '/settings', method: 'POST', data: next } );
+			takeYours( D.settings.yours );
+			const markWas = now.watermark && now.watermark.sign;
+			D.mark = !! ( D.settings.watermark && D.settings.watermark.on );
+			if ( D.mark && D.settings.watermark.sign !== markWas ) {
+				markPhotos( true );
+			}
+			watchers.forEach( ( fn ) => fn() ); // the Watermark switch of the gallery on screen says what is set now
 			toast( t( 'Saved' ) );
 		}, '', true );
-		every.focus();
+		if ( focus === 'watermark' ) {
+			mark.start();
+			mark.node.scrollIntoView( { block: 'start' } );
+			mark.node.querySelector( 'input' ).focus( { preventScroll: true } );
+		} else {
+			every.focus();
+		}
 	}
 	function askTrash() {
 		const on = new Set();
@@ -1520,83 +1571,8 @@
 			} )
 		);
 	}
-	document.addEventListener( 'pointerdown', ( e ) => {
-		if ( acting && ! acting.box.contains( e.target ) && ! acting.button.contains( e.target ) ) {
-			closeActions();
-		}
-	} );
-
-	/* A small message, with a way back. It leaves by itself, but not while it is being read. */
-	const messages = h( 'div', { class: 'tsl-s-messages' } );
-	const work = h( 'div', { class: 'tsl-s-works' } );
-	const toasts = h( 'div', { class: 'tsl-s-toasts' }, work, messages );
-	const KEY = 'taseloGalleryMessage-' + D.user;
-	let toastTimer = 0;
-	let onceChanged = null;
-	/** Why it did not work: the words of the server when it gave some, or only that it did not. */
-	const failText = ( e ) => ( e && e.code && typeof e.message === 'string' && e.message && ! [ 'fetch_error', 'invalid_json' ].includes( e.code ) ? e.message : t( 'It did not work. Try again.' ) );
-	const fail = ( e ) => toast( failText( e ) );
-	/** Leaving waits for the save: when that fails, it says so instead of doing nothing. */
-	const notSaved = () => toast( t( 'Not saved yet. Check the connection and try again.' ) );
-	function toast( text, back ) {
-		clearTimeout( toastTimer );
-		onceChanged = null;
-		const end = () => messages.replaceChildren();
-		const start = () => {
-			clearTimeout( toastTimer );
-			toastTimer = setTimeout( end, Math.max( back || text.length > 70 ? 10000 : 5000, text.length * 60 ) );
-		};
-		const stop = () => clearTimeout( toastTimer );
-		messages.replaceChildren( h( 'div', { class: 'tsl-s-toast', onmouseenter: stop, onmouseleave: start, onfocusin: stop, onfocusout: start },
-			h( 'span', { text } ),
-			back && h( 'button', { type: 'button', class: 'tsl-s-toast__back', text: t( 'Undo' ), onclick: () => {
-				end();
-				back();
-			} } ),
-			h( 'button', { type: 'button', class: 'tsl-s-toast__close', 'aria-label': t( 'Close' ), title: t( 'Close' ), onclick: end }, icon( 'close' ) )
-		) );
-		speak( text );
-		start();
-		return end;
-	}
-	/** Something that takes time: what it is doing, how far it is, and a way to stop it. */
-	function job( text, { delay = 0, stop } = {} ) {
-		const title = h( 'b', { text } );
-		const about2 = h( 'small', {} );
-		const bar = h( 'progress', { class: 'tsl-s-progress', 'aria-label': text } );
-		const card = h( 'div', { class: 'tsl-s-work' }, h( 'span', { class: 'tsl-s-spin', 'aria-hidden': 'true' } ), h( 'div', { class: 'tsl-s-work__what' }, title, about2, bar ), stop && h( 'button', { type: 'button', class: 'tsl-s-toast__back', text: t( 'Cancel' ), onclick: stop } ) );
-		const timer = setTimeout( () => {
-			work.append( card );
-			speak( text );
-		}, delay );
-		return {
-			say( main, small, at ) {
-				title.textContent = main;
-				about2.textContent = small || '';
-				if ( at === undefined || at === null ) {
-					bar.removeAttribute( 'value' );
-				} else {
-					bar.value = at;
-				}
-			},
-			end() {
-				clearTimeout( timer );
-				card.remove();
-			},
-		};
-	}
-	/** A message for the next page. */
-	function later( message ) {
-		try {
-			sessionStorage.setItem( KEY, JSON.stringify( message ) );
-		} catch ( e ) {}
-	}
 	function earlier() {
-		let m = null;
-		try {
-			m = JSON.parse( sessionStorage.getItem( KEY ) );
-			sessionStorage.removeItem( KEY );
-		} catch ( e ) {}
+		const m = P.earlier();
 		if ( ! m ) {
 			return;
 		}
@@ -1623,7 +1599,7 @@
 				}
 			} );
 			// Once it has been changed, it is not thrown away with a click.
-			onceChanged = end;
+			P.leaveOnChange( end );
 			nameInput.focus();
 			nameInput.select();
 		} else {
@@ -1650,52 +1626,7 @@
 			watchers.forEach( ( w ) => w() ); // options that are there for one screen only (show_if: _device)
 		}
 	}
-	// The panel in the whole window, without the bar and the menu of WordPress (see Editor::expanded).
-	const page = document.documentElement;
-	const wideBtn = iconBtn( t( 'Expand the panel' ), 'expand', { onclick: () => expand( ! page.classList.contains( 'tsl-expanded' ) ) } );
-	const backBtn = h( 'button', { type: 'button', class: 'tsl-s-btn tsl-s-back', title: t( 'Back to WordPress' ), onclick: () => {
-		expand( false );
-		wideBtn.focus();
-	} }, icon( 'left' ), h( 'span', { text: t( 'Back to WordPress' ) } ) );
-	function expand( on ) {
-		page.classList.toggle( 'tsl-expanded', on );
-		try {
-			on ? localStorage.setItem( 'taseloGalleryExpanded-' + D.user, '1' ) : localStorage.removeItem( 'taseloGalleryExpanded-' + D.user );
-		} catch ( e ) {}
-		drawExpanded();
-		window.scrollTo( 0, 0 );
-		height();
-	}
-	function drawExpanded() {
-		const on = page.classList.contains( 'tsl-expanded' );
-		backBtn.hidden = ! on;
-		wideBtn.setAttribute( 'aria-pressed', String( on ) );
-		wideBtn.title = t( on ? 'Reduce the panel' : 'Expand the panel' );
-		wideBtn.replaceChildren( icon( on ? 'reduce' : 'expand' ) );
-		// Light or dark: its button is in the header, which is hidden now.
-		if ( themeBtn ) {
-			on ? wideBtn.before( themeBtn ) : themeHome.append( themeBtn );
-		}
-	}
-	const themeBtn = document.querySelector( '[data-tsl-theme]' );
-	const themeHome = themeBtn && themeBtn.parentNode;
-	// Without the options on the right, the preview has all the room.
-	const RAIL = 'taseloGalleryRail-' + D.user;
-	const railBtn = iconBtn( t( 'Hide the options' ), 'panel', { class: 'tsl-s-icon tsl-s-railbtn', 'aria-controls': 'tsl-s-rail', onclick: () => showRail( root.classList.contains( 'is-alone' ) ) } );
-	function showRail( on ) {
-		root.classList.toggle( 'is-alone', ! on );
-		railBtn.setAttribute( 'aria-expanded', String( on ) );
-		railBtn.title = t( on ? 'Hide the options' : 'Show the options' );
-		railBtn.setAttribute( 'aria-label', railBtn.title );
-		try {
-			on ? localStorage.removeItem( RAIL ) : localStorage.setItem( RAIL, '1' );
-		} catch ( e ) {}
-	}
-	let alone = false;
-	try {
-		alone = !! localStorage.getItem( RAIL );
-	} catch ( e ) {}
-	showRail( ! alone );
+	P.railAsLeft();
 	/** Where this is: the galleries, then the album it is seen in. */
 	function crumbs( album ) {
 		const folder = album && album !== D.collection ? galleries.find( ( g ) => g.id === album && g.kind === 'album' ) : S.data.kind === 'album' ? { id: D.collection, name: t( 'Album' ) } : null;
@@ -1860,6 +1791,21 @@
 			const box = h( 'input', { type: 'checkbox', role: 'switch', class: 'tsl-switch', id, onchange: ( e ) => put( c, e.target.checked ) } );
 			node = h( 'div', { class: 'tsl-s-field tsl-s-field--switch' }, label(), box, help );
 			update = () => ( box.checked = !! valueOf( c.key ) );
+			if ( c.key === 'watermark' ) {
+				// The mark is one for the site: say whether it is set, and open Settings from here.
+				const say = h( 'p', { class: 'tsl-s-help' } );
+				const go = D.settings ? btn( '', { class: 'tsl-s-link', onclick: () => openSettings( 'watermark' ) } ) : null;
+				node.append( h( 'div', { class: 'tsl-s-row tsl-s-mark-state' }, say, go ) );
+				const plain = update;
+				update = () => {
+					plain();
+					say.textContent = D.mark ? t( 'Set for the site.' ) : ( D.settings ? t( 'Not set yet.' ) : t( 'Not set yet: an administrator sets it in Settings.' ) );
+					say.classList.toggle( 'tsl-s-warn', ! D.mark && !! valueOf( c.key ) );
+					if ( go ) {
+						go.textContent = D.mark ? t( 'Change the watermark' ) : t( 'Set the watermark' );
+					}
+				};
+			}
 		} else if ( c.type === 'color' ) {
 			const pick = h( 'input', { type: 'color', id, oninput: ( e ) => put( c, e.target.value ) } );
 			const hex = h( 'input', { type: 'text', class: 'tsl-s-hex', 'aria-label': c.label, maxlength: 7, placeholder: t( 'Automatic' ), onchange: ( e ) => {
@@ -2019,36 +1965,10 @@
 	}
 
 	/** Where each option is: what is not the lightbox, categories or order is in the style. */
-	const inLightbox = ( c ) => c.key === 'lightbox' || c.key === 'protect' || /^lightbox_/.test( c.key ); // how videos play in the gallery is in Design (Video and audio); Protect the photos is for the page too, next to Download
+	const inLightbox = ( c ) => c.key === 'lightbox' || c.key === 'protect' || c.key === 'watermark' || /^lightbox_/.test( c.key ); // how videos play in the gallery is in Design (Video and audio); Protect the photos and the Watermark are for the page too, in Protection
 	const inCategories = ( c ) => /^filter(s|_(look|match|align|all|count))$/.test( c.key ) || c.key === 'search'; // what visitors use to find photos
 	const inOrder = ( c ) => [ 'order', 'limit', 'paging', ...( X.orderKeys || [] ), 'more_label', 'cover_only' ].includes( c.key );
 	// Which groups of settings are open: the panel remembers them, in this browser, for every gallery.
-	const GROUPS = 'taseloGalleryGroups';
-	const openGroups = new Proxy( ( () => {
-		try {
-			const kept = JSON.parse( localStorage.getItem( GROUPS ) || '{}' );
-			return kept && typeof kept === 'object' && ! Array.isArray( kept ) ? kept : {}; // anything else is not ours: start again
-		} catch ( e ) {
-			return {};
-		}
-	} )(), {
-		set( all, key, value ) {
-			all[ key ] = value;
-			try {
-				localStorage.setItem( GROUPS, JSON.stringify( all ) );
-			} catch ( e ) {}
-			return true;
-		},
-	} );
-	/** A group whose first option has the group's own name ("Photo colour" in "Photo colour"): the name is said once. */
-	function nameOnce( title, nodes ) {
-		const first = nodes.find( Boolean );
-		const label = first && first.querySelector && first.querySelector( '.tsl-s-label' );
-		if ( label && label.textContent.trim() === title.trim() && ! first.querySelector( 'input[type="checkbox"]' ) ) {
-			label.classList.add( 'screen-reader-text' );
-		}
-		return nodes;
-	}
 	/** A short part of the panel of one item (a video, a text) that opens and closes; the panel remembers which are open. */
 	function partOf( title, ...nodes ) {
 		const inner = nodes.flat().filter( Boolean );
@@ -2130,6 +2050,182 @@
 		decided( [ 'layout' ] );
 	}
 
+	/* Quick styles: looks made of settings that exist, one click away (layout.php: looks) ------------ */
+	/** The colours of the site, after a change in Settings: the quick style keeps its place, with the new colours. */
+	function takeYours( yours ) {
+		if ( D.yours && yours ) {
+			D.yours.values = yours.values;
+		} else {
+			D.yours = yours || null;
+		}
+	}
+	/** The quick styles of this layout, with the colours of the site (Settings) after Simple. */
+	const looksNow = () => {
+		const own = kind().looks || [];
+		if ( ! D.yours || ! own.length ) {
+			return own;
+		}
+		const at = own[ 0 ].key === 'simple' ? 1 : 0;
+		return own.slice( 0, at ).concat( D.yours, own.slice( at ) );
+	};
+	/** What a quick style sets back first: everything any style of this layout touches, so one never keeps a piece of another. */
+	const SHAPE_KEYS = [ 'columns', 'columns_tablet', 'columns_mobile', 'autoplay', 'btn_bg', 'btn_ink' ]; // set by Slideshow and by Your colours, left alone by the other styles
+	function lookKeys() {
+		const keys = new Set( looksNow().flatMap( ( l ) => Object.keys( l.values ) ).filter( ( k ) => ! SHAPE_KEYS.includes( k ) ) );
+		if ( keys.has( 'gap' ) ) {
+			keys.add( 'gap_tablet' ).add( 'gap_mobile' );
+		}
+		return [ ...keys ];
+	}
+	const startValue = ( k ) => clone( ( D.layoutKeys.includes( k ) ? fresh() : D.defaults || {} )[ k ] ?? null );
+	const lookIs = ( l ) => lookKeys().every( ( k ) => alike( k in l.values ? l.values[ k ] : startValue( k ), S.data[ k ] ) )
+		&& SHAPE_KEYS.every( ( k ) => ! ( k in l.values ) || alike( l.values[ k ], S.data[ k ] ) );
+	function putLook( l ) {
+		lookKeys().forEach( ( k ) => ( S.data[ k ] = startValue( k ) ) );
+		Object.assign( S.data, clone( l.values ) );
+	}
+	/** The quick style one started from, kept for each gallery in this browser: "Dark · changed" after a reload too. */
+	const LOOKS_FROM = 'taseloGalleryLookFrom';
+	function keepLook( key ) {
+		S.look = key;
+		try {
+			const all = JSON.parse( localStorage.getItem( LOOKS_FROM ) || '{}' ) || {};
+			if ( key ) {
+				all[ D.collection ] = key;
+			} else {
+				delete all[ D.collection ];
+			}
+			localStorage.setItem( LOOKS_FROM, JSON.stringify( all ) );
+		} catch ( e ) {}
+	}
+	try {
+		S.look = ( JSON.parse( localStorage.getItem( LOOKS_FROM ) || '{}' ) || {} )[ D.collection ] || '';
+	} catch ( e ) {
+		S.look = '';
+	}
+	function useLook( l ) {
+		S.style = '';
+		keepLook( l.key );
+		change( () => putLook( l ) );
+		speak( l.label );
+	}
+	/** Another layout keeps the quick style the gallery has, when it offers it: Dark stays Dark, with this layout's space. */
+	function toLayoutLooking( layout ) {
+		const was = looksNow().find( ( l ) => l.key !== 'simple' && lookIs( l ) );
+		toLayout( layout );
+		const same = was && looksNow().find( ( l ) => l.key === was.key );
+		if ( same ) {
+			putLook( same );
+			keepLook( same.key );
+		}
+	}
+	const toneOf = ( v ) => ( { bw: '#8a8a8a', sepia: '#9c8363', warm: '#c58459', cool: '#7f98ae', vivid: '#fbbf24' } )[ v.photo_filter ] || '#8b94a3'; // a photo: darker than every light background, so it never melts into it
+	/** Its small drawing: the layout's own, with the style's background, space, corners, border, shadow and captions. */
+	function lookArt( layout, v, art ) {
+		const box = document.createElement( 'span' );
+		box.className = 'tsl-s-art tsl-s-look__art';
+		const list = art || SHAPES[ layout ] || SHAPES.grid; // a style may have a drawing of its own (Slideshow: one photo)
+		if ( list.some( ( r ) => r.tag ) ) {
+			return drawing( layout, v.bg || '', toneOf( v ), Math.round( ( v.radius || 0 ) / 4 ) );
+		}
+		const grow = ( ( 'gap' in v ? v.gap : 12 ) - 12 ) / 8; // 4 px of space are 1 of the drawing, on each side half
+		const tile = toneOf( v );
+		const ink = v.ink || ( v.bg ? '#555' : '#71717a' );
+		const rx = ( v.radius || 0 ) / 4;
+		const edge = ( v.border || 0 ) / 4;
+		const words = v.captions;
+		const [ sa, sb ] = String( v.ratio || '' ).split( '/' ).map( Number );
+		const shape = sa > 0 && sb > 0 ? sa / sb : 0;
+		const out = list.map( ( r ) => {
+			const [ x0, y0, w0, h0, turn, op ] = r;
+			const thin = w0 < 6 || h0 < 6;
+			let x = x0 + ( thin ? 0 : grow );
+			const y = y0 + ( thin ? 0 : grow );
+			let w = Math.max( 2, w0 - ( thin ? 0 : 2 * grow ) );
+			let hh = Math.max( 2, h0 - ( thin ? 0 : 2 * grow ) - ( words === 'below' && ! thin ? 4 : 0 ) );
+			if ( shape && ! thin ) { // the shape of the photos (Editorial 4:5, Cinema 16:9), in the middle of its place
+				if ( w / hh > shape ) {
+					x += ( w - hh * shape ) / 2;
+					w = hh * shape;
+				} else {
+					hh = w / shape;
+				}
+			}
+			const t = turn ? ' transform="rotate(' + turn + ' ' + ( x + w / 2 ) + ' ' + ( y + hh / 2 ) + ')"' : '';
+			const o = op ? ' opacity="' + op + '"' : '';
+			let g = '';
+			if ( v.shadow && ! thin ) {
+				g += '<rect x="' + ( x - edge + 0.8 ) + '" y="' + ( y - edge + 1.4 ) + '" width="' + ( w + 2 * edge ) + '" height="' + ( hh + 2 * edge ) + '" rx="' + rx + '" fill="#000" fill-opacity="0.18"/>';
+			}
+			if ( edge && ! thin ) {
+				g += '<rect x="' + ( x - edge ) + '" y="' + ( y - edge ) + '" width="' + ( w + 2 * edge ) + '" height="' + ( hh + 2 * edge ) + '" rx="' + rx + '" fill="' + ( v.border_color || '#fff' ) + '"/>';
+			}
+			g += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" rx="' + rx + '" fill="' + tile + '"/>';
+			if ( ! thin && words === 'below' ) {
+				const lw = w * 0.6;
+				g += '<rect x="' + ( v.caption_align === 'center' ? x + ( w - lw ) / 2 : x ) + '" y="' + ( y + hh + edge + 1.6 ) + '" width="' + lw + '" height="1.4" rx="0.7" fill="' + ink + '"/>';
+			} else if ( ! thin && ( words === 'overlay' || words === 'always' ) && h0 > 12 ) {
+				g += '<rect x="' + ( x + 2 ) + '" y="' + ( y + hh - 4 ) + '" width="' + w * 0.5 + '" height="1.4" rx="0.7" fill="#fff"/>';
+			}
+			return '<g' + t + o + '>' + g + '</g>';
+		} ).join( '' );
+		box.style.background = v.bg || '';
+		box.innerHTML = '<svg viewBox="0 0 96 60" aria-hidden="true" focusable="false">' + ( SPIN[ layout ] ? '<g transform="rotate(' + SPIN[ layout ] + ' 48 30)">' + out + '</g>' : out ) + '</svg>';
+		return box;
+	}
+	/** The quick style in use: one just like the gallery, or the one chosen here and changed since. */
+	const lookNow = () => looksNow().find( lookIs ) || null;
+	const lookChanged = () => ( ! lookNow() && S.look && ! S.style && ! inUse() && looksNow().find( ( l ) => l.key === S.look ) ) || null;
+	/** What the closed Styles section says: the style in use, and whether it was changed. */
+	function styleNow() {
+		if ( inUse() ) {
+			return inUse().name;
+		}
+		const l = lookNow();
+		if ( l ) {
+			return l.key === 'simple' ? '' : l.label;
+		}
+		const was = lookChanged();
+		return was ? t( '%s · changed', was.label ) : '';
+	}
+	const FIRST_LOOKS = 6; // two rows; the others open with a button, and the panel remembers it
+	function looksBox() {
+		const looks = looksNow();
+		if ( ! looks.length ) {
+			return null;
+		}
+		const id = 'tsl-s-looks-' + ++uid;
+		const many = looks.length > FIRST_LOOKS + 1;
+		const buttons = looks.map( ( l, i ) => {
+			const b = h( 'button', { type: 'button', class: 'tsl-s-look', 'data-look': l.key, title: l.title || null, onclick: () => useLook( l ) }, lookArt( S.data.layout, l.values, l.art ), h( 'span', { text: l.label } ) );
+			watchers.push( () => {
+				const on = lookIs( l );
+				const changed = ( lookChanged() || {} ).key === l.key;
+				b.setAttribute( 'aria-pressed', String( on ) );
+				b.classList.toggle( 'is-changed', changed ); // where one started from: a dashed border
+				// The one in use is always in view, also among the others while they are closed.
+				b.hidden = many && ! folded.allLooks && i >= FIRST_LOOKS && ! on && ! changed;
+			} );
+			return b;
+		} );
+		const list = h( 'div', { class: 'tsl-s-looks', role: 'group', 'aria-labelledby': id }, buttons );
+		const more = many ? btn( '', { class: 'tsl-s-link tsl-s-looks__more', 'aria-expanded': 'false', onclick: () => {
+			folded.allLooks = ! folded.allLooks;
+			keepFolds();
+			watchers.forEach( ( fn ) => fn() );
+			if ( folded.allLooks ) {
+				( buttons[ FIRST_LOOKS ] || more ).focus();
+			}
+		} } ) : null;
+		if ( more ) {
+			watchers.push( () => {
+				more.textContent = folded.allLooks ? t( 'Fewer styles' ) : t( 'All %d styles', looks.length );
+				more.setAttribute( 'aria-expanded', String( !! folded.allLooks ) );
+			} );
+		}
+		return h( 'div', { class: 'tsl-s-field tsl-s-looks-box' }, h( 'span', { class: 'tsl-s-label', id, text: t( 'Quick styles' ) } ), list, more, h( 'p', { class: 'tsl-s-help', text: t( 'One click sets the whole look; change anything after.' ) } ) );
+	}
+
 	/* My styles: the design of a gallery saved with a name, to use it in others ------------------------ */
 	S.styles = D.styles || [];
 	S.style = ''; // the style in use, when one was chosen here
@@ -2181,6 +2277,7 @@
 	};
 	function applyStyle( s ) {
 		S.style = s.id;
+		keepLook( '' ); // one's own style now: no quick style to start from
 		change( () => {
 			toLayout( s.values.layout || S.data.layout );
 			Object.assign( S.data, clone( s.values ) );
@@ -2190,7 +2287,8 @@
 		speak( s.name );
 	}
 	function newStyle() {
-		const s = { id: 's' + Date.now().toString( 36 ), name: freeName( t( 'My style' ) ), values: styleValues() };
+		const from = lookChanged() || lookNow();
+		const s = { id: 's' + Date.now().toString( 36 ), name: freeName( from && from.key !== 'simple' ? from.label : t( 'My style' ) ), values: styleValues() };
 		S.style = s.id;
 		styleQuery = '';
 		storeStyles( S.styles.concat( s ), () => renameStyle( s.id ) );
@@ -2265,14 +2363,15 @@
 		return h( 'span', { class: 'tsl-s-menu__cover tsl-s-styles__cover' }, drawing( layout, s.values.bg || '#f4f4f5', '#a1a1aa', Math.min( 8, Math.round( ( Number( s.values.radius ) || 0 ) / 3 ) ) ) );
 	}
 	function stylesBox() {
-		const list = h( 'ul', { class: 'tsl-s-styles__list', onscroll: () => acting && Math.abs( list.scrollTop - acting.at ) > 2 && closeActions( true ) } );
+		const mineId = 'tsl-s-mine-' + ++uid;
+		const list = h( 'ul', { class: 'tsl-s-styles__list', onscroll: () => P.acting && Math.abs( list.scrollTop - P.acting.at ) > 2 && closeActions( true ) } );
 		const box = h( 'div', { class: 'tsl-s-styles' } );
 		const rowOf = ( s ) => {
 			const layout = ( options.layout.choices.find( ( o ) => o.value === s.values.layout ) || { label: '' } ).label;
 			const state = h( 'small', { text: layout } );
 			const tick = icon( 'check' );
 			const use = h( 'button', { type: 'button', class: 'tsl-s-styles__use', title: s.name, onclick: () => applyStyle( s ) }, styleCover( s ), h( 'span', { class: 'tsl-s-menu__what' }, h( 'b', { text: s.name } ), state ), tick );
-			const more = iconBtn( t( 'Actions for %s', s.name ), 'more', { class: 'tsl-s-icon tsl-s-icon--sm tsl-s-menu__more', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: () => ( acting && acting.button === more ? closeActions( true ) : menuOf( box, list, more, s.name, [
+			const more = iconBtn( t( 'Actions for %s', s.name ), 'more', { class: 'tsl-s-icon tsl-s-icon--sm tsl-s-menu__more', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: () => ( P.acting && P.acting.button === more ? closeActions( true ) : menuOf( box, list, more, s.name, [
 				[ t( 'Rename' ), 'pencil', () => renameStyle( s.id ) ],
 				! same( s ) && [ t( 'Update with this design' ), 'refresh', () => updateStyle( s ) ],
 				[ t( 'Duplicate' ), 'copy', () => copyStyle( s ) ],
@@ -2317,7 +2416,8 @@
 			label.textContent = s ? t( 'Update %s', s.name ) : '';
 		} );
 		box.append( h( 'div', { class: 'tsl-s-styles__foot' }, update, btn( t( 'Save as a style' ), { class: 'tsl-s-btn tsl-s-styles__new', onclick: newStyle }, 'plus' ) ) );
-		return box;
+		box.setAttribute( 'aria-labelledby', mineId );
+		return h( 'div', { class: 'tsl-s-field tsl-s-mystyles' }, h( 'span', { class: 'tsl-s-label', id: mineId, text: t( 'My styles' ) } ), box );
 	}
 
 	/** CSS of this gallery only, for those who may write it. */
@@ -2337,36 +2437,12 @@
 		} );
 		const box = h( 'details', { class: 'tsl-s-group', 'data-find': 'own_css', open: openGroups.own_css || false }, h( 'summary', {}, h( 'span', { text: t( 'Own CSS' ) } ), icon( 'down' ) ), h( 'div', { class: 'tsl-s-group__in' },
 			h( 'div', { class: 'tsl-s-field' }, h( 'label', { class: 'tsl-s-label', for: id, text: t( 'CSS' ) } ), area, h( 'p', { class: 'tsl-s-help', id: id + '-h', text: t( 'For who knows CSS. It changes this gallery only.' ) } ), warn,
-				h( 'p', { class: 'tsl-s-help', text: t( 'Some names: .tsl-gal__fig is a photo, .tsl-gal__cap a caption, .tsl-gal__heading the title. Rules without a name are for the whole gallery.' ) } ) )
+				h( 'p', { class: 'tsl-s-help', text: t( 'Some names: .tsl-gal__fig a photo, .tsl-gal__cap a caption, .tsl-gal__heading the title.' ) } ) )
 		) );
 		box.addEventListener( 'toggle', () => ( openGroups.own_css = box.open ) );
 		return box;
 	}
 
-	/** A list that folds away (styles, layouts): closed, only its name and the choice in use. The panel remembers it. */
-	const FOLDS = 'taseloGalleryFolds';
-	const folded = ( () => {
-		try {
-			return JSON.parse( localStorage.getItem( FOLDS ) || '{}' ) || {};
-		} catch ( e ) {
-			return {};
-		}
-	} )();
-	function fold( key, title, now, ...body ) {
-		const chosen = h( 'span', { class: 'tsl-s-fold__now' } );
-		const box = h( 'details', { class: 'tsl-s-fold', open: ! folded[ key ] },
-			h( 'summary', {}, h( 'span', { class: 'tsl-s-fold__title', text: title } ), chosen, icon( 'down' ) ),
-			h( 'div', { class: 'tsl-s-fold__in' }, ...body )
-		);
-		box.addEventListener( 'toggle', () => {
-			folded[ key ] = ! box.open;
-			try {
-				localStorage.setItem( FOLDS, JSON.stringify( folded ) );
-			} catch ( e ) {}
-		} );
-		watchers.push( () => ( chosen.textContent = now() ) );
-		return box;
-	}
 	/**
 	 * Options with a value for each screen show one value: the one of the screen chosen at the top
 	 * (Computer, Tablet, Phone), with the screen it is for next to its name.
@@ -2438,7 +2514,7 @@
 		const valueNow = () => ( 'layout' === setNow() ? S.data.layout : ( X.layoutValue ? X.layoutValue( setNow() ) : S.data[ setNow() ] ) || options[ setNow() ].choices[ 0 ].value );
 		const layoutBtn = ( o ) => h( 'button', { type: 'button', 'data-v': o.value, 'data-k': o.key || 'layout', onclick: () => {
 			if ( 'layout' === ( o.key || 'layout' ) ) {
-				change( () => toLayout( o.value ) );
+				change( () => toLayoutLooking( o.value ) );
 			} else {
 				set( o.key, o.value );
 			}
@@ -2529,9 +2605,7 @@
 		);
 		own.addEventListener( 'toggle', () => {
 			folded.options = ! own.open;
-			try {
-				localStorage.setItem( FOLDS, JSON.stringify( folded ) );
-			} catch ( e ) {}
+			keepFolds();
 		} );
 
 		const panels = [];
@@ -2548,8 +2622,9 @@
 		return [
 			// The layout first, small; its options; then My styles, closed until opened (it remembers).
 			fold( 'layout', options.layout.label, () => '', nowBox, layouts ),
+			// Styles right after: a ready one, changed, saved as one's own; the way goes down the same section.
+			fold( 'styles', t( 'Styles' ), styleNow, looksBox(), stylesBox() ),
 			own,
-			( 'style' in folded || ( folded.style = true ), fold( 'style', t( 'My styles' ), () => ( inUse() ? inUse().name : '' ), stylesBox() ) ),
 			h( 'div', { class: 'tsl-s-groups' }, panels.map( ( p ) => group( p.title, p.list, openGroups[ p.title ] || false ) ), D.canCss ? cssBox() : null ),
 		];
 	}
@@ -2804,18 +2879,30 @@
 	function tagChips( key ) {
 		const W = groupWords();
 		// A new group from here: the wall shows the groups, and this item is in the new one.
-		const fresh = btn( W.new, { class: 'tsl-s-pill tsl-s-pill--new', onclick: () => {
+		const fresh = btn( W.new, { class: 'tsl-s-cats__new', onclick: () => {
 			setGroups( true );
 			if ( ! S.wall ) {
 				setWall( true );
 			}
 			groupMove( [ key ], '', '+' );
 		} }, 'plus' );
-		return h( 'div', { class: 'tsl-s-field' }, h( 'span', { class: 'tsl-s-label', text: W.many } ), h( 'div', { class: 'tsl-s-mine', role: 'group', 'aria-label': W.many }, S.data.categories.map( ( c ) => {
-			const b = h( 'button', { type: 'button', class: 'tsl-s-pill', text: c.name, onclick: () => tag( key, c.id, ! tagsOf( key ).includes( c.id ) ) } );
-			watchers.push( () => b.setAttribute( 'aria-pressed', String( tagsOf( key ).includes( c.id ) ) ) );
-			return b;
-		} ), fresh ) );
+		// One row each, ticked when this item is in it, with how many items it has: clear without colour, and long lists scroll.
+		const rows = S.data.categories.map( ( c ) => {
+			const box = h( 'input', { type: 'checkbox', 'aria-label': c.name, onchange: ( e ) => tag( key, c.id, e.target.checked ) } );
+			const many = h( 'span', { class: 'tsl-s-cats__n', 'aria-hidden': 'true' } );
+			watchers.push( () => {
+				box.checked = tagsOf( key ).includes( c.id );
+				const keys = itemKeys();
+				many.textContent = String( keys.filter( ( k ) => tagsOf( k ).includes( c.id ) ).length );
+			} );
+			return [ plain( c.name ), h( 'li', {}, h( 'label', {}, box, h( 'span', { class: 'tsl-s-cats__name', text: c.name } ), many ) ) ];
+		} );
+		const list = h( 'ul', { class: 'tsl-s-cats', role: 'group', 'aria-label': W.many }, rows.map( ( r ) => r[ 1 ] ) );
+		const find = rows.length > 10 ? finder( t( 'Find a category' ), ( text ) => {
+			const words = wordsOf( text );
+			rows.forEach( ( [ name, li ] ) => ( li.hidden = ! hasWords( name, words ) ) );
+		} ) : null;
+		return h( 'div', { class: 'tsl-s-field' }, h( 'span', { class: 'tsl-s-label', text: W.many } ), find, rows.length ? list : null, fresh );
 	}
 	function categoriesBox() {
 		const list = S.data.categories;
@@ -4758,8 +4845,8 @@
 		const fromComputer = () => files.click();
 		const fromFolder = () => folderIn.click();
 		// One button to add, with where it comes from.
-		const addBtn = btn( h( 'span', { text: t( 'Add' ) } ), { class: 'tsl-s-btn tsl-s-btn--main tsl-s-wall__add', 'data-tool': 'wall-add', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: () => ( acting && acting.button === addBtn ? closeActions( true ) : menuOf( wall, wall, addBtn, t( 'Add' ), [
-			[ t( 'Your photos' ), 'photos', yours ],
+		const addBtn = btn( h( 'span', { text: t( 'Add' ) } ), { class: 'tsl-s-btn tsl-s-btn--main tsl-s-wall__add', 'data-tool': 'wall-add', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: () => ( P.acting && P.acting.button === addBtn ? closeActions( true ) : menuOf( wall, wall, addBtn, t( 'Add' ), [
+			( D.hasPhotos || ! isEmpty() ) && [ t( 'Your photos' ), 'photos', yours ], // the photos of this gallery are among them
 			D.canUpload && [ t( 'Upload from your computer' ), 'plus', fromComputer ],
 			D.canUpload && 'webkitdirectory' in folderIn && [ t( 'Upload a folder' ), 'folder', fromFolder ],
 			[ t( 'From the media library' ), 'folder', fromLibrary ],
@@ -4815,11 +4902,12 @@
 			h( 'p', { text: D.canUpload ? t( 'Drop them here, or choose where they come from.' ) : t( 'Choose them from the media library.' ) } ),
 			h( 'div', { class: 'tsl-s-wall__startbtns' },
 				D.canUpload ? btn( t( 'Upload from your computer' ), { class: 'tsl-s-btn tsl-s-btn--main', 'data-tool': 'wall-upload', onclick: fromComputer }, 'plus' ) : null,
-				btn( t( 'Your photos' ), { 'data-tool': 'wall-yours', onclick: yours }, 'photos' )
+				// On a new site Your photos would open empty: the media library is the other way in.
+				D.hasPhotos ? btn( t( 'Your photos' ), { 'data-tool': 'wall-yours', onclick: yours }, 'photos' ) : btn( t( 'From the media library' ), { 'data-tool': 'wall-library', onclick: fromLibrary }, 'photos' )
 			),
 			h( 'div', { class: 'tsl-s-wall__more' },
 				D.canUpload && 'webkitdirectory' in folderIn ? btn( t( 'Upload a folder' ), { class: 'tsl-s-link', 'data-tool': 'wall-folder', onclick: fromFolder }, 'folder' ) : null,
-				btn( t( 'From the media library' ), { class: 'tsl-s-link', 'data-tool': 'wall-library', onclick: fromLibrary }, 'photos' ),
+				D.hasPhotos ? btn( t( 'From the media library' ), { class: 'tsl-s-link', 'data-tool': 'wall-library', onclick: fromLibrary }, 'photos' ) : null,
 				...( X.adds ? X.adds() : [] ).map( ( [ label, icon2, act ] ) => btn( label, { class: 'tsl-s-link', onclick: act }, icon2 ) ),
 				btn( t( 'Video link' ), { class: 'tsl-s-link', onclick: askLink }, 'video' ),
 				btn( t( 'A text' ), { class: 'tsl-s-link', onclick: addText }, 'text' ),
@@ -5294,7 +5382,7 @@
 		const b = pick( [ 'lightbox_share' ] );
 		const c = pick( moves );
 		const d = pick( videos );
-		const e = pick( [ 'protect' ] ); // for the page too: its own group, seen with the lightbox off
+		const e = pick( [ 'protect', 'watermark' ] ); // for the page too: its own group, seen with the lightbox off
 		const rest = all.filter( ( x ) => ! placed.has( x.key ) );
 		return [ h( 'div', { class: 'tsl-s-plain' },
 			all.filter( ( x ) => x.key === 'lightbox' ).map( control ),
@@ -5417,7 +5505,7 @@
 			h( 'h3', { text: t( 'Password' ) } ),
 			h( 'div', { class: 'tsl-s-field' },
 				pass,
-				h( 'p', { class: 'tsl-s-help', id: passId + '-h', text: ( S.data.kind === 'album' ? t( 'Visitors write it to see the galleries of this album.' ) : t( 'Visitors write it to see the photos.' ) ) + ' ' + t( 'Empty: everyone sees them. You always see them, because you can change the gallery. It is not in the sitemaps.' ) } )
+				h( 'p', { class: 'tsl-s-help', id: passId + '-h', text: ( S.data.kind === 'album' ? t( 'Visitors write it to see the galleries of this album.' ) : t( 'Visitors write it to see the photos.' ) ) + ' ' + t( 'Empty: everyone sees them; you always do. Never in the sitemaps.' ) } )
 			)
 		);
 		const inPages = [
@@ -5804,7 +5892,7 @@
 	function helpBox() {
 		return h( 'div', { class: 'tsl-s-plain tsl-s-helpbox' },
 			h( 'h3', { text: t( 'Help' ) } ),
-			h( 'p', { class: 'tsl-s-help' }, h( 'a', { href: 'https://taselo.com/docs/gallery', target: '_blank', rel: 'noopener', text: t( 'Read the guide' ) } ) ),
+			h( 'a', { class: 'tsl-s-link', href: 'https://taselo.com/docs/gallery', target: '_blank', rel: 'noopener', text: t( 'Read the guide' ) } ),
 			stepsOn || S.data.kind === 'album' ? null : btn( t( 'Show the first steps' ), { class: 'tsl-s-link', onclick: () => {
 				stepsKept.off = false;
 				keepSteps();
@@ -6000,10 +6088,6 @@
 		}
 	} )();
 
-	function height() {
-		root.style.setProperty( '--top', Math.round( root.getBoundingClientRect().top + window.scrollY ) + 'px' );
-	}
-
 	/* The page of the galleries ------------------------------------------------------------------------
 	   Cards: an album is a folder. A card is dragged among the others, or onto an album to go inside. */
 	let folder = HOME ? params.get( 'album' ) || '' : '';
@@ -6162,7 +6246,7 @@
 		const pictures = album && ! g.own ? itemsOf( g ).map( ( x ) => ( X.askEntry && ( g.entries[ x.id ] || {} ).thumb ) || x.picture ).filter( Boolean ).slice( 0, 4 ) : [ own.thumb || g.picture ].filter( Boolean );
 		const places = flat && ! album ? albumsOf( g.id ) : [];
 		const li = h( 'li', { 'aria-setsize': all.length, 'aria-posinset': i + 1, class: 'tsl-s-tile' + ( places.length ? ' has-place' : '' ) + ( album ? ' is-album' : '' ) + ( picked && picked.has( g.id ) ? ' is-picked' : '' ), 'data-id': g.id } );
-		const more = iconBtn( t( 'Actions for %s', name ), 'more', { class: 'tsl-s-icon tsl-s-icon--sm tsl-s-menu__more', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'data-tool': 'more-' + g.id, onclick: () => ( acting && acting.button === more ? closeActions( true ) : menuOf( li, home, more, name, [
+		const more = iconBtn( t( 'Actions for %s', name ), 'more', { class: 'tsl-s-icon tsl-s-icon--sm tsl-s-menu__more', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'data-tool': 'more-' + g.id, onclick: () => ( P.acting && P.acting.button === more ? closeActions( true ) : menuOf( li, home, more, name, [
 			[ t( 'Open' ), 'open', () => openCard( g ) ],
 			a && X.askEntry && [ t( 'Name and cover in this album' ), 'pencil', () => X.askEntry( g, own, ( e ) => arrange( { entries: { [ a.id ]: { [ g.id ]: e } } } ) ) ],
 			album && X.album && [ t( 'Design of the album' ), 'style', () => go( g.id ) ],
@@ -6280,7 +6364,7 @@
 			back.focus();
 		}
 	}
-	const kinds = h( 'div', { class: 'tsl-s-seg', role: 'group', 'aria-label': t( 'What to show' ) }, KINDS.map( ( [ key, label ] ) => h( 'button', { type: 'button', 'data-kind': key, text: t( label ), onclick: () => look( { kind: key } ) } ) ) );
+	const kinds = h( 'div', { class: 'tsl-s-seg tsl-s-kinds', role: 'group', 'aria-label': t( 'What to show' ) }, KINDS.map( ( [ key, label ] ) => h( 'button', { type: 'button', 'data-kind': key, text: t( label ), onclick: () => look( { kind: key } ) } ) ) );
 	const orders = h( 'select', { class: 'tsl-s-input', 'aria-label': t( 'Order' ), onchange: ( e ) => look( { order: e.target.value } ) }, ORDERS.map( ( [ value, label ] ) => h( 'option', { value, text: t( label ) } ) ) );
 	const findNote = h( 'p', { class: 'tsl-s-help' } );
 	const looks = h( 'div', { class: 'tsl-s-seg tsl-s-sizes', role: 'group', 'aria-label': t( 'How to see them' ) }, LOOKS.map( ( [ key, n, words ] ) => h( 'button', { type: 'button', 'data-look': key, title: t( words ), 'aria-label': t( words ), onclick: () => look( { look: key } ) }, n ? squaresIcon( n ) : icon( 'list' ) ) ) );
@@ -6579,11 +6663,9 @@
 		home.append( findBar, h( 'div', { class: 'tsl-s-home__in' } ) );
 		root.classList.add( 'is-home' );
 		root.replaceChildren( homeBar, home, toasts );
-		document.body.classList.add( 'tsl-has-editor' );
 		drawExpanded();
 		drawHome();
 		height();
-		window.addEventListener( 'resize', height );
 		window.addEventListener( 'popstate', () => openFolder( new URLSearchParams( location.search ).get( 'album' ) || '', true ) );
 		earlier();
 		// From the Settings and New gallery buttons of Taselo Hub.
@@ -6611,7 +6693,7 @@
 		const slash = e.key === '/' && ! ( e.metaKey || e.ctrlKey || e.altKey );
 		const k = ( e.metaKey || e.ctrlKey ) && ! ( e.altKey || e.shiftKey ) && e.key.toLowerCase() === 'k' && ! window.wp.coreCommands;
 		const busy = e.target.closest && e.target.closest( 'input:not([type="checkbox"], [type="range"], [type="color"]), textarea, select, [contenteditable]:not([contenteditable="false"])' );
-		if ( e.defaultPrevented || ! ( slash || k ) || busy || acting || ( HOME && findBar.hidden ) || document.body.classList.contains( 'modal-open' ) || document.querySelector( 'dialog[open]' ) ) {
+		if ( e.defaultPrevented || ! ( slash || k ) || busy || P.acting || ( HOME && findBar.hidden ) || document.body.classList.contains( 'modal-open' ) || document.querySelector( 'dialog[open]' ) ) {
 			return;
 		}
 		e.preventDefault();
@@ -6643,7 +6725,7 @@
 	// What changes is always asked for anew.
 	Object.defineProperties( kit, {
 		watchers: { get: () => watchers },
-		acting: { get: () => acting },
+		acting: { get: () => P.acting },
 		others: { get: () => D.others },
 		opening: { get: () => opening, set: ( on ) => ( opening = on ) },
 		working: { get: () => covering, set: ( n ) => ( covering = n ) },
@@ -6675,9 +6757,7 @@
 		S.tab = 'items';
 	}
 	root.replaceChildren( header, h( 'div', { class: 'tsl-s-body' }, stage, rail ), drop, toasts );
-	document.body.classList.add( 'tsl-has-editor' );
 	height();
-	window.addEventListener( 'resize', height );
 	status( 'saved' );
 	device( 'computer' );
 	refresh( true );

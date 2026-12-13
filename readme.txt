@@ -4,7 +4,7 @@ Tags: photo gallery, image gallery, masonry gallery, justified gallery, bento gr
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Photo gallery with no gaps: masonry, justified, bento, grid and carousel layouts
 
 == Description ==
 
-Taselo Gallery turns your photos into a fast, responsive, good-looking gallery in a few clicks: for a photographer's portfolio, shops, restaurants, artists, studios and anyone with photos to show. Choose images from your media library, pick one of nine layouts, and add the gallery anywhere with the "Taselo Gallery" block, Elementor, Divi, Bricks or a shortcode. Every row is always full, whatever the number of photos, on every screen.
+Taselo Gallery turns your photos into a fast, responsive, good-looking gallery in a few clicks: for a photographer's portfolio, shops, restaurants, artists, studios and anyone with photos to show. Choose images from your media library, pick one of nine layouts, and add the gallery anywhere with the "Taselo Gallery" block, Elementor or a shortcode. Every row is always full, whatever the number of photos, on every screen.
 
 https://www.youtube.com/watch?v=FSyBG_R4BRg
 
@@ -22,7 +22,7 @@ https://www.youtube.com/watch?v=FSyBG_R4BRg
 
 * **No gaps** – whatever the number of photos, every row and column is filled to the edge. The layout is plain CSS, so nothing moves while the page loads.
 * **A panel you understand at once** – the real gallery on one side, clear choices on the other. Everything saves itself in a draft, everything can be undone, and your site changes when you choose Publish. See it as on a computer, a tablet or a phone, and drag the photos right in the preview.
-* **Nine layouts** – grid, bento grid, masonry, justified rows (a tiled mosaic of whole photos), showcase, wide first, curtains, carousel, which can move by itself, and book, with pages that turn.
+* **Nine layouts** – grid, bento grid, masonry, justified rows (a tiled mosaic of whole photos), showcase, wide first, curtains, carousel, which can move by itself or be a slideshow of one photo at a time, and book, with pages that turn.
 * **Focus point** – mark the face or the dish in a photo once (the panel calls it the important point), and that part stays visible whenever the photo is cropped.
 * **A size for each photo** – drag a corner or a side of a photo in the preview, up to 3 columns wide and 3 rows high in Grid and Bento (2 wide in Masonry): the others slide to fill the space, with no gaps on any screen.
 * **Lightbox** – zoom by button, double click or pinch, thumbnails, slideshow with pause, swipe and keyboard. Photos and videos grow from the page into the lightbox and photos go back to their place, or open in another way you choose. Every photo has its own link, on a phone a button opens the share menu, on a computer it copies the link or opens a social sharing menu with the services you choose, a download button can save the photo, and the Back button closes the lightbox.
@@ -50,6 +50,7 @@ Photos that are already in the media library stay where they are: nothing is cop
 * **Title** – an optional title above the photos.
 * **Texts between the photos** – a tile with a title, a text and a button. It grows with its text and is never cut.
 * **My styles** – save the design of a gallery with a name, and give it to your other galleries in one click.
+* **Watermark** – your name or logo on the photos. The originals stay as they are.
 * **Your own CSS** – for one gallery only, if you know it.
 
 = Photos and videos =
@@ -77,7 +78,6 @@ Photos that are already in the media library stay where they are: nothing is cop
 
 * **In the block editor (Gutenberg) too** – choose or upload photos without leaving the page, and turn any WordPress gallery into a Taselo one.
 * **In Elementor too** – a widget of its own, with the same options (Content and Style, as Elementor has them), a button to choose the photos and another to open the panel. A Basic Gallery, Image Carousel or Gallery widget of Elementor becomes a Taselo Gallery with one button, in the same place, with the same photos.
-* **In Divi and Bricks too** – a Divi module and a Bricks element of their own: choose a gallery, and every option of the block is there, in Content and Design (Style in Bricks). Each one follows the gallery until you change it for that page.
 * **Sites in more than one language** – with WPML or Polylang, the words of each gallery (title, texts between the photos, captions of videos, categories, names in an album, links) are translated where those plugins translate words, and every page shows them in its language. The photos take their alt text and caption from their translation in the media library.
 * **AI assistants** – Claude, ChatGPT or Cursor can make, fill and change your galleries when you ask in words: Taselo Gallery adds what it can do to the abilities of WordPress (6.9 or later), shown by the one connector of your site, such as the MCP Adapter plugin. Every change goes in the draft; nothing is deleted for good.
 
@@ -124,7 +124,7 @@ The share menu of the lightbox, if you switch it on, has plain links to WhatsApp
 
 1. Install and activate Taselo Gallery.
 2. Go to **Taselo → Gallery** and add your photos. You can also drop them on the panel.
-3. Open **Use it**, the last tab of the panel, and create a page with the gallery. You can also add the **Taselo Gallery** block, Elementor widget, Divi module or Bricks element to any page, or use the shortcode `[taselo_gallery]`.
+3. Open **Use it**, the last tab of the panel, and create a page with the gallery. You can also add the **Taselo Gallery** block or Elementor widget to any page, or use the shortcode `[taselo_gallery]`.
 
 == Frequently Asked Questions ==
 
@@ -140,9 +140,9 @@ Yes. Everything on this page is in the free plugin, with no limits on galleries 
 
 Yes. Columns, spaces and row heights have their own values for computer, tablet and phone, and the lightbox works with swipes and pinch to zoom. The panel shows the gallery as each screen will.
 
-= Does it work with Elementor, Divi or Bricks? =
+= Does it work with Elementor or another page builder? =
 
-Yes: a widget for Elementor, a module for Divi and an element for Bricks, each with every option of the block. Any other builder can use the shortcode, copied from the **Use it** tab.
+Yes: a widget for Elementor, with every option of the block. Any other builder can use the shortcode, copied from the **Use it** tab.
 
 = Will it work with my theme? =
 
@@ -232,6 +232,25 @@ Administrators and editors.
 
 == Changelog ==
 
+= 1.2.1 =
+* No more Divi module and Bricks element. In those builders, use the shortcode, copied from Use it.
+* With Taselo Tables: a gallery in a cell of a table, from Insert in the table's panel. The first photo and how many more; a click opens them all in the lightbox, and in Cards they slide.
+* Your colours: a quick style in every layout with the colours of your site, chosen once in Settings for galleries and tables alike; until then those of your theme.
+* With Taselo Tables: the pictures in the cells of a table open in the lightbox of the galleries, all the pictures of the table together.
+* A PDF as a book: a PDF saved as spreads, two pages of a magazine side by side, becomes a book of single pages, its links and words cut at the fold. The cover and the back stay as they are. When a PDF has wide pages, Cut the pages side by side in two, in the window of the PDF, says whether they are cut: on by itself for a magazine, off for slides.
+* Book: Reading, in its settings, turns the pages from right to left, for a book in Arabic, Hebrew or Persian or a manga, or from left to right on a site written from right to left. On a site in Arabic or Hebrew the book now reads from right to left by itself: before, its arrows went one way and its pages the other.
+* A PDF as a book: a page of small print, such as a price list, is kept larger (up to 4000 pixels), so that its words are sharp when the lightbox zooms in. Pages of photos or large words stay as light as before, and the book itself loads a smaller copy. A book made before stays as it is: add its PDF again to have it.
+* Book: in a narrow column the book is as tall as its pages, with no empty band above and below them.
+* Bento: with two columns the large photo is wide instead of a square as wide as the gallery.
+* Width, in Colours and frame: Automatic narrows a gallery of a few photos so it fits the screen, as before; Whole width never narrows it; Custom keeps the width you choose. Height, beside it: Automatic keeps a gallery of a few photos no taller than the screen, No limit lets it be as tall as its photos, Custom chooses the largest height. In the panel, the preview is as wide as the gallery, with no empty page beside it.
+* Rounded corners start at 0: a new gallery has square corners. Galleries made before keep theirs.
+* The categories of an item, in Items, are a list to tick, with how many items each has; with more than ten, a field finds them.
+* Watermark: a text or a logo of your own, set once in Settings and turned on gallery by gallery. The site shows copies of the photos with the mark, made when you publish: in the gallery, the lightbox, the download and the sitemaps. Nine places or all over the photo, with its size and opacity. The originals never change.
+* Quick styles, right under the layout in one Styles section with My styles: 15 looks drawn small, six in view and the others a click away, from Simple, Framed and Museum to Dark, Cinema, Noir, Vintage, Nordic and Pop. One click sets colours, space, frames, captions, photo colour and effects with the settings that are there, and any of them can be changed after. A style stays when you change layout, if the new one offers it. A style you changed says so, and saving it as your own starts from its name. Colours in those of Taselo.
+* Carousel: a Slideshow quick style, one photo at a time that moves by itself. The other styles keep the number of photos and the moving as they are, so a slideshow can be Dark or Vintage too.
+* The lightbox, opened with a tap or a click, no longer draws a ring around its close button; the keyboard still shows it.
+* In the list of galleries on a phone, the choices of what to show stay on one line each, and the name of a page no longer goes under the menu of its card. The password and some help in the panel are shorter and closer to their fields.
+
 = 1.2.0 =
 * A PDF as a book: Add a PDF, in Items, turns the pages of a catalogue or a brochure into a book with pages that turn, up to 200 pages. Several PDFs in a gallery are read one after the other. Visitors see all the pages, fill the screen, enlarge a page, send the link to a page, and download the PDF if you allow it. Search engines read the words of the pages. PDFs with a password work too.
 * New layout, Book: your photos as the pages of a book, that turn with a click, a drag or a swipe.
@@ -282,3 +301,8 @@ Administrators and editors.
 
 = 1.0.0 =
 * First public release.
+
+== Upgrade Notice ==
+
+= 1.2.1 =
+The Divi module and the Bricks element are gone: in those builders, use the shortcode, copied from Use it. New: a watermark, quick styles and the colours of your site.

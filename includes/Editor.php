@@ -81,8 +81,12 @@ final class Editor {
 			'everywhere' => Everywhere::on(),
 			'lightbox'     => Everywhere::values( $this->plugin ),
 			'side'       => self::side(),
+			'who'        => Plugin::who(),
 			'leave'      => Leave::asked(),
+			'watermark'  => Watermark::settings() + array( 'image_url' => (string) wp_get_attachment_image_url( Watermark::settings()['image'], 'full' ) ),
 			'galleries'  => count( array_filter( array_keys( $store->collections() ), static fn( $id ): bool => ! $store->is_blank( (string) $id ) ) ),
+			'colours'    => Framework\Hub::colours_now(), // the colours of the site, for every Taselo plugin
+			'yours'      => self::yours(),
 		) );
 	}
 
@@ -94,8 +98,17 @@ final class Editor {
 		if ( isset( $body['lightbox'] ) && is_array( $body['lightbox'] ) ) {
 			Everywhere::set_values( $this->plugin, $body['lightbox'] );
 		}
+		if ( isset( $body['watermark'] ) && is_array( $body['watermark'] ) ) {
+			Watermark::save( $body['watermark'] );
+		}
+		if ( isset( $body['who'] ) && in_array( $body['who'], Plugin::WHO_CAN, true ) ) {
+			'edit_pages' === $body['who'] ? delete_option( Plugin::WHO ) : update_option( Plugin::WHO, $body['who'], false );
+		}
 		if ( isset( $body['leave'] ) ) {
 			Leave::set( ! empty( $body['leave'] ) );
+		}
+		if ( isset( $body['colours'] ) && is_array( $body['colours'] ) ) {
+			Framework\Hub::set_colours( $body['colours'] );
 		}
 		if ( isset( $body['side'] ) ) {
 			3840 === absint( $body['side'] ) ? update_option( self::SIDE, 3840, false ) : delete_option( self::SIDE );
@@ -815,7 +828,6 @@ final class Editor {
 						__( 'Drafts, undo and trash', 'taselo-gallery' ),
 						__( 'WordPress galleries, and those of other gallery plugins, become Taselo galleries', 'taselo-gallery' ),
 						__( 'Elementor galleries become Taselo galleries with one click', 'taselo-gallery' ),
-						__( 'A module for Divi and an element for Bricks', 'taselo-gallery' ),
 						__( 'Sites in more than one language, with WPML or Polylang', 'taselo-gallery' ),
 						__( 'AI assistants such as Claude can make and change your galleries', 'taselo-gallery' ),
 					),
@@ -1070,6 +1082,8 @@ final class Editor {
 		$panel  = array(
 			'import'     => $import,
 			'settings'   => $this->site_settings(),
+			'mark'       => Watermark::settings()['on'],
+			'hasPhotos'  => (bool) Yours::all(), // Your photos has something to show: else the panel offers the media library
 			'collection' => $collection,
 			'name'       => $store->name( $collection ),
 			'data'       => array_merge(
@@ -1090,6 +1104,7 @@ final class Editor {
 			'home'       => ! isset( $_GET['collection'] ) && ( count( $galleries ) > 1 || ! $galleries[0]['blank'] || $this->trashed() || $import || isset( $_GET['settings'] ) ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation only.
 			'options'    => Framework\Options::for_editor( $this->plugin->options(), array() ),
 			'families'   => Plugin::families(), // the layouts in their groups (layout.php: family, order)
+			'yours'      => self::yours(), // the colours of the site, chosen in Settings, as a quick style
 			'kinds'      => (object) Plugin::kinds(), // how each is placed, and what it is
 			'styleKeys'  => $this->plugin->style_keys(),
 			'layoutKeys' => Plugin::layout_keys(),
@@ -1165,6 +1180,13 @@ final class Editor {
 	/** @return array<string, string> */
 	private function texts(): array {
 		return array(
+			'Who can make galleries' => __( 'Who can make galleries', 'taselo-gallery' ),
+			'Administrators' => __( 'Administrators', 'taselo-gallery' ),
+			'Only who looks after the site.' => __( 'Only who looks after the site.', 'taselo-gallery' ),
+			'Editors and administrators' => __( 'Editors and administrators', 'taselo-gallery' ),
+			'Who can change every page of the site.' => __( 'Who can change every page of the site.', 'taselo-gallery' ),
+			'Authors too' => __( 'Authors too', 'taselo-gallery' ),
+			'Who writes and publishes posts. They see and change every gallery.' => __( 'Who writes and publishes posts. They see and change every gallery.', 'taselo-gallery' ),
 			'Write the link of a YouTube, Vimeo, Dailymotion or TikTok video, or of a video or audio file.' => __( 'Write the link of a YouTube, Vimeo, Dailymotion or TikTok video, or of a video or audio file.', 'taselo-gallery' ),
 			'Published'                    => __( 'Published', 'taselo-gallery' ),
 			'Draft saved'                  => __( 'Draft saved', 'taselo-gallery' ),
@@ -1173,7 +1195,7 @@ final class Editor {
 			'Password'                     => __( 'Password', 'taselo-gallery' ),
 			'Visitors write it to see the photos.' => __( 'Visitors write it to see the photos.', 'taselo-gallery' ),
 			'Visitors write it to see the galleries of this album.' => __( 'Visitors write it to see the galleries of this album.', 'taselo-gallery' ),
-			'Empty: everyone sees them. You always see them, because you can change the gallery. It is not in the sitemaps.' => __( 'Empty: everyone sees them. You always see them, because you can change the gallery. It is not in the sitemaps.', 'taselo-gallery' ),
+			'Empty: everyone sees them; you always do. Never in the sitemaps.' => __( 'Empty: everyone sees them; you always do. Never in the sitemaps.', 'taselo-gallery' ),
 			'Off: your site changes only when you choose Publish.' => __( 'Off: your site changes only when you choose Publish.', 'taselo-gallery' ),
 			'Back to the published version' => __( 'Back to the published version', 'taselo-gallery' ),
 			'The changes since the last Publish will be lost.' => __( 'The changes since the last Publish will be lost.', 'taselo-gallery' ),
@@ -1235,7 +1257,7 @@ final class Editor {
 			'The file does not change.'    => __( 'The file does not change.', 'taselo-gallery' ),
 			'Own CSS'                      => __( 'Own CSS', 'taselo-gallery' ),
 			'For who knows CSS. It changes this gallery only.' => __( 'For who knows CSS. It changes this gallery only.', 'taselo-gallery' ),
-			'Some names: .tsl-gal__fig is a photo, .tsl-gal__cap a caption, .tsl-gal__heading the title. Rules without a name are for the whole gallery.' => __( 'Some names: .tsl-gal__fig is a photo, .tsl-gal__cap a caption, .tsl-gal__heading the title. Rules without a name are for the whole gallery.', 'taselo-gallery' ),
+			'Some names: .tsl-gal__fig a photo, .tsl-gal__cap a caption, .tsl-gal__heading the title.' => __( 'Some names: .tsl-gal__fig a photo, .tsl-gal__cap a caption, .tsl-gal__heading the title.', 'taselo-gallery' ),
 			'Open and closed curly brackets are not the same number.' => __( 'Open and closed curly brackets are not the same number.', 'taselo-gallery' ),
 			'Video link' => __( 'Video link', 'taselo-gallery' ),
 			'Add'                          => __( 'Add', 'taselo-gallery' ),
@@ -1303,6 +1325,7 @@ final class Editor {
 			'Close'                        => __( 'Close', 'taselo-gallery' ),
 			'New gallery'                  => __( 'New gallery', 'taselo-gallery' ),
 			'Search galleries'             => __( 'Search galleries', 'taselo-gallery' ),
+			'Search'                       => __( 'Search', 'taselo-gallery' ),
 			/* translators: %s: name of a gallery. */
 			'Actions for %s'               => __( 'Actions for %s', 'taselo-gallery' ),
 			/* translators: %s: name of a gallery. */
@@ -1312,6 +1335,7 @@ final class Editor {
 			/* translators: %s: name of a gallery. */
 			'%s is back.'                  => __( '%s is back.', 'taselo-gallery' ),
 			'It did not work. Try again.'  => __( 'It did not work. Try again.', 'taselo-gallery' ),
+			'Not saved yet. Check the connection and try again.' => __( 'Not saved yet. Check the connection and try again.', 'taselo-gallery' ),
 			'Delete for good'              => __( 'Delete for good', 'taselo-gallery' ),
 			'Select'                       => __( 'Select', 'taselo-gallery' ),
 			'Select all'                   => __( 'Select all', 'taselo-gallery' ),
@@ -1343,6 +1367,13 @@ final class Editor {
 			'Add to a category'            => __( 'Add to a category', 'taselo-gallery' ),
 			'Address'                      => __( 'Address', 'taselo-gallery' ),
 			'Saved'                        => __( 'Saved', 'taselo-gallery' ),
+			'Colours of your site'         => __( 'Colours of your site', 'taselo-gallery' ),
+			'For every Taselo plugin: galleries and tables offer them as a quick style, Your colours.' => __( 'For every Taselo plugin: galleries and tables offer them as a quick style, Your colours.', 'taselo-gallery' ),
+			'Now they are those of your theme.' => __( 'Now they are those of your theme.', 'taselo-gallery' ),
+			'Use those of the theme'       => __( 'Use those of the theme', 'taselo-gallery' ),
+			'A background of their own'    => __( 'A background of their own', 'taselo-gallery' ),
+			'Main colour'                  => __( 'Main colour', 'taselo-gallery' ),
+			'Price'                        => __( 'Price', 'taselo-gallery' ),
 			'Saving…'                      => __( 'Saving…', 'taselo-gallery' ),
 			'Not saved'                    => __( 'Not saved', 'taselo-gallery' ),
 			'Try again'                    => __( 'Try again', 'taselo-gallery' ),
@@ -1379,6 +1410,7 @@ final class Editor {
 			'Link and button' => __( 'Link and button', 'taselo-gallery' ),
 			'Look' => __( 'Look', 'taselo-gallery' ),
 			'Sharing' => __( 'Sharing', 'taselo-gallery' ),
+			'Protection' => __( 'Protection', 'taselo-gallery' ),
 			'Other gallery plugins have galleries on this site.' => __( 'Other gallery plugins have galleries on this site.', 'taselo-gallery' ),
 			/* translators: %s: name of another gallery plugin */
 			'%s has galleries on this site.' => __( '%s has galleries on this site.', 'taselo-gallery' ),
@@ -1716,6 +1748,44 @@ final class Editor {
 			/* translators: %s: name of another setting */
 			'Depends on: %s' => __( 'Depends on: %s', 'taselo-gallery' ),
 			'Find a setting' => __( 'Find a setting', 'taselo-gallery' ),
+			'Find a category' => __( 'Find a category', 'taselo-gallery' ),
+			'Quick styles' => __( 'Quick styles', 'taselo-gallery' ),
+			'Set for the site.' => __( 'Set for the site.', 'taselo-gallery' ),
+			'Not set yet.' => __( 'Not set yet.', 'taselo-gallery' ),
+			'Not set yet: an administrator sets it in Settings.' => __( 'Not set yet: an administrator sets it in Settings.', 'taselo-gallery' ),
+			'Change the watermark' => __( 'Change the watermark', 'taselo-gallery' ),
+			'Set the watermark' => __( 'Set the watermark', 'taselo-gallery' ),
+			'Adding the watermark' => __( 'Adding the watermark', 'taselo-gallery' ),
+			/* translators: %d: how many photos. */
+			'The server could not put the watermark on %d photos: they show without it.' => __( 'The server could not put the watermark on %d photos: they show without it.', 'taselo-gallery' ),
+			'How the watermark looks on a photo' => __( 'How the watermark looks on a photo', 'taselo-gallery' ),
+			'Text' => __( 'Text', 'taselo-gallery' ),
+			'Logo' => __( 'Logo', 'taselo-gallery' ),
+			'Text of the mark' => __( 'Text of the mark', 'taselo-gallery' ),
+			'Colour' => __( 'Colour', 'taselo-gallery' ),
+			'No logo yet' => __( 'No logo yet', 'taselo-gallery' ),
+			'Choose a logo' => __( 'Choose a logo', 'taselo-gallery' ),
+			'A PNG with a transparent background looks best.' => __( 'A PNG with a transparent background looks best.', 'taselo-gallery' ),
+			'Where' => __( 'Where', 'taselo-gallery' ),
+			'A tile cut to a shape can hide a corner: the middle and All over always show.' => __( 'A tile cut to a shape can hide a corner: the middle and All over always show.', 'taselo-gallery' ),
+			'All over the photo' => __( 'All over the photo', 'taselo-gallery' ),
+			'Harder to cut away.' => __( 'Harder to cut away.', 'taselo-gallery' ),
+			'Size of the mark' => __( 'Size of the mark', 'taselo-gallery' ),
+			'Opacity' => __( 'Opacity', 'taselo-gallery' ),
+			'Watermark' => __( 'Watermark', 'taselo-gallery' ),
+			'Your mark on the photos of the galleries where you turn it on: Lightbox, Protection. The files in your media library do not change.' => __( 'Your mark on the photos of the galleries where you turn it on: Lightbox, Protection. The files in your media library do not change.', 'taselo-gallery' ),
+			'Choose a logo for the watermark.' => __( 'Choose a logo for the watermark.', 'taselo-gallery' ),
+			'Write the text of the watermark.' => __( 'Write the text of the watermark.', 'taselo-gallery' ),
+			'This logo cannot be read here. Upload it to your media library and choose it again.' => __( 'This logo cannot be read here. Upload it to your media library and choose it again.', 'taselo-gallery' ),
+			/* translators: 1: photos done, 2: all the photos. */
+			'%1$d of %2$d photos' => __( '%1$d of %2$d photos', 'taselo-gallery' ),
+			'One click sets the whole look; change anything after.' => __( 'One click sets the whole look; change anything after.', 'taselo-gallery' ),
+			'Styles' => __( 'Styles', 'taselo-gallery' ),
+			'Fewer styles' => __( 'Fewer styles', 'taselo-gallery' ),
+			/* translators: %d: how many quick styles there are. */
+			'All %d styles' => __( 'All %d styles', 'taselo-gallery' ),
+			/* translators: %s: a quick style, such as Dark. */
+			'%s · changed' => __( '%s · changed', 'taselo-gallery' ),
 			'Name' => __( 'Name', 'taselo-gallery' ),
 			'Newest changed' => __( 'Newest changed', 'taselo-gallery' ),
 			'No gallery or album has this name.' => __( 'No gallery or album has this name.', 'taselo-gallery' ),
@@ -1767,6 +1837,33 @@ final class Editor {
 			'Help' => __( 'Help', 'taselo-gallery' ),
 			'Show the first steps' => __( 'Show the first steps', 'taselo-gallery' ),
 			'Done: this gallery is on your site.' => __( 'Done: this gallery is on your site.', 'taselo-gallery' ),
+		);
+	}
+
+	/**
+	 * The colours of the site (Settings, for every Taselo plugin) as a quick style, offered after Simple in every layout; null when there are
+	 * none. The text of the captions, the buttons in the main colour, and the background when one was chosen.
+	 */
+	private static function yours(): ?array {
+		$c = Framework\Hub::site_colours();
+		if ( '' === $c['main'] ) {
+			return null;
+		}
+		$values = array(
+			'btn_bg'  => $c['main'],
+			'btn_ink' => Framework\Hub::ink_on( $c['main'] ),
+		);
+		if ( '' !== $c['ink'] ) {
+			$values['ink'] = $c['ink'];
+		}
+		if ( '' !== $c['bg'] ) {
+			$values['bg'] = $c['bg'];
+		}
+		return array(
+			'key'    => 'yours',
+			'label'  => __( 'Your colours', 'taselo-gallery' ),
+			'title'  => __( 'The colours of your site, chosen in Settings', 'taselo-gallery' ),
+			'values' => (object) $values,
 		);
 	}
 }

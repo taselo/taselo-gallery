@@ -22,6 +22,10 @@ return array(
 		if ( $whole ) {
 			$is['classes'][] = 'tsl-gal--screen';
 		}
+		// The way its pages are read: as the site, or the other way (a book in Arabic or Hebrew on a site in English).
+		if ( in_array( $opts['book_read'] ?? 'site', array( 'rtl', 'ltr' ), true ) ) {
+			$is['classes'][] = 'tsl-gal--read-' . $opts['book_read'];
+		}
 		$is['vars']['--tsl-book'] = $whole ? 'calc(var(--tsl-tall) - 24px)' : (int) $opts['book_height'] . 'px';
 		return $is;
 	},
@@ -31,12 +35,14 @@ return array(
 		return array(
 			array(
 				'rest',
+				array( 'key' => 'book_read', 'type' => 'segmented', 'label' => __( 'Reading', 'taselo-gallery' ), 'help' => __( 'Right to left for Arabic, Hebrew, Persian or a manga: the first page is on the right.', 'taselo-gallery' ), 'panel' => $size, 'choices' => array( 'site' => __( 'As the site', 'taselo-gallery' ), 'ltr' => __( 'Left to right', 'taselo-gallery' ), 'rtl' => __( 'Right to left', 'taselo-gallery' ) ), 'default' => 'site', 'show_if' => array( 'layout', array( 'book' ) ) ),
 				array( 'key' => 'book_screen', 'type' => 'segmented', 'label' => __( 'Height', 'taselo-gallery' ), 'panel' => $size, 'choices' => array( 'screen' => __( 'The whole screen', 'taselo-gallery' ), 'set' => __( 'Set it', 'taselo-gallery' ) ), 'default' => 'screen', 'show_if' => array( 'layout', array( 'book' ) ) ),
 				array( 'key' => 'book_height', 'type' => 'range', 'label' => __( 'Height in pixels', 'taselo-gallery' ), 'panel' => $size, 'min' => 320, 'max' => 900, 'step' => 20, 'unit' => 'px', 'default' => 560, 'show_if' => array( 'all', array( array( 'layout', array( 'book' ) ), array( 'book_screen', array( 'set' ) ) ) ) ),
 			),
 		);
 	},
 	// Its small drawing in the panel: places of a 96 × 60 box, [ x, y, width, height, turn, opacity ], or a shape.
+	'looks' => array( 'simple', 'museum', 'dark', 'midnight', 'bw', 'noir', 'vintage', 'terracotta', 'nordic' ), // its quick styles in the panel (Plugin::looks), from the first
 	'art'      => array(
 		array( 12, 8, 35, 44, -6 ),
 		array( 49, 8, 35, 44 ),

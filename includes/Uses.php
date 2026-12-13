@@ -1,6 +1,6 @@
 <?php
 /**
- * Where each gallery is: the pages, posts and Elementor pages that show it, for the list of the galleries.
+ * Where each gallery is: the pages and posts that show it (block, shortcode, Elementor), for the list of the galleries.
  * Found once and kept until a page changes.
  *
  * @package Taselo\Gallery
@@ -12,20 +12,37 @@ defined( 'ABSPATH' ) || exit;
 
 final class Uses {
 
-	private const KEPT = 'taselo_gallery_uses';
+	private const KEPT = 'taselo_gallery_uses_2'; // _2: each page keeps its id, to show it only to who may open it
 
 	public static function register(): void {
 		foreach ( array( 'save_post', 'deleted_post', 'trashed_post', 'untrashed_post' ) as $hook ) {
-			add_action( $hook, static fn() => delete_transient( self::KEPT ) );
+			add_action( $hook, array( self::class, 'forget' ) );
+		}
+	}
+
+	public static function forget( $number = 0 ): void {
+		if ( ! wp_is_post_revision( $number ) ) { // a revision shows nothing
+			delete_transient( self::KEPT );
 		}
 	}
 
 	/** @return array<string, array<int, array{title: string, edit: string, status: string}>> Gallery => its pages. */
 	public static function map( Plugin $plugin ): array {
 		$kept = get_transient( self::KEPT );
-		if ( is_array( $kept ) ) {
-			return $kept;
+		$kept = is_array( $kept ) ? $kept : self::all( $plugin );
+		// The list is the same for everybody: each person sees only the pages they may open.
+		$out = array();
+		foreach ( $kept as $gallery => $pages ) {
+			$pages = array_values( array_filter( (array) $pages, static fn( $page ): bool => is_array( $page ) && ( '' === ( $page['status'] ?? '' ) || current_user_can( 'edit_post', (int) ( $page['id'] ?? 0 ) ) ) ) );
+			if ( $pages ) {
+				$out[ $gallery ] = array_map( static fn( array $page ): array => array( 'title' => (string) $page['title'], 'edit' => (string) $page['edit'], 'status' => (string) $page['status'] ), $pages );
+			}
 		}
+		return $out;
+	}
+
+	/** @return array<string, array<int, array{id: int, title: string, edit: string, status: string}>> Every page, for everybody. */
+	private static function all( Plugin $plugin ): array {
 		global $wpdb;
 		$like  = static fn( string $text ): string => '%' . $wpdb->esc_like( $text ) . '%';
 		$ids   = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one question, kept in a transient.
@@ -60,8 +77,9 @@ final class Uses {
 			if ( '' === $edit ) {
 				$edit = admin_url( 'post.php?post=' . $id . '&action=edit' );
 			}
-			foreach ( array_unique( $found ) as $gallery ) {
+			foreach ( array_unique( array_filter( $found ) ) as $gallery ) {
 				$out[ $gallery ][] = array(
+					'id'     => $id,
 					'title'  => '' !== $post->post_title ? $post->post_title : __( '(no title)', 'taselo-gallery' ),
 					'edit'   => $edit,
 					'status' => 'publish' === $post->post_status ? '' : $post->post_status,

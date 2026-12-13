@@ -16,6 +16,7 @@ return array(
 	'devices' => array( 'computer', 'tablet', 'phone' ), // where it can be chosen
 	'recipe' => array( 'place' => 'grid' ), // how the engine (Layout.php, tsl-layout.js) places its photos: in cells,
 	// Its small drawing in the panel: places of a 96 × 60 box, [ x, y, width, height, turn, opacity ], or a shape.
+	'looks' => array( 'simple', 'framed', 'museum', 'editorial', 'rounded', 'seamless', 'dark', 'midnight', 'cinema', 'bw', 'noir', 'vintage', 'terracotta', 'nordic', 'pop' ), // its quick styles in the panel (Plugin::looks), from the first
 	'art'      => array(
 		array( 6, 6, 26, 22 ),
 		array( 35, 6, 26, 22 ),

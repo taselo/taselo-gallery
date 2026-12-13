@@ -159,6 +159,9 @@ final class Options {
 				return '' === $value ? (string) $c['default'] : (string) esc_url_raw( $value );
 			case 'text':
 				return sanitize_text_field( (string) $value );
+			case 'date':
+				$value = (string) $value;
+				return preg_match( '~^\d{4}-\d{2}-\d{2}$~', $value ) ? $value : (string) $c['default'];
 			default:
 				$value = (string) $value;
 				if ( ! array_key_exists( $value, (array) $c['choices'] ) ) {

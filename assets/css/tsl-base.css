@@ -212,6 +212,8 @@
 .tsl-lightbox__stage:focus-visible {
 	outline-offset: -4px;
 }
+/* Opened by a tap or a click: no ring on the close button until a key is pressed (tsl-lightbox.js). */
+.tsl-lightbox.is-pointed .tsl-lightbox__close:focus-visible { outline: none; }
 .tsl-lightbox__nav {
 	z-index: 2;
 }

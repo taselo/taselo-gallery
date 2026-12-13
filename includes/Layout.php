@@ -465,7 +465,11 @@ final class Layout {
 		if ( preg_match( '/^([1-3])x([1-3])$/', $asked, $m ) ) {
 			return array( max( 1, min( (int) $m[1], $columns ) ), (int) $m[2] );
 		}
-		return $columns > 1 && 'wide' === $asked ? array( 2, 1 ) : ( $columns > 1 && 'big' === $asked ? array( 2, 2 ) : array( 1, 1 ) );
+		// Big with two columns would be a square as wide as the gallery, as tall as the screen: it is wide instead.
+		if ( 'big' === $asked ) {
+			return $columns > 2 ? array( 2, 2 ) : ( $columns > 1 ? array( 2, 1 ) : array( 1, 1 ) );
+		}
+		return $columns > 1 && 'wide' === $asked ? array( 2, 1 ) : array( 1, 1 );
 	}
 
 	/** A size that is wider than one column (the layouts that only know "wide" read it so). */
@@ -969,7 +973,7 @@ final class Layout {
 	 *
 	 * @param array<string, array<string, mixed>> $layout From build().
 	 */
-	public static function widest( array $layout ): string {
+	public static function widest( array $layout, string $height = '' ): string {
 		$tall = array( 0.0, 0.0 );
 		// The whole gallery, a few photos: it fits the screen as one piece. The tablet layout counts too: a narrower gallery may be laid out as on a tablet.
 		foreach ( array( 'm', 'l', 'xl' ) as $size ) {
@@ -978,12 +982,12 @@ final class Layout {
 				$tall = array( (float) $h[0], (float) $h[1] );
 			}
 		}
-		// A tile of a third of the width or less fits any screen wider than tall.
-		if ( $tall[0] <= 0.34 ) {
+		// A tile of a third of the width or less fits any screen wider than tall. A height chosen by hand counts always.
+		if ( $tall[0] <= ( '' === $height ? 0.34 : 0 ) ) {
 			return '';
 		}
 		$n = static fn( float $v, int $d ) => rtrim( rtrim( number_format( $v, $d, '.', '' ), '0' ), '.' ) ?: '0';
-		return 'calc((var(--tsl-screen, 100svh) * 0.9 - ' . $n( max( 0, $tall[1] ), 2 ) . 'px) / ' . $n( $tall[0], 4 ) . ')';
+		return 'calc((' . ( '' === $height ? 'var(--tsl-screen, 100svh) * 0.9' : $height ) . ' - ' . $n( max( 0, $tall[1] ), 2 ) . 'px) / ' . $n( $tall[0], 4 ) . ')';
 	}
 
 	/** The height of the whole gallery, one custom property per screen size. */

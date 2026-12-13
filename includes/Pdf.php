@@ -22,7 +22,7 @@ final class Pdf {
 	public const MOST = 200;
 
 	/** The smaller copies of a page: the browser makes them, as it makes the page. */
-	private const SIZES = array( 'thumbnail', 'medium', 'medium_large', '1536x1536' );
+	private const SIZES = array( 'thumbnail', 'medium', 'medium_large', '1536x1536', '2048x2048' ); // 2048: a page of small print, larger, has a copy between its own size and 1536
 
 	/** What a page says, on its picture. */
 	public const TEXT = '_taselo_page_text';
@@ -36,6 +36,7 @@ final class Pdf {
 		add_filter( 'taselo_gallery_under', array( self::class, 'under' ), 10, 3 );
 		add_filter( 'taselo_gallery_visitor_strings', array( self::class, 'strings' ) );
 		add_filter( 'intermediate_image_sizes_advanced', array( self::class, 'no_sizes' ), 99 );
+		add_filter( 'big_image_size_threshold', array( self::class, 'whole' ), 99 );
 		add_filter( 'wp_generate_attachment_metadata', array( self::class, 'sizes' ), 5, 2 );
 		add_filter( 'taselo_gallery_panel', array( self::class, 'panel' ), 14 );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ), 20 );
@@ -222,6 +223,17 @@ final class Pdf {
 		return self::sent() ? array() : $sizes;
 	}
 
+	/**
+	 * A page of small print comes larger than WordPress keeps a photo (2560 pixels): it stays as it is, to be sharp
+	 * in the lightbox, zoomed in. Its smaller copies came with it.
+	 *
+	 * @param int|false $most The long side WordPress makes a large photo.
+	 * @return int|false
+	 */
+	public static function whole( $most ) {
+		return self::sent() ? false : $most;
+	}
+
 	/** They go beside their page, as if WordPress had made them. */
 	public static function sizes( $meta, $id ) {
 		$sent = self::sent();
@@ -322,6 +334,8 @@ final class Pdf {
 			/* translators: %d: a number of pages. */
 			'Add %d pages' => __( 'Add %d pages', 'taselo-gallery' ),
 			'Visitors can download the PDF' => __( 'Visitors can download the PDF', 'taselo-gallery' ),
+			'Cut the pages side by side in two' => __( 'Cut the pages side by side in two', 'taselo-gallery' ),
+			'For a magazine saved as spreads: each wide page becomes two pages of the book. Leave it off for slides.' => __( 'For a magazine saved as spreads: each wide page becomes two pages of the book. Leave it off for slides.', 'taselo-gallery' ),
 			'Name of the book' => __( 'Name of the book', 'taselo-gallery' ),
 			'See the pages' => __( 'See the pages', 'taselo-gallery' ),
 			'Drag the pages to put them in order. The first is the cover.' => __( 'Drag the pages to put them in order. The first is the cover.', 'taselo-gallery' ),

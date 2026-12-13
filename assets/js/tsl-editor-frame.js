@@ -624,10 +624,12 @@
 	);
 	// Undo and redo also when the preview has the focus.
 	document.addEventListener( 'keydown', ( e ) => {
-		if ( ( e.metaKey || e.ctrlKey ) && e.key.toLowerCase() === 'z' ) {
+		// A field of the preview (a password, a search) keeps its own undo.
+		const field = e.target.closest && e.target.closest( 'input, textarea, select, [contenteditable]' );
+		if ( ( e.metaKey || e.ctrlKey ) && e.key.toLowerCase() === 'z' && ! field ) {
 			e.preventDefault();
 			send( { key: e.shiftKey ? 'redo' : 'undo' } );
-		} else if ( ( e.key === 'Backspace' || e.key === 'Delete' ) && ! ( e.metaKey || e.ctrlKey || e.altKey ) && ! ( e.target.closest && e.target.closest( 'input, textarea, select, [contenteditable]' ) ) ) {
+		} else if ( ( e.key === 'Backspace' || e.key === 'Delete' ) && ! ( e.metaKey || e.ctrlKey || e.altKey ) && ! field ) {
 			// The photo chosen in the preview leaves the gallery, as with the bin of its panel.
 			e.preventDefault();
 			send( { key: 'remove' } );
@@ -682,6 +684,46 @@
 	send( { ready: true } );
 	// How tall the gallery is: the panel shows no empty page under it. With the lightbox open, the whole screen.
 	let saidTall = 0;
+	let saidWide = '';
+	/**
+	 * From where to where the galleries are seen, across the page: "left,width", or empty when they take it all.
+	 * A gallery with a background of its own is seen whole; one without, by its photos and its buttons.
+	 */
+	const across = ( main ) => {
+		const all = window.innerWidth;
+		let from = all;
+		let to = 0;
+		const add = ( el ) => {
+			const r = el.getBoundingClientRect();
+			if ( r.width && r.height ) {
+				from = Math.min( from, Math.max( 0, r.left ) );
+				to = Math.max( to, Math.min( all, r.right ) );
+			}
+		};
+		const gals = [ ...main.querySelectorAll( '.tsl-gal' ) ].filter( ( g ) => ! g.parentElement.closest( '.tsl-gal' ) );
+		if ( ! gals.length || [ ...main.children ].some( ( el ) => ! el.matches( '.tsl-gal, script, style, link' ) && ! el.querySelector( '.tsl-gal' ) && el.getBoundingClientRect().height ) ) {
+			return ''; // something else on the page: all of it
+		}
+		for ( const g of gals ) {
+			const bg = getComputedStyle( g ).backgroundColor;
+			const own = bg && ! /^(transparent|rgba\(0, 0, 0, 0\))$/.test( bg );
+			const views = own ? [] : g.querySelectorAll( '.tsl-gal__view' );
+			if ( ! views.length ) {
+				add( g );
+				continue;
+			}
+			views.forEach( add );
+			g.querySelectorAll( 'button, [role="tab"], input, select, a.tsl-btn' ).forEach( ( el ) => {
+				if ( ! el.closest( 'dialog, .tsl-lightbox' ) ) {
+					add( el );
+				}
+			} );
+		}
+		// Whole pixels inside the photos, never outside: no line of white page at their edges.
+		const left = Math.ceil( from );
+		const width = Math.floor( to ) - left;
+		return to > from && width < all - 4 ? left + ',' + width : '';
+	};
 	setInterval( () => {
 		const main = document.getElementById( 'tsl-frame' );
 		const open = document.querySelector( 'dialog[open], .tsl-lightbox.is-open, .tsl-lightbox[open]' );
@@ -692,6 +734,12 @@
 		if ( tall !== saidTall ) {
 			saidTall = tall;
 			send( { tall } );
+		}
+		// How wide the photos are, and where: the panel shows no empty page beside them either.
+		const wide = open || ! main ? '' : across( main );
+		if ( wide !== saidWide ) {
+			saidWide = wide;
+			send( { wide: wide ? wide.split( ',' ).map( Number ) : [] } );
 		}
 	}, 300 );
 } )();

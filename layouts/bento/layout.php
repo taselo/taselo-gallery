@@ -20,6 +20,7 @@ return array(
 		'pattern' => array( 'big', '', 'tall', '', 'wide', '', '', '', '', 'wide', 'tall', '', 'big', '' ),
 	),
 	// Its small drawing in the panel: places of a 96 × 60 box, [ x, y, width, height, turn, opacity ], or a shape.
+	'looks' => array( 'simple', 'framed', 'museum', 'editorial', 'rounded', 'seamless', 'dark', 'midnight', 'cinema', 'bw', 'noir', 'vintage', 'terracotta', 'nordic', 'pop' ), // its quick styles in the panel (Plugin::looks), from the first
 	'art'      => array(
 		array( 6, 6, 40, 31 ),
 		array( 49, 6, 19, 14 ),

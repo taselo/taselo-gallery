@@ -520,7 +520,7 @@
 					box.classList.add( 'has-bar' );
 					window.TaseloPlayer.mountRemote( box, { provider: video.provider, embed: video.embed, title: it.caption || t( 'Video' ) } );
 				} else if ( video && video.provider !== 'file' ) {
-					const frame = el( 'iframe', '', { src: video.embed, title: it.caption || t( 'Video' ), allow: 'autoplay; fullscreen; picture-in-picture; encrypted-media' } );
+					const frame = el( 'iframe', '', { src: video.embed, title: it.caption || t( 'Video' ), allow: 'autoplay; fullscreen; picture-in-picture; encrypted-media', referrerPolicy: 'strict-origin-when-cross-origin' } );
 					frame.setAttribute( 'allowfullscreen', '' );
 					box.append( frame );
 				} else {
@@ -1079,6 +1079,13 @@
 		const place = o.open === 'grow' ? placeOf( o.from ) : null; // before the page stops scrolling
 		address( items[ index ] );
 		document.documentElement.style.overflow = 'hidden';
+		// Opened by the keyboard, the opener has a visible focus: the close button shows its ring too. Opened by a tap or a
+		// click, its ring waits for the first key, so nothing is drawn around it that the visitor did not ask for.
+		const keyed = !! document.activeElement && document.activeElement !== document.body && document.activeElement.matches( ':focus-visible' );
+		if ( ! keyed ) {
+			dialog.classList.add( 'is-pointed' );
+			dialog.addEventListener( 'keydown', () => dialog.classList.remove( 'is-pointed' ), { once: true, capture: true } );
+		}
 		dialog.showModal();
 		show( index );
 		if ( quiet ) {

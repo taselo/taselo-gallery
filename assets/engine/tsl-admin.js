@@ -355,6 +355,27 @@
 			window.fetch( data.ajax, { method: 'POST', credentials: 'same-origin', body } );
 		}
 	} );
+	// A soft light follows the mouse on the tile of a gallery or a table (the panel's style sheet).
+	// Only with a mouse, and not with less motion.
+	if ( window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches && ! window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
+		let last = null;
+		let frame = 0;
+		document.addEventListener( 'pointermove', ( e ) => {
+			if ( 'mouse' !== e.pointerType ) {
+				return;
+			}
+			last = e;
+			frame = frame || window.requestAnimationFrame( () => {
+				frame = 0;
+				const tile = last.target.closest && last.target.closest( '.tsl-s-tile > a' );
+				if ( tile ) {
+					const r = tile.getBoundingClientRect();
+					tile.style.setProperty( '--tsl-mx', ( last.clientX - r.left ) + 'px' );
+					tile.style.setProperty( '--tsl-my', ( last.clientY - r.top ) + 'px' );
+				}
+			} );
+		}, { passive: true } );
+	}
 	const initTitle = () => {
 		const button = document.querySelector( '[data-tsl-theme]' );
 		const label = ( ( window.taseloAdmin || {} ).themes || {} )[ button ? button.dataset.mode : '' ];
@@ -367,4 +388,77 @@
 	} else {
 		initTitle();
 	}
+	/* The colours of the site, in the Settings of every Taselo plugin -----------
+	   TaseloColours( now, t ) → { node, read }. now: Hub::colours_now() (main, ink, bg, from, theme { main, ink }).
+	   t: the words of the plugin. read() gives what to save, or null when nothing was touched. */
+	window.TaseloColours = ( now, t ) => {
+		const make = ( tag, props, ...kids ) => {
+			const n = Object.assign( document.createElement( tag ), props || {} );
+			n.append( ...kids.filter( Boolean ) );
+			return n;
+		};
+		const onOf = ( hex ) => {
+			const n = parseInt( String( hex ).slice( 1 ), 16 ) || 0;
+			const lin = ( c ) => ( ( c /= 255 ) <= 0.03928 ? c / 12.92 : ( ( c + 0.055 ) / 1.055 ) ** 2.4 );
+			return 0.2126 * lin( ( n >> 16 ) & 255 ) + 0.7152 * lin( ( n >> 8 ) & 255 ) + 0.0722 * lin( n & 255 ) > 0.179 ? '#0a0a0a' : '#ffffff';
+		};
+		const theme = now.theme || {};
+		let touched = false;
+		let toTheme = false;
+		const swatch = ( value, label ) => {
+			const input = make( 'input', { type: 'color', value } );
+			return { input, node: make( 'label', { className: 'tsl-colours__swatch' }, input, make( 'span', { textContent: label } ) ) };
+		};
+		const main = swatch( now.main || theme.main || '#10b981', t( 'Main colour' ) );
+		const ink = swatch( now.ink || theme.ink || '#1c1f24', t( 'Text' ) );
+		const bg = swatch( now.bg || '#ffffff', t( 'Background' ) );
+		const own = make( 'input', { type: 'checkbox', checked: !! now.bg } );
+		const ownLabel = make( 'label', { className: 'tsl-colours__own' }, own, make( 'span', { textContent: t( 'A background of their own' ) } ) );
+		const from = make( 'p', { className: 'tsl-s-help tsl-colours__from' } );
+		const back = make( 'button', { type: 'button', className: 'tsl-s-link tsl-colours__back', textContent: t( 'Use those of the theme' ) } );
+		const art = make( 'span', { className: 'tsl-colours__art', ariaHidden: 'true' },
+			make( 'b', { textContent: t( 'Name' ) } ), make( 'b', { textContent: t( 'Price' ) } ),
+			make( 'i', { textContent: 'Lorem' } ), make( 'i', { textContent: '£24' } ), make( 'i', { textContent: 'Ipsum' } ), make( 'i', { textContent: '£38' } ) );
+		const paint = () => {
+			bg.input.disabled = ! own.checked;
+			art.style.setProperty( '--hc-main', main.input.value );
+			art.style.setProperty( '--hc-on', onOf( main.input.value ) );
+			art.style.setProperty( '--hc-ink', ink.input.value );
+			art.style.setProperty( '--hc-bg', own.checked ? bg.input.value : '#ffffff' );
+			const themed = toTheme || ( ! touched && now.from !== 'mine' );
+			from.textContent = themed && ( theme.main || now.from === 'theme' ) ? t( 'Now they are those of your theme.' ) : '';
+			from.hidden = ! from.textContent;
+			back.hidden = themed || ! theme.main;
+		};
+		const node = make( 'fieldset', { className: 'tsl-s-field tsl-s-set tsl-colours' },
+			make( 'legend', { className: 'tsl-s-label', textContent: t( 'Colours of your site' ) } ),
+			make( 'p', { className: 'tsl-s-help', textContent: t( 'For every Taselo plugin: galleries and tables offer them as a quick style, Your colours.' ) } ),
+			make( 'div', { className: 'tsl-colours__row' }, make( 'div', { className: 'tsl-colours__swatches' }, main.node, ink.node, bg.node, ownLabel ), art ),
+			from,
+			back
+		);
+		node.addEventListener( 'input', () => {
+			touched = true;
+			toTheme = false;
+			paint();
+		} );
+		node.addEventListener( 'change', () => {
+			touched = true;
+			toTheme = false;
+			paint();
+		} );
+		back.addEventListener( 'click', () => {
+			main.input.value = theme.main || main.input.value;
+			ink.input.value = theme.ink || ink.input.value;
+			own.checked = false;
+			touched = true;
+			toTheme = true;
+			paint();
+		} );
+		paint();
+		return {
+			node,
+			read: () => ( touched ? ( toTheme ? { theme: true } : { main: main.input.value, ink: ink.input.value, bg: own.checked ? bg.input.value : '' } ) : null ),
+		};
+	};
 } )();

@@ -130,9 +130,9 @@
 			if ( shelf && ! shelf.isOpen() ) {
 				return;
 			}
-			if ( bar ) {
-				list.style.height = '';
-			}
+			list.style.height = ''; // measured at its full height, then no taller than its pages
+			// Read from right to left (the site's language, or the gallery's choice): the whole book is drawn as in a mirror, and its pages the right way round (CSS).
+			gal.classList.toggle( 'is-rtl', getComputedStyle( list ).direction === 'rtl' );
 			const w = list.clientWidth;
 			const h = list.clientHeight;
 			const was = single;
@@ -146,8 +146,10 @@
 			list.style.setProperty( '--pw', pw + 'px' );
 			list.style.setProperty( '--ph', pw / shape + 'px' );
 			gal.classList.toggle( 'is-single', single );
+			// No taller than its pages: in a narrow column the book does not leave an empty band above and below
+			// them, and the buttons of a PDF are right under them.
+			list.style.height = pw / shape + 16 + 'px';
 			if ( bar ) {
-				list.style.height = pw / shape + 16 + 'px'; // no taller than its pages: the buttons are right under them
 				gal.classList.toggle( 'is-tight', single || ( w - 2 * pw ) / 2 < 56 ); // the arrows would cover the page
 				bar.fit();
 			}

@@ -1,0 +1,2438 @@
+/* The panel of every Taselo plugin: header, rail, groups, menus, messages, styles, first steps. Colours come from
+   tsl-admin.css, so light and dark both work. Each plugin adds its own parts in assets/css/tsl-editor.css, loaded after. */
+
+.tsl-has-editor .tsl-admin {
+	margin: 0;
+	margin-inline-start: -20px;
+	max-width: none;
+}
+.tsl-has-editor .tsl-bar {
+	margin: 0;
+}
+.tsl-has-editor #wpfooter {
+	display: none;
+}
+.tsl-has-editor #wpbody-content {
+	padding-bottom: 0;
+}
+.tsl-has-editor .tsl-admin > .notice {
+	margin: 16px 20px;
+}
+
+/* Expanded: the panel takes the whole window, without the bar and the menu of WordPress. */
+html.tsl-expanded {
+	--wp-admin--admin-bar--height: 0px;
+	padding-top: 0 !important;
+}
+.tsl-expanded :is(#wpadminbar, #adminmenumain, #screen-meta, #screen-meta-links, .tsl-bar, .wp-header-end),
+.tsl-expanded #wpwrap > .screen-reader-shortcut,
+.tsl-expanded :is(.tsl-admin, #wpbody-content) > :is(.notice, .updated, .error) {
+	display: none !important;
+}
+.tsl-expanded #wpcontent {
+	margin-inline-start: 0 !important;
+	padding-inline-start: 0 !important;
+}
+.tsl-expanded :is(#wpbody, #wpbody-content) {
+	padding-top: 0 !important;
+}
+.tsl-expanded .tsl-admin {
+	margin: 0 !important;
+	max-width: none;
+}
+
+.tsl-editor {
+	position: relative;
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	height: max(480px, calc(100dvh - var(--top, 120px)));
+	background: var(--tsl-card);
+	color: var(--tsl-text);
+	font-size: 14px;
+	line-height: 1.45;
+}
+.tsl-editor svg {
+	width: 20px;
+	height: 20px;
+	flex: none;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.tsl-editor [hidden] {
+	display: none !important;
+}
+.tsl-editor :is(button, summary, a, .tsl-s-panel):focus-visible,
+.tsl-editor .tsl-switch:focus-visible {
+	outline: 2px solid var(--tsl-blue);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+.tsl-editor h3 {
+	margin: 24px 0 10px;
+	color: var(--tsl-ink);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+.tsl-editor h3:first-child {
+	margin-top: 0;
+}
+
+/* Header ------------------------------------------------------------------------ */
+.tsl-s-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	padding: 10px 20px;
+	border-bottom: 1px solid var(--tsl-line);
+}
+.tsl-s-title,
+.tsl-s-actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+.tsl-s-title {
+	position: relative;
+	flex: 1 1 200px;
+}
+.tsl-s-actions {
+	flex-wrap: wrap;
+}
+.tsl-editor .tsl-s-name {
+	min-width: 60px;
+	max-width: 340px;
+	min-height: 40px;
+	padding: 4px 10px;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--tsl-ink);
+	font-size: 18px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	field-sizing: content;
+	text-overflow: ellipsis;
+}
+.tsl-editor .tsl-s-name:hover {
+	border-color: var(--tsl-line-strong);
+}
+.tsl-editor .tsl-s-name:focus {
+	border-color: var(--tsl-blue);
+	outline: 1px solid var(--tsl-blue);
+}
+.tsl-s-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 84px;
+	margin-inline-end: 4px;
+	color: var(--tsl-muted);
+	font-weight: 600;
+}
+.tsl-s-status::before {
+	content: "";
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #16a34a;
+}
+.tsl-s-status[data-state="draft"]::before {
+	background: #2563eb;
+}
+.tsl-s-status[data-state="empty"]::before {
+	background: var(--tsl-muted, #9ca3af);
+}
+.tsl-s-status[data-state="conflict"] {
+	color: var(--tsl-danger);
+}
+.tsl-s-status[data-state="conflict"]::before {
+	background: var(--tsl-danger);
+}
+.tsl-s-status[data-state="saving"]::before {
+	background: #f59e0b;
+}
+.tsl-s-status:is([data-state="error"], [data-state="deleted"]) {
+	color: var(--tsl-danger);
+}
+.tsl-s-status:is([data-state="error"], [data-state="deleted"])::before {
+	background: var(--tsl-danger);
+}
+
+/* Buttons ------------------------------------------------------------------------ */
+.tsl-s-btn,
+.tsl-s-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 40px;
+	margin: 0;
+	padding: 0 14px;
+	border: 1px solid var(--tsl-line-strong);
+	border-radius: 10px;
+	background: var(--tsl-card);
+	color: var(--tsl-text);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background 0.15s, border-color 0.15s;
+}
+.tsl-s-icon {
+	width: 40px;
+	padding: 0;
+}
+.tsl-s-bar .tsl-theme {
+	width: 40px;
+	height: 40px;
+	border-color: var(--tsl-line-strong);
+	border-radius: 10px;
+}
+.tsl-s-back {
+	flex: none;
+	padding-inline: 10px 14px;
+}
+.tsl-s-icon--sm {
+	width: 28px;
+	min-height: 28px;
+	border-color: transparent;
+	border-radius: 8px;
+	background: none;
+	color: var(--tsl-muted);
+}
+.tsl-editor .tsl-s-icon--sm svg {
+	width: 16px;
+	height: 16px;
+}
+.tsl-s-icon.is-off {
+	visibility: hidden;
+}
+:is(.tsl-s-btn, .tsl-s-icon):hover:not(:disabled, [aria-disabled="true"]) {
+	border-color: var(--tsl-faint);
+	background: var(--tsl-soft);
+	color: var(--tsl-ink);
+}
+:is(.tsl-s-btn, .tsl-s-icon):is(:disabled, [aria-disabled="true"]) {
+	opacity: 0.4;
+	cursor: default;
+}
+.tsl-s-btn[aria-pressed="true"] {
+	border-color: var(--tsl-ink);
+	background: var(--tsl-ink);
+	color: var(--tsl-card);
+}
+.tsl-s-btn--main,
+.tsl-s-btn--main:hover:not(:disabled) {
+	border-color: #2563eb;
+	background: #2563eb;
+	color: #fff;
+}
+.tsl-s-btn--main:hover:not(:disabled) {
+	background: #1d4ed8;
+}
+.tsl-s-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 32px;
+	padding: 0 12px;
+	border: 1px solid var(--tsl-line);
+	border-radius: 9px;
+	background: var(--tsl-card);
+	color: var(--tsl-ink);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.2;
+	white-space: nowrap;
+	text-decoration: none;
+	cursor: pointer;
+}
+.tsl-s-link:hover {
+	border-color: var(--tsl-faint);
+	background: var(--tsl-soft);
+}
+.tsl-s-seg {
+	display: inline-flex;
+	gap: 2px;
+	padding: 3px;
+	border-radius: 11px;
+	background: var(--tsl-soft);
+}
+.tsl-s-seg button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	min-height: 34px;
+	padding: 0 12px;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: var(--tsl-muted);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+.tsl-s-seg button:hover {
+	color: var(--tsl-ink);
+}
+.tsl-s-seg button[aria-pressed="true"] {
+	background: var(--tsl-card);
+	color: var(--tsl-ink);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.tsl-s-seg--fill {
+	display: flex;
+}
+.tsl-s-seg--fill button {
+	flex: 1 1 auto; /* a long choice takes more room than a short one, before it goes on two lines */
+	min-width: 0;
+	padding: 0 6px;
+}
+@media (max-width: 1320px) {
+	.tsl-s-bar .tsl-s-seg span {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+}
+
+/* Galleries menu ------------------------------------------------------------------- */
+.tsl-s-menu__search {
+	position: relative;
+	flex: 1;
+}
+.tsl-editor .tsl-s-menu__search svg {
+	position: absolute;
+	inset-block-start: 10px;
+	inset-inline-start: 11px;
+	color: var(--tsl-muted);
+	pointer-events: none;
+}
+.tsl-editor .tsl-s-menu__search .tsl-s-input {
+	width: 100%;
+	padding-inline-start: 40px;
+}
+.tsl-s-menu__row {
+	position: relative;
+	display: flex;
+	align-items: center;
+	margin: 0;
+	padding-inline-end: 6px;
+	border-radius: 10px;
+}
+.tsl-s-menu__row:hover {
+	background: color-mix(in srgb, var(--tsl-ink) 5%, transparent);
+}
+.tsl-s-menu__row.is-here {
+	background: color-mix(in srgb, var(--tsl-blue) 14%, transparent);
+}
+.tsl-s-menu__row > a {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+	padding: 7px;
+	border-radius: 10px;
+	color: var(--tsl-text);
+	text-decoration: none;
+}
+.tsl-editor .tsl-s-menu__row > a > svg {
+	color: var(--tsl-blue);
+	stroke-width: 2.4;
+}
+.tsl-s-menu__row.is-renamed {
+	gap: 12px;
+	padding: 7px;
+}
+.tsl-s-menu__row.is-renamed .tsl-s-input {
+	flex: 1;
+	min-width: 0;
+}
+.tsl-s-menu__cover {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	overflow: hidden;
+	border-radius: 8px;
+	background: var(--tsl-soft);
+	color: var(--tsl-faint);
+}
+.tsl-s-menu__cover img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.tsl-s-menu__what {
+	flex: 1;
+	min-width: 0;
+}
+/* A long name takes a second line: its end is often what tells it apart. */
+.tsl-s-menu__what b {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	line-height: 1.3;
+	color: var(--tsl-ink);
+	font-weight: 600;
+}
+.tsl-s-menu__what small {
+	display: block;
+	color: var(--tsl-muted);
+	font-size: 13px;
+}
+.tsl-editor .tsl-s-menu__more {
+	width: 36px;
+	min-height: 36px;
+}
+.tsl-editor .tsl-s-menu__more svg {
+	width: 20px;
+	height: 20px;
+	stroke-width: 3;
+}
+.tsl-editor .tsl-s-menu__more[aria-expanded="true"] {
+	background: var(--tsl-soft);
+	color: var(--tsl-ink);
+}
+.tsl-s-menu__none {
+	margin: 0;
+	padding: 18px 8px;
+	color: var(--tsl-muted);
+	text-align: center;
+}
+.tsl-s-menu__actions {
+	position: absolute;
+	inset-inline-end: 10px;
+	z-index: 2;
+	display: grid;
+	min-width: 180px;
+	padding: 6px;
+	border: 1px solid var(--tsl-line-strong);
+	border-radius: 12px;
+	background: var(--tsl-card);
+	box-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.55);
+}
+/* A menu free in the panel (menuOf with the panel as host): above what is around it. */
+.tsl-s-menu__actions.is-free { z-index: 40; }
+.tsl-s-menu__actions button {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 40px;
+	padding: 0 10px;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: var(--tsl-text);
+	font: inherit;
+	font-weight: 600;
+	text-align: start;
+	cursor: pointer;
+}
+.tsl-s-menu__actions button:is(:hover, :focus-visible) {
+	background: var(--tsl-soft);
+	color: var(--tsl-ink);
+}
+.tsl-s-menu__actions .is-danger,
+.tsl-s-menu__actions .is-danger:is(:hover, :focus-visible) {
+	color: var(--tsl-danger);
+}
+
+/* Messages --------------------------------------------------------------------------- */
+.tsl-s-toasts {
+	position: fixed;
+	inset: auto 0 24px;
+	z-index: 100001;
+	display: grid;
+	justify-items: center;
+	padding: 0 16px;
+	pointer-events: none;
+}
+.tsl-s-toast {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	max-width: 620px;
+	padding: 6px 6px 6px 18px;
+	border-radius: 14px;
+	background: #18181b;
+	color: #fff;
+	font-weight: 500;
+	box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 18px 50px -10px rgba(0, 0, 0, 0.6);
+	overflow-wrap: anywhere;
+	pointer-events: auto;
+	animation: tsl-s-toast 0.22s ease-out;
+}
+[dir="rtl"] .tsl-s-toast {
+	padding: 6px 18px 6px 6px;
+}
+.tsl-s-toast span {
+	flex: 1;
+	padding: 6px 0;
+}
+.tsl-s-toast button {
+	display: grid;
+	flex: none;
+	place-items: center;
+	min-width: 40px;
+	min-height: 40px;
+	padding: 0 12px;
+	border: 0;
+	border-radius: 10px;
+	background: none;
+	color: #fff;
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+.tsl-editor .tsl-s-toast button:focus-visible {
+	outline-color: #93c5fd;
+	outline-offset: -2px;
+}
+.tsl-s-toast button:hover {
+	background: rgba(255, 255, 255, 0.14);
+}
+.tsl-s-toast .tsl-s-toast__back {
+	color: #93c5fd;
+}
+.tsl-s-toast .tsl-s-toast__close {
+	padding: 0;
+}
+@keyframes tsl-s-toast {
+	from {
+		opacity: 0;
+		translate: 0 12px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.tsl-s-toast {
+		animation: none;
+	}
+}
+
+/* Something that takes time */
+.tsl-s-messages,
+.tsl-s-works {
+	display: grid;
+	justify-items: center;
+	gap: 10px;
+	max-width: 100%;
+}
+.tsl-s-works:not(:empty) {
+	margin-bottom: 10px;
+}
+.tsl-s-work {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	width: min(460px, 100vw - 32px);
+	padding: 12px 8px 12px 16px;
+	border-radius: 14px;
+	background: #18181b;
+	color: #fff;
+	box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 18px 50px -10px rgba(0, 0, 0, 0.6);
+	pointer-events: auto;
+}
+[dir="rtl"] .tsl-s-work {
+	padding: 12px 16px 12px 8px;
+}
+.tsl-s-work__what {
+	flex: 1;
+	min-width: 0;
+	padding-inline-end: 8px;
+}
+.tsl-s-work b {
+	display: block;
+	font-weight: 600;
+}
+.tsl-s-work small {
+	display: block;
+	overflow: hidden;
+	color: #d4d4d8;
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.tsl-s-work small:empty {
+	display: none;
+}
+.tsl-s-work .tsl-s-toast__back {
+	min-height: 40px;
+	padding: 0 12px;
+	border: 0;
+	border-radius: 10px;
+	background: none;
+	color: #93c5fd;
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+.tsl-s-work .tsl-s-toast__back:hover {
+	background: rgba(255, 255, 255, 0.14);
+}
+.tsl-s-progress {
+	display: block;
+	width: 100%;
+	height: 6px;
+	margin-top: 8px;
+	overflow: hidden;
+	border: 0;
+	border-radius: 99px;
+	background: rgba(255, 255, 255, 0.2);
+	appearance: none;
+}
+.tsl-s-progress::-webkit-progress-bar {
+	background: transparent;
+}
+.tsl-s-progress::-webkit-progress-value {
+	border-radius: 99px;
+	background: #60a5fa;
+	transition: inline-size 0.2s;
+}
+.tsl-s-progress::-moz-progress-bar {
+	border-radius: 99px;
+	background: #60a5fa;
+}
+.tsl-s-progress:indeterminate {
+	background: linear-gradient(90deg, transparent, #60a5fa, transparent) 0 0 / 40% 100% no-repeat rgba(255, 255, 255, 0.2);
+	animation: tsl-s-wait 1.3s linear infinite;
+}
+.tsl-s-progress:indeterminate::-moz-progress-bar {
+	background: transparent;
+}
+@keyframes tsl-s-wait {
+	from { background-position: -70% 0; }
+	to { background-position: 170% 0; }
+}
+.tsl-s-spin {
+	flex: none;
+	box-sizing: border-box;
+	width: 22px;
+	height: 22px;
+	border: 3px solid color-mix(in srgb, currentColor 25%, transparent);
+	border-top-color: currentColor;
+	border-radius: 50%;
+	animation: tsl-s-spin 0.9s linear infinite;
+}
+@keyframes tsl-s-spin {
+	to { rotate: 1turn; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.tsl-s-spin,
+	.tsl-s-progress:indeterminate {
+		animation-duration: 4s;
+	}
+}
+
+/* Preview ----------------------------------------------------------------------------- */
+.tsl-s-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 372px;
+	min-height: 0;
+}
+.tsl-editor.is-alone .tsl-s-body {
+	grid-template-columns: minmax(0, 1fr);
+}
+.tsl-editor.is-alone .tsl-s-rail {
+	display: none;
+}
+.tsl-s-stage {
+	position: relative;
+	min-width: 0;
+	padding: 22px;
+	overflow: hidden;
+	background: color-mix(in srgb, var(--tsl-ink) 9%, var(--tsl-card));
+}
+.tsl-s-screen {
+	margin: 0 auto;
+	overflow: hidden;
+	border-radius: 0;
+	background: #fff;
+	box-shadow: 0 18px 50px -24px rgba(0, 0, 0, 0.5);
+	transition: width 0.3s, height 0.3s, margin-top 0.3s;
+}
+.tsl-s-frame {
+	display: block;
+	border: 0;
+	background: #fff;
+	transform-origin: 0 0;
+	transition: transform 0.3s; /* it slides with the screen as it narrows */
+}
+.tsl-s-note {
+	position: absolute;
+	inset: auto 22px 22px;
+	margin: 0;
+	padding: 12px 16px;
+	border-radius: 10px;
+	background: #b91c1c;
+	color: #fff;
+	font-weight: 600;
+}
+
+/* Rail ----------------------------------------------------------------------------------- */
+.tsl-s-rail {
+	display: grid;
+	grid-template-rows: auto auto minmax(0, 1fr);
+	grid-template-columns: minmax(0, 1fr);
+	min-width: 0;
+	min-height: 0;
+	border-inline-start: 1px solid var(--tsl-line);
+	background: var(--tsl-card);
+}
+/* Find a setting */
+.tsl-s-settings {
+	position: relative;
+	z-index: 6;
+	padding: 12px 20px 4px;
+}
+.tsl-s-settings .tsl-s-menu__search {
+	display: block;
+}
+/* First steps: under the search, until the gallery is in a page */
+.tsl-s-steps {
+	margin-top: 10px;
+	padding: 10px 12px 12px;
+	border: 1px solid var(--tsl-line);
+	border-radius: 12px;
+	background: var(--tsl-soft);
+}
+.tsl-s-steps[hidden] {
+	display: none;
+}
+.tsl-s-steps__head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--tsl-ink);
+}
+.tsl-s-steps__count {
+	color: var(--tsl-muted);
+	font-size: 13px;
+}
+.tsl-editor .tsl-s-steps__off {
+	width: 28px;
+	height: 28px;
+	margin-inline-start: auto;
+}
+.tsl-editor .tsl-s-steps__off svg {
+	width: 16px;
+	height: 16px;
+}
+.tsl-s-steps__bar {
+	display: block;
+	height: 4px;
+	margin: 6px 0 10px;
+	border-radius: 4px;
+	background: var(--tsl-line);
+	overflow: hidden;
+}
+.tsl-s-steps__bar > span {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--tsl-blue);
+	transition: width 0.3s;
+}
+.tsl-s-steps__next {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.tsl-editor .tsl-s-steps__next p {
+	flex: 1;
+	margin: 0;
+	font-size: 13px;
+}
+.tsl-editor .tsl-s-steps__next .tsl-s-help {
+	display: block;
+}
+.tsl-s-steps__next .tsl-s-btn {
+	flex: none;
+}
+.tsl-s-steps__more {
+	margin-top: 8px;
+}
+.tsl-s-steps__more summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--tsl-muted);
+	font-size: 13px;
+	cursor: pointer;
+	list-style: none;
+}
+.tsl-s-steps__more summary::-webkit-details-marker {
+	display: none;
+}
+.tsl-editor .tsl-s-steps__more summary svg {
+	width: 16px;
+	height: 16px;
+}
+.tsl-s-steps__more[open] summary svg {
+	transform: rotate(180deg);
+}
+.tsl-editor .tsl-s-steps__list {
+	display: grid;
+	gap: 2px;
+	margin: 6px 0 0;
+	padding: 0;
+	list-style: none;
+}
+.tsl-editor .tsl-s-steps__list li {
+	margin: 0;
+}
+.tsl-s-steps__step {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	padding: 5px 6px;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: var(--tsl-text);
+	font: inherit;
+	font-size: 13px;
+	text-align: start;
+	cursor: pointer;
+}
+.tsl-s-steps__step:hover {
+	background: var(--tsl-card);
+}
+.tsl-s-steps__tick {
+	display: grid;
+	place-items: center;
+	width: 20px;
+	height: 20px;
+	border: 1px solid var(--tsl-line-strong);
+	border-radius: 50%;
+	color: var(--tsl-muted);
+	font-size: 11px;
+	font-weight: 700;
+}
+.tsl-editor .tsl-s-steps__tick svg {
+	width: 13px;
+	height: 13px;
+	stroke-width: 3;
+}
+.is-done .tsl-s-steps__tick {
+	border-color: var(--tsl-blue);
+	background: var(--tsl-blue);
+	color: #fff;
+}
+.is-done .tsl-s-steps__step > span:nth-child(2) {
+	color: var(--tsl-muted);
+	text-decoration: line-through;
+}
+.is-next .tsl-s-steps__step {
+	font-weight: 650;
+}
+.is-next .tsl-s-steps__tick {
+	border-color: var(--tsl-blue);
+	color: var(--tsl-blue);
+}
+/* Welcome: the four steps, once */
+.tsl-editor .tsl-s-welcome {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	padding-inline-start: 22px;
+}
+.tsl-editor .tsl-s-welcome li {
+	margin: 0;
+	padding-inline-start: 4px;
+}
+.tsl-editor .tsl-s-welcome li::marker {
+	color: var(--tsl-blue);
+	font-weight: 700;
+}
+.tsl-editor .tsl-s-welcome .tsl-s-help {
+	display: block;
+}
+/* Help and Publishing: the title right over what it is about, as the other titles of Use it. */
+.tsl-editor :is(.tsl-s-helpbox, .tsl-s-publishing) { gap: 10px; }
+.tsl-editor :is(.tsl-s-helpbox, .tsl-s-publishing) > h3 { margin-bottom: 0; }
+/* A link in the words of the panel never has the blue of WordPress: the ink of the panel, a thin line under it. */
+.tsl-editor :is(p, td, dd, label, .tsl-s-help) a:not([class]),
+.tsl-editor :is(p, td, dd, label, .tsl-s-help) a:not([class]):visited {
+	color: var(--tsl-ink);
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+.tsl-editor :is(p, td, dd, label, .tsl-s-help) a:not([class]):hover {
+	color: var(--tsl-ct);
+}
+.tsl-editor a.tsl-s-link,
+.tsl-editor a.tsl-s-link:hover {
+	color: var(--tsl-ink);
+	text-decoration: none;
+}
+.tsl-s-found {
+	position: absolute;
+	inset: calc(100% + 2px) 20px auto;
+	overflow: auto;
+	max-height: min(440px, 60vh);
+	padding: 6px;
+	border: 1px solid var(--tsl-line-strong);
+	border-radius: 12px;
+	background: var(--tsl-card);
+	box-shadow: 0 18px 44px -16px rgba(0, 0, 0, 0.5);
+}
+.tsl-s-found ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.tsl-s-found li {
+	margin: 0;
+	padding: 8px 10px;
+	border-radius: 8px;
+	cursor: pointer;
+}
+.tsl-s-found li[aria-selected="true"] {
+	background: color-mix(in srgb, var(--tsl-blue) 16%, var(--tsl-card));
+	outline: 2px solid transparent; /* seen in forced colours */
+	outline-offset: -2px;
+}
+.tsl-s-found :is(b, small) {
+	display: block;
+	overflow-wrap: anywhere;
+}
+.tsl-s-found b {
+	color: var(--tsl-ink);
+	font-weight: 600;
+}
+.tsl-s-found .is-away b {
+	color: var(--tsl-muted);
+}
+.tsl-s-found small {
+	color: var(--tsl-muted);
+	font-size: 13px;
+}
+.tsl-editor .tsl-s-found .tsl-s-help {
+	padding: 8px 10px;
+}
+.tsl-editor .is-found {
+	border-radius: 8px;
+	outline: 2px solid var(--tsl-blue);
+	outline-offset: 6px;
+	animation: tsl-s-mark 2.4s;
+}
+@keyframes tsl-s-mark {
+	from {
+		background: color-mix(in srgb, var(--tsl-blue) 24%, transparent);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.tsl-editor .is-found {
+		animation: none;
+	}
+}
+/* An option under the name of its group: the mark goes round the option, not the name (--tsl-s-found-top: where the option starts) */
+.tsl-editor .tsl-s-field.has-group-name.is-found {
+	position: relative;
+	outline: 0;
+	animation: none;
+}
+.tsl-editor .tsl-s-field.has-group-name.is-found::after {
+	content: "";
+	position: absolute;
+	inset: var(--tsl-s-found-top, 0) 0 0;
+	border-radius: 8px;
+	outline: 2px solid var(--tsl-blue);
+	outline-offset: 6px;
+	pointer-events: none;
+	animation: tsl-s-mark 2.4s;
+}
+@media (prefers-reduced-motion: reduce) {
+	.tsl-editor .tsl-s-field.has-group-name.is-found::after {
+		animation: none;
+	}
+}
+.tsl-s-tabs {
+	display: grid;
+	grid-template-columns: repeat(4, auto);
+	padding: 6px 8px 0;
+	border-bottom: 1px solid var(--tsl-line);
+}
+.tsl-s-tabs button {
+	position: relative;
+	display: grid;
+	justify-items: center;
+	gap: 3px;
+	padding: 8px 4px 10px;
+	border: 0;
+	border-radius: 8px 8px 0 0;
+	white-space: nowrap;
+	background: none;
+	color: var(--tsl-muted);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+}
+.tsl-s-tabs button:hover {
+	color: var(--tsl-ink);
+}
+.tsl-s-tabs button[aria-selected="true"] {
+	color: var(--tsl-ink);
+}
+.tsl-s-tabs button[aria-selected="true"]::after {
+	content: "";
+	position: absolute;
+	inset: auto 12px -1px;
+	height: 3px;
+	border-radius: 3px 3px 0 0;
+	background: var(--tsl-c);
+}
+.tsl-s-panel {
+	/* Its own place: texts only for screen readers stay inside it, and never make the page longer. */
+	position: relative;
+	min-height: 0;
+	padding: 20px;
+	overflow: auto;
+	overscroll-behavior: contain;
+	scrollbar-gutter: stable;
+}
+.tsl-s-panel:focus-visible {
+	outline-offset: -3px !important;
+}
+
+/* Cards and drawings ------------------------------------------------------------------------ */
+.tsl-s-layouts button {
+	display: grid;
+	gap: 1px;
+	align-content: start;
+	padding: 8px 8px 9px;
+	border: 2px solid var(--tsl-line);
+	border-radius: 12px;
+	background: var(--tsl-card);
+	color: var(--tsl-text);
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+	transition: border-color 0.15s;
+}
+.tsl-s-layouts button:hover {
+	border-color: var(--tsl-faint);
+}
+.tsl-s-layouts button[aria-pressed="true"] {
+	border-color: var(--tsl-blue);
+}
+.tsl-s-art {
+	display: block;
+	box-sizing: border-box;
+	overflow: hidden;
+	aspect-ratio: 8 / 5;
+	margin-bottom: 6px;
+	border: 1px solid color-mix(in srgb, var(--tsl-ink) 18%, transparent);
+	border-radius: 7px;
+	background-clip: padding-box;
+	line-height: 0;
+}
+.tsl-editor .tsl-s-art svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	stroke: none;
+}
+.tsl-s-layouts {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+}
+.tsl-s-layouts button {
+	padding: 4px 4px 7px;
+	border-radius: 10px;
+	text-align: center;
+	font-size: 13px;
+	font-weight: 600;
+}
+.tsl-s-layouts .tsl-s-art {
+	margin-bottom: 4px;
+	background: var(--tsl-soft);
+	color: var(--tsl-faint);
+}
+.tsl-s-layouts button[aria-pressed="true"] .tsl-s-art {
+	color: var(--tsl-blue);
+}
+/* Quick styles: like the layouts, smaller; the drawing shows the style on white when it has no background */
+.tsl-editor .tsl-s-look.is-changed {
+	border-style: dashed;
+	border-color: var(--tsl-blue);
+}
+.tsl-s-looks__more {
+	justify-self: start;
+}
+.tsl-s-mystyles {
+	margin-top: 18px;
+}
+.tsl-s-looks {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+}
+.tsl-editor .tsl-s-look {
+	display: grid;
+	align-content: start;
+	padding: 4px 4px 7px;
+	border: 2px solid var(--tsl-line);
+	border-radius: 10px;
+	background: var(--tsl-card);
+	color: var(--tsl-text);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.25;
+	text-align: center;
+	cursor: pointer;
+}
+.tsl-editor .tsl-s-look:hover {
+	border-color: var(--tsl-faint);
+}
+.tsl-editor .tsl-s-look[aria-pressed="true"] {
+	border-color: var(--tsl-blue);
+}
+.tsl-s-look .tsl-s-art {
+	margin-bottom: 5px;
+	background-color: #fff;
+}
+/* My styles: a list like that of the galleries */
+.tsl-s-styles {
+	position: relative;
+	overflow: visible;
+	border: 1px solid var(--tsl-line);
+	border-radius: 14px;
+}
+.tsl-s-styles__list {
+	max-height: 318px;
+	margin: 0;
+	padding: 6px;
+	overflow: auto;
+	list-style: none;
+}
+.tsl-s-styles > .tsl-s-menu__search {
+	display: block; /* a label is inline: its margins would not count, and the list would slide under it */
+	margin: 8px 8px 2px;
+}
+.tsl-s-styles > .tsl-s-help {
+	margin: 0;
+	padding: 14px 14px 0;
+}
+.tsl-editor .tsl-s-styles__use {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+	padding: 6px;
+	border: 0;
+	border-radius: 10px;
+	background: none;
+	color: var(--tsl-text);
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+.tsl-editor .tsl-s-styles__use > svg {
+	flex: none;
+	color: var(--tsl-blue);
+	stroke-width: 2.4;
+}
+.tsl-s-styles__cover {
+	width: 66px;
+	height: auto;
+	overflow: visible;
+	background: none;
+}
+.tsl-s-styles__cover .tsl-s-art {
+	width: 100%;
+	margin: 0;
+	border-radius: 8px;
+}
+.tsl-s-styles__foot {
+	display: grid;
+	gap: 8px;
+	padding: 8px;
+	border-top: 1px solid var(--tsl-line);
+}
+.tsl-s-styles > .tsl-s-help + .tsl-s-styles__foot {
+	padding: 12px 14px 14px;
+	border: 0;
+}
+.tsl-s-styles__foot .tsl-s-btn {
+	justify-content: center;
+	min-width: 0;
+}
+.tsl-s-styles__foot .tsl-s-btn span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.tsl-s-styles__foot .tsl-s-btn[hidden] {
+	display: none;
+}
+/* Where this is */
+.tsl-s-crumbs {
+	display: flex;
+	flex: 0 1 auto;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+	color: var(--tsl-muted);
+}
+.tsl-editor .tsl-s-crumbs > svg {
+	width: 16px;
+	height: 16px;
+}
+[dir="rtl"] .tsl-s-crumbs > svg {
+	transform: scaleX(-1);
+}
+.tsl-editor .tsl-s-crumb {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	min-height: 40px;
+	padding: 0 8px;
+	border-radius: 9px;
+	color: var(--tsl-text);
+	font-size: 15px;
+	font-weight: 600;
+	text-decoration: none;
+}
+.tsl-editor a.tsl-s-crumb:hover {
+	background: var(--tsl-soft);
+	color: var(--tsl-ink);
+}
+.tsl-s-crumb.is-out {
+	box-shadow: inset 0 0 0 2px var(--tsl-blue);
+	background: color-mix(in srgb, var(--tsl-blue) 16%, transparent);
+}
+.tsl-editor .tsl-s-crumb h1 {
+	overflow: hidden;
+	margin: 0;
+	padding: 0;
+	color: var(--tsl-ink);
+	font-size: 18px;
+	font-weight: 650;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+/* The page of the galleries */
+.tsl-s-home {
+	position: relative;
+	overflow: auto;
+	padding: 24px;
+	background: color-mix(in srgb, var(--tsl-ink) 4%, var(--tsl-card));
+}
+.tsl-s-home__find {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 12px;
+	margin: 0 0 22px;
+}
+.tsl-s-home__find .tsl-s-menu__search {
+	display: block;
+	flex: 0 1 340px;
+	min-width: min(220px, 100%);
+}
+.tsl-editor .tsl-s-home__find select.tsl-s-input {
+	flex: none;
+	width: auto;
+}
+.tsl-s-home__find .tsl-s-help {
+	flex-basis: 100%;
+}
+.tsl-s-home__find .tsl-s-help:empty {
+	display: none;
+}
+/* Found: under its card, the albums a gallery is in. */
+.tsl-s-tile.has-place {
+	display: grid;
+	grid-template-rows: 1fr auto;
+}
+.tsl-editor .tsl-s-tile.has-place > :is(a, .tsl-s-menu__more) {
+	grid-area: 1 / 1;
+	min-width: 0;
+}
+.tsl-editor .tsl-s-tile.has-place > .tsl-s-menu__more {
+	position: relative;
+	inset: auto;
+	align-self: end;
+	justify-self: end;
+	margin: 0 10px 12px;
+}
+.tsl-s-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(200px, 44%), 1fr));
+	gap: 22px 18px;
+	margin: 4px 0 18px;
+	padding: 0;
+	list-style: none;
+}
+.tsl-s-tile {
+	position: relative;
+	min-width: 0;
+	margin: 0;
+	border-radius: 16px;
+	touch-action: manipulation;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+.tsl-editor .tsl-s-tile > a {
+	display: block;
+	height: 100%;
+	box-sizing: border-box;
+	padding: 8px 8px 12px;
+	border: 1px solid var(--tsl-line);
+	border-radius: 16px;
+	background: var(--tsl-card);
+	color: var(--tsl-muted);
+	text-decoration: none;
+	transition: border-color 0.15s, transform 0.15s;
+}
+.tsl-editor .tsl-s-tile > a:hover {
+	border-color: var(--tsl-faint);
+}
+/* An album: other sheets under the first. */
+.tsl-s-tile.is-album::before,
+.tsl-s-tile.is-album::after {
+	content: "";
+	position: absolute;
+	inset: -5px 10px auto;
+	height: 30px;
+	border: 1px solid var(--tsl-line-strong);
+	border-radius: 14px 14px 0 0;
+	background: var(--tsl-soft);
+}
+.tsl-s-tile.is-album::before {
+	inset: -9px 20px auto;
+	opacity: 0.7;
+}
+.tsl-s-tile > a {
+	position: relative;
+	z-index: 1;
+}
+.tsl-s-tile__cover {
+	display: grid;
+	place-items: center;
+	overflow: hidden;
+	aspect-ratio: 4 / 3;
+	margin-bottom: 10px;
+	border-radius: 10px;
+	background: var(--tsl-soft);
+	color: var(--tsl-faint);
+}
+.tsl-editor .tsl-s-tile__cover > svg {
+	width: 34px;
+	height: 34px;
+	stroke-width: 1.4;
+}
+.tsl-s-tile__cover img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	object-fit: cover;
+	pointer-events: none;
+}
+.tsl-s-tile__cover {
+	position: relative;
+}
+.tsl-s-tile__cover.is-many {
+	grid-template-columns: 1fr 1fr;
+	grid-auto-rows: minmax(0, 1fr);
+	gap: 3px;
+}
+.tsl-s-tile__cover.is-many img:nth-child(3):last-child {
+	grid-column: span 2;
+}
+.tsl-s-tile b {
+	display: block;
+	overflow: hidden;
+	margin-inline: 4px 34px;
+	color: var(--tsl-ink);
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+.tsl-s-tile small {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-inline: 4px 34px;
+	font-size: 13px;
+}
+.tsl-editor .tsl-s-tile > .tsl-s-menu__more {
+	position: absolute;
+	z-index: 2;
+	inset-block-end: 12px;
+	inset-inline-end: 10px;
+}
+.tsl-editor .tsl-s-tile.is-picked > a {
+	border-color: var(--tsl-blue);
+	box-shadow: 0 0 0 2px var(--tsl-blue);
+}
+.tsl-s-ticks__all {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 0 8px;
+}
+.tsl-s-ticks__all label {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 44px;
+	cursor: pointer;
+}
+.tsl-s-ask__foot {
+	flex-wrap: wrap;
+}
+.tsl-s-tile:has(> .tsl-s-menu__actions) {
+	z-index: 20;
+}
+.tsl-s-tile > .tsl-s-menu__actions {
+	z-index: 3;
+	width: max-content;
+	max-width: 280px;
+}
+.tsl-s-tile.is-held {
+	z-index: 30;
+	pointer-events: none;
+}
+.tsl-editor .tsl-s-tile.is-held > a {
+	border-color: var(--tsl-blue);
+	box-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.5);
+}
+.tsl-editor .tsl-s-tile.is-in > a {
+	border-color: var(--tsl-blue);
+	box-shadow: 0 0 0 3px var(--tsl-blue);
+	transform: scale(1.03);
+}
+.tsl-s-tile.is-before > a::after,
+.tsl-s-tile.is-after > a::after {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: -12px;
+	width: 4px;
+	border-radius: 4px;
+	background: var(--tsl-blue);
+}
+.tsl-s-tile.is-after > a::after {
+	inset-inline: auto -12px;
+}
+.tsl-editor .tsl-s-home .tsl-s-empty {
+	max-width: 460px;
+	margin: 8vh auto 0;
+}
+/* A window for one thing */
+.tsl-editor .tsl-s-ask {
+	width: min(460px, calc(100vw - 32px));
+	max-height: min(680px, calc(100dvh - 48px));
+	padding: 0;
+	border: 1px solid var(--tsl-line-strong);
+	border-radius: 18px;
+	background: var(--tsl-card);
+	color: var(--tsl-text);
+	font-size: 14px;
+	box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
+}
+.tsl-editor .tsl-s-ask.is-wide {
+	width: min(640px, calc(100vw - 32px));
+	max-height: min(760px, calc(100dvh - 48px));
+}
+.tsl-s-ask::backdrop {
+	background: rgba(0, 0, 0, 0.5);
+}
+.tsl-s-ask form {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	max-height: inherit;
+}
+.tsl-s-ask__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 16px 16px 8px 20px;
+}
+.tsl-editor .tsl-s-ask__head h2 {
+	margin: 0;
+	color: var(--tsl-ink);
+	font-size: 17px;
+	font-weight: 650;
+	overflow-wrap: anywhere;
+}
+.tsl-s-ask__in {
+	display: grid;
+	gap: 14px;
+	align-content: start;
+	overflow: auto;
+	padding: 6px 20px 18px;
+}
+.tsl-s-ask__in > :is(.tsl-s-field, p) {
+	margin: 0;
+}
+.tsl-s-ask__foot {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 12px 20px;
+	border-top: 1px solid var(--tsl-line);
+}
+.tsl-s-ticks {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.tsl-s-ticks li {
+	margin: 0;
+}
+.tsl-s-ticks li:not(.tsl-s-menu__none) {
+	content-visibility: auto;
+	contain-intrinsic-size: auto 56px;
+}
+.tsl-s-finder {
+	position: sticky;
+	top: -6px;
+	z-index: 1;
+	margin: -6px 0;
+	padding: 6px 0;
+	background: var(--tsl-card);
+}
+.tsl-s-finder .tsl-s-menu__search {
+	display: block;
+}
+.tsl-editor .tsl-s-finder .tsl-s-help:not(:empty) {
+	margin-top: 8px;
+}
+.tsl-s-ticks label {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 56px;
+	padding: 4px 8px;
+	border-radius: 10px;
+	cursor: pointer;
+}
+.tsl-s-ticks label:hover {
+	background: var(--tsl-soft);
+}
+.tsl-s-ticks :is(b, small) {
+	display: block;
+}
+.tsl-s-ticks b {
+	color: var(--tsl-ink);
+	overflow-wrap: anywhere;
+}
+.tsl-s-ticks small {
+	color: var(--tsl-muted);
+	font-size: 13px;
+}
+.tsl-editor .tsl-switch:focus:not(:focus-visible) {
+	border-color: transparent;
+	outline: 0;
+	box-shadow: none;
+}
+
+/* Groups and fields ------------------------------------------------------------------------------ */
+.tsl-s-groups {
+	margin: 0;
+}
+.tsl-s-group {
+	border-bottom: 1px solid var(--tsl-line);
+}
+/* Styles and layouts fold away: closed, their name and the choice in use. Every part of Design is one row
+   of the same height, with a line under it, and its arrow in the same place. */
+.tsl-s-fold {
+	margin: 0;
+	border-bottom: 1px solid var(--tsl-line);
+}
+.tsl-s-fold > summary {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 48px;
+	color: var(--tsl-ink);
+	font-size: 14px;
+	font-weight: 600;
+	list-style: none;
+	cursor: pointer;
+}
+.tsl-s-fold > summary::-webkit-details-marker {
+	display: none;
+}
+.tsl-s-fold__now {
+	min-width: 0;
+	overflow: hidden;
+	color: var(--tsl-muted);
+	font-weight: 400;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.tsl-s-fold__now:not(:empty)::before {
+	content: "· ";
+}
+.tsl-s-fold > summary svg {
+	margin-inline-start: auto;
+	flex: none;
+	color: var(--tsl-muted);
+	transition: transform 0.2s;
+}
+.tsl-s-fold[open] > summary svg {
+	transform: rotate(180deg);
+}
+.tsl-s-fold__in {
+	padding: 4px 0 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+	.tsl-s-fold > summary svg {
+		transition: none;
+	}
+}
+.tsl-s-group > summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 48px;
+	color: var(--tsl-ink);
+	font-weight: 600;
+	list-style: none;
+	cursor: pointer;
+}
+.tsl-s-group > summary::-webkit-details-marker {
+	display: none;
+}
+.tsl-s-group > summary svg {
+	color: var(--tsl-muted);
+	transition: transform 0.2s;
+}
+.tsl-s-group[open] > summary svg {
+	transform: rotate(180deg);
+}
+.tsl-s-group__in,
+.tsl-s-plain {
+	display: grid;
+	gap: 18px;
+	padding: 4px 0 20px;
+}
+.tsl-s-field {
+	display: grid;
+	gap: 7px;
+	min-width: 0;
+}
+.tsl-s-field--switch {
+	grid-template-columns: 1fr auto;
+	align-items: center;
+}
+.tsl-s-field--switch .tsl-s-help {
+	grid-column: 1 / -1;
+}
+.tsl-s-label {
+	color: var(--tsl-text);
+	font-weight: 600;
+}
+.tsl-editor .tsl-s-help {
+	margin: 0;
+	color: var(--tsl-muted);
+	font-size: 13px;
+}
+.tsl-editor .tsl-s-warn {
+	margin: 0;
+	color: var(--tsl-danger);
+	font-size: 13px;
+	font-weight: 600;
+}
+.tsl-editor .tsl-s-css {
+	min-height: 180px;
+	font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	font-size: 13px;
+	line-height: 1.5;
+	white-space: pre;
+	overflow: auto;
+	tab-size: 2;
+}
+.tsl-editor .tsl-s-warn:empty {
+	display: none;
+}
+.tsl-s-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+.tsl-s-value {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--tsl-muted);
+	font-size: 13px;
+}
+.tsl-s-value .tsl-s-link {
+	min-height: 28px;
+	padding: 0 10px;
+	color: var(--tsl-muted);
+}
+.tsl-s-value .tsl-s-link[aria-pressed="true"] {
+	border-color: var(--tsl-ink);
+	background: var(--tsl-ink);
+	color: var(--tsl-card);
+}
+/* The edge of a field must be seen to find the field: in the light theme the line of the cards is too faint for it
+   (1.5:1 on white), so fields have a darker one, 3.4:1 on white and 3.1:1 on the soft grey. The dark theme keeps its own. */
+.tsl-editor {
+	--tsl-s-field-line: #8b8b94;
+}
+body.tsl-theme-dark .tsl-editor {
+	--tsl-s-field-line: var(--tsl-line-strong);
+}
+@media (prefers-color-scheme: dark) {
+	body.tsl-theme-auto .tsl-editor {
+		--tsl-s-field-line: var(--tsl-line-strong);
+	}
+}
+.tsl-editor :is(.tsl-s-input, .tsl-s-number, .tsl-s-hex) {
+	min-height: 40px;
+	margin: 0;
+	padding: 8px 12px;
+	border: 1px solid var(--tsl-s-field-line);
+	border-radius: 10px;
+	background-color: var(--tsl-card);
+	box-shadow: none;
+	color: var(--tsl-text);
+	font-size: 14px;
+	line-height: 1.4;
+}
+.tsl-editor .tsl-s-input {
+	width: 100%;
+	max-width: none;
+}
+.tsl-editor select.tsl-s-input,
+.tsl-editor select.tsl-s-input:is(:hover, :focus, :active) {
+	padding-inline-end: 34px;
+	background: var(--tsl-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%238b8b94' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 18px;
+	color: var(--tsl-text);
+	cursor: pointer;
+}
+[dir="rtl"] .tsl-editor select.tsl-s-input {
+	background-position: left 10px center;
+}
+.tsl-editor select.tsl-s-input option {
+	background: var(--tsl-card);
+	color: var(--tsl-text);
+}
+.tsl-editor :is(input, textarea):is(:hover, :focus, :active) {
+	color: var(--tsl-text);
+}
+.tsl-editor textarea.tsl-s-input {
+	resize: vertical;
+}
+.tsl-editor .tsl-s-number {
+	width: 62px;
+	min-height: 32px;
+	padding: 2px 4px 2px 8px;
+	border-radius: 8px;
+	text-align: end;
+}
+.tsl-editor .tsl-s-hex {
+	width: 104px;
+	min-height: 34px;
+	padding: 2px 8px;
+	border-radius: 8px;
+	font-variant-numeric: tabular-nums;
+}
+.tsl-editor :is(.tsl-s-input, .tsl-s-number, .tsl-s-hex):focus {
+	border-color: var(--tsl-blue);
+	outline: 1px solid var(--tsl-blue);
+}
+.tsl-editor ::placeholder {
+	color: var(--tsl-faint);
+	opacity: 1;
+}
+/* Use it: what comes after the shortcode (On another site, Password) keeps the distance of a heading */
+.tsl-s-row--code + .tsl-s-plain {
+	margin-top: 20px;
+}
+.tsl-editor .tsl-s-ask__wrong {
+	color: var(--tsl-danger);
+}
+.tsl-s-row--code .tsl-s-code {
+	flex: 1;
+	min-width: 0;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 12px;
+}
+.tsl-editor .tsl-s-field > input[type="range"]{
+	appearance: none;
+	width: 100%;
+	height: 24px;
+	margin: 0;
+	border: 0;
+	background: linear-gradient(var(--tsl-blue) 0 0) 0 50% / var(--at, 50%) 4px no-repeat, linear-gradient(var(--tsl-line-strong) 0 0) 0 50% / 100% 4px no-repeat;
+	box-shadow: none;
+	cursor: pointer;
+}
+.tsl-editor input[type="range"]::-webkit-slider-thumb {
+	appearance: none;
+	width: 20px;
+	height: 20px;
+	border: 2px solid var(--tsl-blue);
+	border-radius: 50%;
+	background: var(--tsl-card);
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+.tsl-editor input[type="range"]::-moz-range-thumb {
+	width: 16px;
+	height: 16px;
+	border: 2px solid var(--tsl-blue);
+	border-radius: 50%;
+	background: var(--tsl-card);
+}
+.tsl-editor input[type="range"]:focus-visible {
+	outline: 2px solid var(--tsl-blue);
+	outline-offset: 2px;
+	border-radius: 8px;
+}
+.tsl-s-color {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.tsl-s-swatch {
+	position: relative;
+	display: block;
+	width: 34px;
+	height: 34px;
+	overflow: hidden;
+	border-radius: 50%;
+	box-shadow: inset 0 0 0 1px var(--tsl-faint);
+}
+.tsl-s-swatch input {
+	position: absolute;
+	inset: -8px;
+	width: 50px;
+	height: 50px;
+	padding: 0;
+	border: 0;
+	cursor: pointer;
+}
+.tsl-s-swatch.is-auto input {
+	opacity: 0;
+}
+.tsl-s-swatch.is-auto {
+	background: linear-gradient(135deg, transparent 47%, #dc2626 47% 53%, transparent 53%);
+}
+.tsl-s-swatch:has(:focus-visible) {
+	outline: 2px solid var(--tsl-blue);
+	outline-offset: 2px;
+}
+.is-hollow .tsl-s-screen {
+	visibility: hidden;
+}
+.tsl-s-empty {
+	display: grid;
+	justify-items: center;
+	gap: 6px;
+	margin: 20px 0;
+	padding: 36px 16px;
+	border: 1.5px dashed var(--tsl-faint);
+	border-radius: 14px;
+	text-align: center;
+}
+.tsl-editor .tsl-s-empty :is(h2, h3, p) {
+	margin: 0;
+}
+.tsl-editor .tsl-s-empty h2 {
+	color: var(--tsl-ink);
+	font-size: 18px;
+	font-weight: 650;
+	line-height: 1.3;
+}
+.tsl-s-empty .tsl-s-btn {
+	margin-top: 10px;
+}
+.tsl-s-use {
+	display: grid;
+	gap: 8px;
+}
+.tsl-s-bar .tsl-s-icon[aria-pressed="true"],
+.tsl-s-bar .tsl-s-railbtn[aria-expanded="false"] {
+	background: var(--tsl-blue);
+	color: var(--tsl-card);
+}
+.tsl-s-adds {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 16px;
+}
+.tsl-s-adds .tsl-s-btn {
+	min-height: 40px;
+	padding-inline: 12px;
+}
+.tsl-s-btn.is-danger {
+	color: var(--tsl-danger);
+}
+.tsl-s-btn.is-danger:hover:not(:disabled) {
+	border-color: var(--tsl-danger);
+	color: var(--tsl-danger);
+}
+.tsl-s-danger {
+	border-color: color-mix(in srgb, var(--tsl-danger) 45%, var(--tsl-line));
+	color: var(--tsl-danger);
+}
+
+/* Smaller screens --------------------------------------------------------------------------------------- */
+@media (max-width: 1100px) {
+	.tsl-s-body {
+		grid-template-columns: minmax(0, 1fr) 330px;
+	}
+}
+@media (max-width: 860px) {
+	.tsl-has-editor .tsl-admin {
+		margin-inline-start: -10px;
+	}
+	.tsl-editor {
+		height: auto;
+	}
+	.tsl-s-body {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: 52vh auto;
+	}
+	.tsl-editor.is-alone .tsl-s-body {
+		grid-template-rows: max(52vh, 100dvh - 220px);
+	}
+	.tsl-s-rail {
+		border: 0;
+		border-top: 1px solid var(--tsl-line);
+	}
+	.tsl-s-tabs {
+		position: sticky;
+		top: 46px;
+		z-index: 5;
+		background: var(--tsl-card);
+	}
+	.tsl-expanded .tsl-s-tabs {
+		top: 0;
+	}
+	.tsl-s-panel {
+		overflow: visible;
+	}
+	.tsl-s-stage {
+		padding: 12px;
+	}
+}
+@media (max-width: 600px) {
+	.tsl-s-bar {
+		padding: 8px 12px;
+	}
+	/* On a phone the list comes up from the bottom. */
+	.tsl-editor .tsl-s-menu__more {
+		width: 44px;
+		min-height: 44px;
+	}
+	.tsl-s-menu__actions button {
+		min-height: 46px;
+	}
+	.tsl-s-toasts {
+		inset-block-end: calc(12px + env(safe-area-inset-bottom));
+		padding: 0 12px;
+	}
+	.tsl-s-status {
+		min-width: 0;
+	}
+	.tsl-s-back {
+		width: 40px;
+		padding: 0;
+	}
+	.tsl-s-back span {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	.tsl-s-bar .tsl-s-seg button {
+		padding: 0 9px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.tsl-editor * {
+		transition: none !important;
+	}
+}
+.tsl-editor a.tsl-s-btn,
+.tsl-editor a.tsl-s-btn:hover {
+	text-decoration: none;
+}
+
+/* Settings of the whole site: one part each, the same look */
+.tsl-s-set {
+	display: grid;
+	gap: 10px;
+	min-width: 0;
+	margin: 0;
+	padding: 18px 0;
+	border: 0;
+	border-top: 1px solid var(--tsl-line);
+}
+.tsl-s-set:first-child {
+	padding-top: 4px;
+	border-top: 0;
+}
+.tsl-s-set > legend {
+	float: left; /* a legend sits on the border of its fieldset, unless it floats */
+	width: 100%;
+	margin: 0 0 10px;
+	padding: 0;
+}
+.tsl-editor .tsl-s-set .tsl-s-help {
+	margin: 0;
+}
+.tsl-s-choice {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 12px 14px;
+	border: 1px solid var(--tsl-line);
+	border-radius: 12px;
+	cursor: pointer;
+}
+.tsl-s-choice:hover {
+	border-color: var(--tsl-faint);
+}
+.tsl-s-choice:has(input:checked) {
+	border-color: #2563eb;
+	background: color-mix(in srgb, #2563eb 10%, transparent);
+}
+.tsl-s-choice:has(input:focus-visible) {
+	outline: 2px solid var(--tsl-blue);
+	outline-offset: 2px;
+}
+.tsl-editor .tsl-s-choice input {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	margin: 2px 0 0;
+	appearance: auto; /* not the radio of WordPress, which is white on a dark panel */
+	accent-color: #2563eb;
+}
+.tsl-s-choice > span {
+	display: grid;
+	gap: 2px;
+}
+.tsl-s-choice small {
+	color: var(--tsl-muted);
+	font-size: 13px;
+}
+.tsl-editor .tsl-s-warn {
+	color: var(--tsl-danger);
+}
+/* A question: the same window, with the words of the answer on its buttons */
+.tsl-editor .tsl-s-ask--sure .tsl-s-ask__in p {
+	color: var(--tsl-muted);
+	line-height: 1.55;
+}
+.tsl-editor .tsl-s-ask .tsl-s-btn--main.is-danger,
+.tsl-editor .tsl-s-ask .tsl-s-btn--main.is-danger:hover:not(:disabled) {
+	border-color: var(--tsl-danger);
+	background: var(--tsl-danger);
+	color: #fff;
+}
+.tsl-editor .tsl-s-ask .tsl-s-btn--main.is-danger:hover:not(:disabled) {
+	filter: brightness(0.92);
+}
+
+.tsl-s-tabs button {
+	position: relative;
+}
+.tsl-s-tabs button.is-changed::after {
+	content: "";
+	position: absolute;
+	inset-block-start: 6px;
+	inset-inline-start: calc(50% + 9px);
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--tsl-blue);
+}
+
+/* See all: the photos in the large space, in place of the preview ----------------------------------- */
+.tsl-s-stage.is-wall > .tsl-s-screen {
+	visibility: hidden;
+}
+.tsl-s-wall {
+	position: absolute;
+	inset: 0;
+	z-index: 4;
+	overflow: auto;
+	overscroll-behavior: contain;
+	padding: 0 22px;
+	background: color-mix(in srgb, var(--tsl-ink) 9%, var(--tsl-card));
+	user-select: none;
+}
+.tsl-s-wall[hidden] {
+	display: none;
+}
+.tsl-s-field > .tsl-s-menu__search {
+	margin-bottom: 6px;
+}
+/* In the large space the actions are one row under the photos. */
+.tsl-s-wall:not([hidden]) {
+	display: flex;
+	flex-direction: column;
+}
+@media (max-width: 860px) {
+	.tsl-editor.is-wall .tsl-s-body {
+		grid-template-rows: max(60vh, 100dvh - 120px);
+	}
+	.tsl-editor.is-wall .tsl-s-rail {
+		display: none;
+	}
+	.tsl-editor.is-wall.has-sheet .tsl-s-rail {
+		position: fixed;
+		inset: auto 0 0;
+		z-index: 100001;
+		display: block;
+		max-height: min(78dvh, 720px);
+		overflow: auto;
+		overscroll-behavior: contain;
+		border: 0;
+		border-radius: 18px 18px 0 0;
+		background: var(--tsl-card);
+		box-shadow: 0 -18px 50px -12px rgba(0, 0, 0, 0.55);
+		padding-bottom: env(safe-area-inset-bottom);
+		animation: tsl-s-sheet 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+	.tsl-editor.is-wall.has-sheet :is(.tsl-s-settings, .tsl-s-tabs) {
+		display: none;
+	}
+	.tsl-editor.is-wall.has-sheet .tsl-s-panel {
+		padding-top: 0;
+	}
+	.tsl-editor.is-wall .tsl-s-stage {
+		padding: 0;
+	}
+	.tsl-s-wall {
+		padding: 0 12px;
+	}
+}
+@keyframes tsl-s-sheet {
+	from {
+		transform: translateY(40px);
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.tsl-editor.is-wall.has-sheet .tsl-s-rail {
+		animation: none;
+	}
+}
+
+/* The Photos tab: the bar over the photos ------------------------------------------------------------ */
+.tsl-editor.is-wall .tsl-s-devices {
+	display: none;
+}
+.tsl-editor .tsl-s-btn--quiet {
+	border-color: transparent;
+	background: none;
+}
+.tsl-editor .tsl-s-btn--quiet:hover {
+	background: var(--tsl-soft);
+}
+.tsl-editor .tsl-s-btn--quiet[aria-pressed="true"] {
+	border-color: var(--tsl-blue);
+	background: color-mix(in srgb, var(--tsl-blue) 16%, var(--tsl-card));
+	color: var(--tsl-ink);
+}
+.tsl-s-wall .tsl-s-menu__actions {
+	position: absolute;
+	z-index: 8;
+	min-width: 250px;
+}
+
+/* An empty gallery: only Photos can be opened. */
+.tsl-editor .tsl-s-tabs button:disabled {
+	opacity: 0.38;
+	cursor: not-allowed;
+}
+.tsl-editor .tsl-s-tabs button:disabled:hover {
+	color: inherit;
+}
+/* A group of a layout's own options: its name over its first one, with a line above it */
+.tsl-editor .tsl-s-group-name {
+	display: block;
+	margin: 10px 0 5px;
+	padding-top: 16px;
+	border-top: 1px solid var(--tsl-line);
+	color: var(--tsl-muted);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.tsl-editor .tsl-s-field.has-group-name > .tsl-s-group-name {
+	grid-column: 1 / -1; /* over a switch and its label both */
+}
+/* The bar follows the width of the space of the photos, not of the window. */
+.tsl-s-wall {
+	container-type: inline-size;
+}
+
+/* Options with a value for each screen: only the one of the screen chosen at the top. */
+.tsl-editor .is-other-screen {
+	display: none !important;
+}
+.tsl-editor .tsl-s-tile__pages {
+	display: flex;
+	flex-wrap: wrap; /* the sign stays with the name of the page, which ends in "…"; "+1 more" on the line under them */
+	align-items: center;
+	gap: 5px;
+	min-width: 0;
+	margin-top: 2px;
+	color: var(--tsl-muted);
+}
+.tsl-editor .tsl-s-tile__pages svg {
+	flex: none;
+	width: 13px;
+	height: 13px;
+}
+.tsl-editor .tsl-s-tile__pages > span:first-of-type {
+	flex: 1 1 0;
+	overflow: hidden;
+	min-width: 0;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.tsl-s-tile__more {
+	flex: none;
+}
+.tsl-editor .tsl-s-tile__pages > .tsl-s-tile__more { flex-basis: 100%; }
+/* The name of the page ends before the button of the card's menu, low on the right, never under it. */
+.tsl-editor .tsl-s-tile__pages { padding-inline-end: 44px; }
+
+/* The layouts in families. */
+.tsl-s-families {
+	display: grid;
+	gap: 14px;
+}
+.tsl-editor .tsl-s-family__name {
+	margin: 0 0 8px;
+	color: var(--tsl-muted);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+/* The layout in use, drawn with the gallery's photos, and the button that opens the others under it. */
+.tsl-s-layout-now {
+	display: grid;
+	grid-template-columns: 104px 1fr auto;
+	align-items: center;
+	gap: 12px;
+	padding: 8px;
+	border: 1px solid var(--tsl-line);
+	border-radius: 12px;
+	background: var(--tsl-card);
+}
+.tsl-s-layout-now__art .tsl-s-art { margin: 0; background: var(--tsl-soft); color: var(--tsl-faint); }
+.tsl-s-layout-now__words { display: grid; gap: 2px; min-width: 0; }
+.tsl-s-layout-now__words > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tsl-s-layout-now__words > .tsl-s-layout-now__name { white-space: normal; } /* a long name goes on two lines, never cut */
+.tsl-s-layout-now > .tsl-s-btn { white-space: nowrap; }
+/* A narrow panel: a smaller drawing, so the name keeps its room. */
+.tsl-s-fold__in:has(> .tsl-s-layout-now) { container-type: inline-size; }
+@container (max-width: 330px) { .tsl-s-layout-now { grid-template-columns: 72px 1fr auto; gap: 10px; }
+}
+.tsl-s-layout-now__name { font-weight: 700; }
+.tsl-s-layout-now__family { color: var(--tsl-muted); font-size: 12px; }
+.tsl-s-layout-now + .tsl-s-families { margin-top: 14px; }
+.tsl-s-families[hidden] { display: none; }
+/* With the gallery's photos the places are the photos: no tint on top of them. */
+.tsl-s-art.has-photos { background: var(--tsl-soft); }
+
+/* The list of galleries: quiet buttons for what is used now and then, a note for galleries of another plugin. */
+.tsl-s-btn--quiet { gap: 6px; }
+.tsl-s-icon.tsl-s-icon--bar { width: 40px; height: 40px; border: 1px solid var(--tsl-line); border-radius: 10px; }
+.tsl-s-import-note {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 16px;
+	margin-bottom: 18px;
+	padding: 12px 14px 12px 18px;
+	border: 1px solid var(--tsl-line);
+	border-radius: 12px;
+	background: var(--tsl-card);
+}
+.tsl-editor .tsl-s-import-note p { margin: 0; }
+
+/* The menu of a card, easy to see; an empty gallery's button to add photos, in the middle of its cover. */
+.tsl-editor .tsl-s-tile > .tsl-s-menu__more { color: var(--tsl-text); border: 1px solid var(--tsl-line); border-radius: 10px; }
+.tsl-editor .tsl-s-tile > .tsl-s-menu__more:hover { background: var(--tsl-soft); }
+
+/* The page of the galleries: cards large (as they were), medium, small, or a list of rows. */
+.tsl-s-tiles.is-m { grid-template-columns: repeat(auto-fill, minmax(min(150px, 44%), 1fr)); gap: 16px 14px; }
+.tsl-s-tiles.is-s { grid-template-columns: repeat(auto-fill, minmax(min(112px, 30%), 1fr)); gap: 12px 10px; }
+.tsl-s-tiles.is-s .tsl-s-tile b { font-size: 13px; margin-inline-end: 0; }
+.tsl-s-tiles.is-s .tsl-s-tile small { font-size: 12px; margin-inline-end: 0; }
+.tsl-s-tiles.is-s .tsl-s-tile__pages{ display: none; }
+.tsl-editor .tsl-s-tiles.is-s .tsl-s-tile > a { padding: 6px 6px 34px; border-radius: 12px; }
+.tsl-editor .tsl-s-tiles.is-s .tsl-s-tile > .tsl-s-menu__more { inset-block-end: 6px; inset-inline-end: 6px; } /* the plus alone: its name stays for screen readers */
+/* A list: one row each, a small cover, the name, what it holds and where it is shown. */
+.tsl-s-tiles.is-list { grid-template-columns: 1fr; gap: 8px; }
+.tsl-editor .tsl-s-tiles.is-list .tsl-s-tile > a {
+	display: grid;
+	grid-template-columns: 76px minmax(0, 1fr);
+	grid-auto-flow: dense;
+	align-items: center;
+	column-gap: 16px;
+	row-gap: 2px;
+	padding: 8px 64px 8px 8px;
+	border-radius: 12px;
+}
+.tsl-s-tiles.is-list .tsl-s-tile__cover { grid-column: 1; grid-row: 1 / span 3; margin: 0; border-radius: 8px; }
+.tsl-s-tiles.is-list .tsl-s-tile__cover > svg { width: 22px; height: 22px; }
+.tsl-s-tiles.is-list .tsl-s-tile b,
+.tsl-s-tiles.is-list .tsl-s-tile small { grid-column: 2; margin-inline: 0; }
+.tsl-s-tiles.is-list .tsl-s-tile.is-album::before,
+.tsl-s-tiles.is-list .tsl-s-tile.is-album::after { display: none; }
+.tsl-editor .tsl-s-tiles.is-list .tsl-s-tile > .tsl-s-menu__more { inset-block: 50% auto; inset-inline-end: 12px; translate: 0 -50%; }
+
+/* A layout that does not suit the gallery now (an add-on says why, above the list). */
+.tsl-s-layouts button:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
+/* Your photos: the photos uploaded here and those in the galleries, to use them again. */
+.tsl-editor .tsl-s-ask.is-yours {
+	width: min(920px, calc(100vw - 32px));
+	height: min(760px, calc(100dvh - 48px));
+}
+.tsl-s-ask.is-yours form {
+	height: 100%;
+}
+
+/* The look of the website, on the edges of the panel only ------------------------------------
+   The main button, the tiles of the first page and the chosen layout take the colour of the product.
+   The preview and the options stay plain: there the colours are the site's, and blue means "changed". */
+@property --tsl-lit {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 0;
+}
+.tsl-s-btn--main,
+.tsl-s-btn--main:hover:not(:disabled) {
+	border-color: transparent;
+	background: var(--tsl-c);
+	color: color-mix(in srgb, var(--tsl-c) 16%, #000);
+	box-shadow: inset 0 -3px 0 rgb(0 0 0 / 22%), inset 0 1px 0 rgb(255 255 255 / 35%);
+}
+.tsl-s-btn--main:hover:not(:disabled) {
+	filter: brightness(1.08);
+}
+.tsl-s-btn--main:active:not(:disabled) {
+	box-shadow: inset 0 -1px 0 rgb(0 0 0 / 22%);
+}
+.tsl-editor .tsl-s-ask .tsl-s-btn--main.is-danger {
+	box-shadow: none;
+}
+/* A gallery, a table: a soft light of the product follows the mouse on its tile (tsl-admin.js). */
+.tsl-editor .tsl-s-tile > a {
+	background:
+		radial-gradient(260px circle at var(--tsl-mx, 50%) var(--tsl-my, 0%), color-mix(in srgb, var(--tsl-c) calc(var(--tsl-lit) * 12%), transparent), transparent 72%),
+		var(--tsl-card);
+	transition: --tsl-lit 0.4s ease, border-color 0.2s ease, transform 0.15s;
+}
+@media (hover: hover) and (pointer: fine) {
+	.tsl-editor .tsl-s-tile > a:hover {
+		--tsl-lit: 1;
+		border-color: color-mix(in srgb, var(--tsl-c) 55%, var(--tsl-line));
+	}
+}
+/* The first steps, and a page with nothing yet: the light of the product from the top corner. */
+.tsl-editor :is(.tsl-s-welcome, .tsl-s-empty) {
+	background-image: radial-gradient(420px circle at 100% 0, color-mix(in srgb, var(--tsl-c) 12%, transparent), transparent 70%);
+}
+/* The chosen layout is lit in the colour of the product; the others lift a little under the mouse. */
+.tsl-s-layouts button {
+	transition: border-color 0.15s, box-shadow 0.2s ease, transform 0.15s ease;
+}
+.tsl-s-layouts button:hover:not([aria-pressed="true"]) {
+	transform: translateY(-1px);
+}
+.tsl-s-layouts button[aria-pressed="true"] {
+	border-color: var(--tsl-c);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--tsl-c) 20%, transparent);
+}
+.tsl-s-layouts button[aria-pressed="true"] .tsl-s-art {
+	color: var(--tsl-ct);
+}
+@media (prefers-reduced-motion: reduce) {
+	.tsl-s-layouts button,
+	.tsl-editor .tsl-s-tile > a {
+		transition: none;
+	}
+	.tsl-s-layouts button:hover:not([aria-pressed="true"]) {
+		transform: none;
+	}
+}
+
+/* The last line of a sentence is never one word alone. */
+.tsl-editor :is(p, h3, label, .tsl-s-help, .tsl-s-label) {
+	text-wrap: pretty;
+}
+/* A phone: the bar of WordPress goes away with the page, so the tabs stay at the very top, with nothing seen over them. */
+@media (max-width: 600px) {
+	.tsl-s-tabs {
+		top: 0;
+	}
+	/* A narrow card: the menu has its own line under the words, so the name of the page is read whole. */
+	.tsl-editor .tsl-s-tiles:not(.is-s, .is-list) .tsl-s-tile > a {
+		padding-bottom: 58px;
+	}
+	.tsl-editor .tsl-s-tiles:not(.is-s, .is-list) .tsl-s-tile__pages {
+		padding-inline-end: 0;
+	}
+}
+/* A short list fills the screen: the ground of the page is not seen under it. */
+@media (max-width: 860px) {
+	.tsl-s-home {
+		min-height: calc(100dvh - 190px);
+	}
+}
+/* The quick style in use: in the colour of the product, as the layout in use. */
+.tsl-editor .tsl-s-look[aria-pressed="true"] {
+	border-color: var(--tsl-c);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--tsl-c) 20%, transparent);
+}

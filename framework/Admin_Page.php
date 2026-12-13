@@ -76,8 +76,11 @@ final class Admin_Page {
 		if ( $this->plugin->get( 'editor' ) && str_ends_with( $hook, '_page_' . $this->page() ) && current_user_can( $this->plugin->capability() ) ) {
 			$handle = $this->page() . '-editor';
 			$v      = (string) $this->plugin->get( 'version' );
-			wp_enqueue_style( $handle, $this->plugin->url( 'assets/css/tsl-editor.css' ), array( 'taselo-admin' ), $v );
-			wp_enqueue_script( $handle, $this->plugin->url( 'assets/js/tsl-editor.js' ), array( 'taselo-admin', 'wp-api-fetch', 'wp-a11y' ), $v, true );
+			// The panel every Taselo plugin shares (shared/), from this plugin's own copy: it goes with its tsl-editor.js.
+			wp_enqueue_style( $handle . '-panel', $this->plugin->url( 'assets/css/tsl-panel.css' ), array( 'taselo-admin' ), $v );
+			wp_register_script( $handle . '-panel', $this->plugin->url( 'assets/engine/tsl-panel.js' ), array( 'wp-api-fetch', 'wp-a11y' ), $v, true );
+			wp_enqueue_style( $handle, $this->plugin->url( 'assets/css/tsl-editor.css' ), array( $handle . '-panel' ), $v );
+			wp_enqueue_script( $handle, $this->plugin->url( 'assets/js/tsl-editor.js' ), array( 'taselo-admin', 'wp-api-fetch', 'wp-a11y', $handle . '-panel' ), $v, true );
 			wp_add_inline_script( $handle, 'window.taseloEditor=' . wp_json_encode( $this->plugin->editor_data( $this->current() ), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 		}
 		// Shared handles, served by the newest framework copy among the active Taselo plugins.
@@ -146,13 +149,21 @@ final class Admin_Page {
 		wp_send_json_success( array( 'mode' => $mode ) );
 	}
 
+	/**
+	 * The PRO pill after the name, as in the Pro logo (brand/BRAND.md), when the plugin's Pro add-on is on and
+	 * says so with the filter taselo_<short>_pro. Only a sign: it opens and closes nothing.
+	 */
+	public static function pro( string $short ): string {
+		return apply_filters( 'taselo_' . $short . '_pro', false ) ? ' <span class="tsl-pro">PRO</span>' : '';
+	}
+
 	/** Header bar shared by all Taselo screens. */
 	private static function header( string $short, string $version, string $color ): void {
 		?>
 		<header class="tsl-bar" style="--tsl-c: <?php echo esc_attr( $color ); ?>">
 			<div class="tsl-bar__brand">
 				<?php echo wp_kses( self::logo(), self::svg_tags() ); ?>
-				<h1 class="tsl-bar__title">taselo<?php echo '' !== $short ? '<b>.' . esc_html( $short ) . '</b>' : ''; ?></h1>
+				<h1 class="tsl-bar__title">taselo<?php echo '' !== $short ? '<b>.' . esc_html( $short ) . '</b>' . wp_kses( self::pro( $short ), array( 'span' => array( 'class' => true ) ) ) : ''; ?></h1>
 				<?php if ( '' !== $version ) : ?>
 					<span class="tsl-badge"><?php echo esc_html( 'v' . $version ); ?></span>
 				<?php endif; ?>

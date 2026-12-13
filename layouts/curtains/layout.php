@@ -41,6 +41,7 @@ return array(
 		);
 	},
 	// Its small drawing in the panel: places of a 96 × 60 box, [ x, y, width, height, turn, opacity ], or a shape.
+	'looks' => array( 'simple', 'seamless', 'dark', 'midnight', 'bw', 'noir', 'vintage', 'terracotta', 'nordic', 'pop' ), // its quick styles in the panel (Plugin::looks), from the first
 	'art'      => array(
 		array( 6, 6, 8, 48, 0, 0.6 ),
 		array( 17, 6, 8, 48, 0, 0.6 ),

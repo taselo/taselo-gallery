@@ -43,8 +43,9 @@
 	gap: 16px;
 	margin: 0 -20px 24px -20px;
 	padding: 14px 24px;
-	background: var(--tsl-card);
-	border-bottom: 1px solid var(--tsl-line);
+	/* The light of the product behind its logo, and its colour in the line below: you see which plugin you are in. */
+	background: radial-gradient(460px circle at 0 0, color-mix(in srgb, var(--tsl-c) 15%, transparent), transparent 70%), var(--tsl-card);
+	border-bottom: 1px solid color-mix(in srgb, var(--tsl-c) 30%, var(--tsl-line));
 }
 .tsl-bar__brand {
 	display: flex;
@@ -98,6 +99,40 @@
 	font-size: 11px;
 	font-weight: 600;
 	line-height: 18px;
+}
+/* The PRO pill of the Pro logo: the product's colour, the word in its darkest shade (brand/BRAND.md). */
+.tsl-pro {
+	display: inline-block;
+	margin-inline-start: 8px;
+	padding: 0 7px;
+	border-radius: 999px;
+	background: var(--tsl-c);
+	color: color-mix(in srgb, var(--tsl-c) 18%, #000);
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 18px;
+	letter-spacing: 0.08em;
+	vertical-align: 3px;
+}
+/* The sign of a Pro plan: three tiles, as many coloured as the plan's step. */
+.tsl-tiles {
+	display: inline-flex;
+	gap: 2px;
+	margin-inline-end: 6px;
+}
+.tsl-tiles i {
+	width: 8px;
+	height: 8px;
+	border-radius: 2px;
+	background: color-mix(in srgb, currentColor 25%, transparent);
+}
+.tsl-tiles[data-step="1"] i:nth-child(-n+1),
+.tsl-tiles[data-step="2"] i:nth-child(-n+2),
+.tsl-tiles[data-step="3"] i {
+	background: var(--tsl-c);
+}
+.tsl-tiles[data-step="3"] i:last-child {
+	transform: rotate(14deg);
 }
 .tsl-admin .wp-header-end {
 	margin: 0;
@@ -257,8 +292,15 @@
 	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 	transition: transform 0.15s;
 }
+/* On, it has the colour of the product, as the main button. */
 .tsl-admin .tsl-switch:checked {
-	background: var(--tsl-blue);
+	background: var(--tsl-c);
+}
+/* It is 20px tall: a finger or the mouse has 32px around it. */
+.tsl-admin .tsl-switch::after {
+	content: "";
+	position: absolute;
+	inset: -6px -4px;
 }
 .tsl-admin .tsl-switch:checked::before {
 	content: "";
@@ -304,13 +346,15 @@
 	box-shadow: var(--tsl-ring);
 	outline: none;
 }
-.tsl-btn--primary {
-	background: #2563eb;
-	color: #fff;
+/* The main button: a tile of the mosaic in the colour of the product, as on the website and in the Hub. */
+.tsl-btn--primary,
+.tsl-btn--primary:hover {
+	background: var(--tsl-c);
+	color: color-mix(in srgb, var(--tsl-c) 16%, #000);
+	box-shadow: inset 0 -3px 0 rgb(0 0 0 / 22%), inset 0 1px 0 rgb(255 255 255 / 35%);
 }
 .tsl-btn--primary:hover {
-	background: #1d4ed8;
-	color: #fff;
+	filter: brightness(1.08);
 }
 .tsl-btn--ghost {
 	border-color: var(--tsl-line-strong);
@@ -701,3 +745,79 @@ body.tsl-theme-dark .tsl-admin * { --tsl-ct: color-mix(in srgb, var(--tsl-c) 70%
 body[class*="tsl-theme-"] :is(#wpbody-content, .tsl-admin) > :is(.notice, .updated, .update-nag, div.error):not(.tsl-notice) {
 	display: none !important;
 }
+
+/* A link in the words of a Taselo page never has the blue of WordPress: the ink of the panel, a thin line under it. */
+.tsl-admin :is(p, td, dd, label) a:not([class]),
+.tsl-admin :is(p, td, dd, label) a:not([class]):visited {
+	color: var(--tsl-ink);
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+.tsl-admin :is(p, td, dd, label) a:not([class]):hover {
+	color: var(--tsl-ct);
+}
+
+/* The colours of the site, in the Settings of every plugin (tsl-admin.js: TaseloColours) */
+.tsl-colours__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+}
+.tsl-colours__swatches {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px 16px;
+	max-width: 340px;
+}
+.tsl-admin .tsl-colours__swatch {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--tsl-ink);
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+}
+.tsl-colours__swatch input[type="color"] {
+	width: 40px;
+	height: 40px;
+	padding: 3px;
+	border: 1px solid var(--tsl-line-strong);
+	border-radius: 10px;
+	background: var(--tsl-card);
+	cursor: pointer;
+}
+.tsl-colours__swatch input[type="color"]:disabled { opacity: 0.35; cursor: default; }
+.tsl-colours__swatch input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.tsl-colours__swatch input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 6px; }
+.tsl-colours__swatch input[type="color"]::-moz-color-swatch { border: 0; border-radius: 6px; }
+.tsl-admin .tsl-colours__own {
+	display: flex;
+	flex-basis: 100%;
+	align-items: center;
+	gap: 8px;
+	color: var(--tsl-text);
+	font-size: 13px;
+	cursor: pointer;
+}
+.tsl-colours__art {
+	display: grid;
+	flex: 0 1 200px;
+	grid-template-columns: 1fr auto;
+	overflow: hidden;
+	border: 1px solid var(--tsl-line);
+	border-radius: 8px;
+	background: var(--hc-bg);
+	color: var(--hc-ink);
+	font-size: 12px;
+}
+.tsl-colours__art > * { padding: 5px 10px; font-style: normal; }
+.tsl-colours__art > b { background: var(--hc-main); color: var(--hc-on); font-weight: 700; }
+.tsl-colours__art > i:nth-child(n + 5) { border-top: 1px solid color-mix(in srgb, var(--hc-ink) 15%, transparent); }
+.tsl-colours__art > i:nth-child(even) { text-align: end; }
+.tsl-admin .tsl-colours__from { font-style: italic; }
+.tsl-colours__back { justify-self: start; }

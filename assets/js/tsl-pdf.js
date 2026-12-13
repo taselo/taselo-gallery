@@ -3,13 +3,15 @@
  * as photos, with Book as the layout. The reader of PDFs (assets/pdf, PDF.js) is loaded when one is chosen.
  *
  * Other scripts join in before this one: window.taseloGalleryPdf = [ ( kit ) => ( { … } ) ]. Each may answer with:
- * read( doc, page ) more that is kept of a page; acts( pdf ) more for the card of a book.
+ * read( doc, page ) more that is kept of a page; acts( pdf ) more for the card of a book; added( made ) the pages that
+ * were added, each with what read() gave (its more).
  */
 ( function () {
 	'use strict';
 
 	const SIDE = 2400; // the long side of a page, in pixels: small print reads well on a phone, enlarged
-	const PIXELS = 2400 * 2400;
+	const SHARP = 4000; // the long side of a page of small print (a price list), so that it is sharp in the lightbox, zoomed in
+	const CANVAS = 16e6; // the most pixels of a drawing: Safari on a phone draws no more
 	const LANES = 3; // pages on their way to the site at once
 
 	( window.taseloGalleryPanel = window.taseloGalleryPanel || [] ).push( ( K ) => {
@@ -53,10 +55,11 @@
 				isEvalSupported: false,
 			} ).promise;
 		}
-		/** One page as a picture: so many pixels on its long side. */
-		async function draw( page, side ) {
+		/** One page as a picture: so many pixels on its long side (a spread: on each of its pages). */
+		async function draw( page, side, two = false ) {
 			const one = page.getViewport( { scale: 1 } );
-			const scale = Math.min( side / Math.max( one.width, one.height ), Math.sqrt( PIXELS / ( one.width * one.height ) ) );
+			const k = two ? 2 : 1;
+			const scale = Math.min( side / Math.max( one.width / k, one.height ), Math.sqrt( Math.min( CANVAS, side * side * k ) / ( one.width * one.height ) ) );
 			const viewport = page.getViewport( { scale } );
 			const canvas = document.createElement( 'canvas' );
 			canvas.width = Math.round( viewport.width );
@@ -115,9 +118,71 @@
 				return send( picture, () => {}, { stop() {} } );
 			}
 		}
-		async function wordsOf( page ) {
+		/**
+		 * Pages side by side: two pages of a magazine on one page of the PDF, as InDesign saves its spreads. Each may
+		 * become two pages of the book. wide: the pages that lie, which can be cut. guess: those as wide as two of the
+		 * PDF's upright pages (its cover, its back), cut unless the person says no; when all the pages lie (slides,
+		 * or a magazine saved all in spreads), none is guessed, and the person says.
+		 */
+		async function spreadsOf( doc ) {
+			const shape = {};
+			for ( let n = 1; n <= doc.numPages; n++ ) {
+				try {
+					const { width, height } = ( await doc.getPage( n ) ).getViewport( { scale: 1 } );
+					shape[ n ] = width / height;
+				} catch ( e ) {}
+			}
+			const all = Object.keys( shape ).map( Number );
+			const upright = Math.min( ...Object.values( shape ) );
+			return {
+				wide: new Set( all.filter( ( n ) => shape[ n ] > 1.2 ) ),
+				guess: new Set( upright < 1 ? all.filter( ( n ) => shape[ n ] > upright * 1.8 && shape[ n ] < upright * 2.2 ) : [] ),
+			};
+		}
+		/** One half of a spread: 0 the left page, 1 the right one. */
+		function halfOf( canvas, side ) {
+			const c = document.createElement( 'canvas' );
+			const w = Math.floor( canvas.width / 2 );
+			c.width = w;
+			c.height = canvas.height;
+			c.getContext( '2d' ).drawImage( canvas, side * ( canvas.width - w ), 0, w, canvas.height, 0, 0, w, canvas.height );
+			return c;
+		}
+		/** What is on one half of a spread, in hundredths of that half: the links of a page, cut at the fold. */
+		const inHalf = ( list, side ) => list.map( ( o ) => {
+			const x = Math.max( o.x, side * 50 );
+			const w = Math.min( o.x + o.w, 50 + side * 50 ) - x;
+			return w > 0.5 ? Object.assign( {}, o, { x: Math.round( ( x - side * 50 ) * 200 ) / 100, w: Math.round( w * 200 ) / 100 } ) : null;
+		} ).filter( Boolean );
+		/**
+		 * How large a page is drawn: a page of small print larger, so that its small words are some 36 pixels tall and
+		 * read sharp when the lightbox zooms in. A page of photos, or of large words, stays as it is: lighter.
+		 */
+		async function sideOf( page ) {
 			try {
 				const { items } = await page.getTextContent();
+				const tall = page.getViewport( { scale: 1 } ).height;
+				const words = items.map( ( x ) => [ Math.hypot( ( x.transform || [] )[ 2 ] || 0, ( x.transform || [] )[ 3 ] || 0 ), ( x.str || '' ).replace( /\s/g, '' ).length ] ).filter( ( [ size, n ] ) => size > 0 && n > 0 ).sort( ( a, b ) => a[ 0 ] - b[ 0 ] );
+				const all = words.reduce( ( sum, [ , n ] ) => sum + n, 0 );
+				if ( all < 200 ) {
+					return SIDE; // few words: a cover, a photo
+				}
+				// The size of the small words: those of the smallest tenth of the letters.
+				let count = 0;
+				const small = ( words.find( ( [ , n ] ) => ( count += n ) >= all / 10 ) || words[ 0 ] )[ 0 ];
+				const want = ( 36 * tall ) / small;
+				return want > SIDE * 1.15 ? Math.round( Math.min( SHARP, want ) ) : SIDE;
+			} catch ( e ) {
+				return SIDE;
+			}
+		}
+		async function wordsOf( page, side = -1 ) {
+			try {
+				let { items } = await page.getTextContent();
+				if ( side >= 0 ) {
+					const view = page.getViewport( { scale: 1 } );
+					items = items.filter( ( x ) => ( view.convertToViewportPoint( ( x.transform || [] )[ 4 ] || 0, ( x.transform || [] )[ 5 ] || 0 )[ 0 ] < view.width / 2 ) === ( side === 0 ) );
+				}
 				return items.map( ( x ) => ( x.str || '' ) + ( x.hasEOL ? '\n' : ' ' ) ).join( '' ).replace( /[ \t]+/g, ' ' ).replace( / ?\n ?/g, '\n' ).trim();
 			} catch ( e ) {
 				return '';
@@ -159,6 +224,13 @@
 				how.note ? h( 'p', { class: 'tsl-s-help', text: how.note } ) : null );
 			const grid = h( 'div', { class: 'tsl-s-pdf__pages', role: 'group', 'aria-label': t( 'All the pages' ) } );
 			const down = h( 'input', { type: 'checkbox', class: 'tsl-switch', role: 'switch', id: 'tsl-s-pdf-down', 'aria-describedby': 'tsl-s-pdf-downh', checked: !! how.download } );
+			// Pages side by side: shown only when the PDF has pages that lie.
+			let sides = { wide: new Set(), guess: new Set() };
+			const split = h( 'input', { type: 'checkbox', class: 'tsl-switch', role: 'switch', id: 'tsl-s-pdf-split', 'aria-describedby': 'tsl-s-pdf-splith', onchange: () => count() } );
+			const splitting = h( 'div', { hidden: true }, h( 'div', { class: 'tsl-s-field tsl-s-field--switch' }, h( 'label', { class: 'tsl-s-label', for: 'tsl-s-pdf-split', text: t( 'Cut the pages side by side in two' ) } ), split ),
+				h( 'p', { class: 'tsl-s-help', id: 'tsl-s-pdf-splith', text: t( 'For a magazine saved as spreads: each wide page becomes two pages of the book. Leave it off for slides.' ) } ) );
+			/** The pages that will be cut: those guessed, or every wide one when none could be guessed. */
+			const cut = () => ( split.checked ? ( sides.guess.size ? sides.guess : sides.wide ) : new Set() );
 			// A PDF with a password: it is asked here, used to read the file in this browser, and kept nowhere.
 			const key = h( 'input', { type: 'password', class: 'tsl-s-input', id: 'tsl-s-pdf-key', autocomplete: 'off', spellcheck: false, 'data-1p-ignore': '', 'data-lpignore': 'true', onkeydown: ( e ) => {
 				if ( e.key === 'Enter' && ! e.isComposing ) {
@@ -175,13 +247,14 @@
 			const locked = h( 'p', { class: 'tsl-s-help', hidden: true, text: t( 'This PDF has a password: who downloads it needs the password to open it.' ) } );
 			const rest = h( 'div', { class: 'tsl-s-pdf__rest', hidden: true },
 				h( 'p', { class: 'tsl-s-help', text: t( 'Click a page to leave it out, or to put it back.' ) } ), grid,
+				splitting,
 				h( 'div', {}, h( 'div', { class: 'tsl-s-field tsl-s-field--switch' }, h( 'label', { class: 'tsl-s-label', for: 'tsl-s-pdf-down', text: t( 'Visitors can download the PDF' ) } ), down ),
 					h( 'p', { class: 'tsl-s-help', id: 'tsl-s-pdf-downh', text: t( 'Adds a button under the book. The file goes in your media library.' ) } ), locked ) );
 			const body = h( 'div', { class: 'tsl-s-pdf' }, start, says, lock, rest, input );
 			const box = ask( how.title || t( 'Add a PDF' ), body, () => {
 				if ( doc && on.size ) {
 					going = true;
-					make( doc, file, [ ...on ].sort( ( a, b ) => a - b ), down.checked, how.done );
+					make( doc, file, [ ...on ].sort( ( a, b ) => a - b ), down.checked, how.done, cut() );
 				}
 			}, t( 'Add a PDF' ) );
 			const add = box.querySelector( '.tsl-s-ask__foot .tsl-s-btn--main' );
@@ -206,8 +279,11 @@
 			} );
 			const count = () => {
 				says.textContent = t( 'Pages chosen: %1$d of %2$d', on.size, doc.numPages );
+				// The pages of the book: a page that is cut gives two.
+				const cuts = cut();
+				const pages = Math.min( Math.max( D.pdf.most, on.size ), on.size + [ ...on ].filter( ( n ) => cuts.has( n ) ).length );
 				add.disabled = ! on.size;
-				add.textContent = on.size === 1 ? t( 'Add' ) : t( 'Add %d pages', on.size );
+				add.textContent = pages === 1 ? t( 'Add' ) : t( 'Add %d pages', pages );
 			};
 			async function take( f, password ) {
 				const mine = ++turn;
@@ -270,6 +346,12 @@
 					tiles.push( tile );
 				}
 				grid.replaceChildren( ...tiles );
+				sides = await spreadsOf( doc );
+				if ( mine !== turn ) {
+					return;
+				}
+				splitting.hidden = ! sides.wide.size;
+				split.checked = sides.guess.size > 0;
 				count();
 				add.focus( { preventScroll: true } );
 				for ( let n = 1; n <= tiles.length && mine === turn; n++ ) {
@@ -288,14 +370,16 @@
 		}
 
 		/* The pages are made, one after the other --------------------------------------------------------- */
-		async function make( doc, file, list, download, done ) {
+		async function make( doc, file, list, download, done, spreads = new Set() ) {
 			busy = true;
 			K.working = 1; // closing the page asks first
 			const stopper = { on: true, stop() {} };
 			const said = file.name.replace( /\.pdf$/i, '' ).replace( /[_-]+/g, ' ' ).trim() || 'PDF';
 			const name = said[ 0 ].toUpperCase() + said.slice( 1 );
 			const slug = file.name.replace( /\.pdf$/i, '' ).toLowerCase().normalize( 'NFD' ).replace( /[^a-z0-9]+/g, '-' ).replace( /^-+|-+$/g, '' ) || 'pdf';
-			const wait = job( t( 'Page %1$d of %2$d', 1, list.length ), { stop: () => {
+			// The pages of the book: a spread gives two, its left page then its right one. Each keeps the number of its page in the PDF, where its links lead.
+			const sheets = list.flatMap( ( n ) => ( spreads.has( n ) ? [ [ n, 0 ], [ n, 1 ] ] : [ [ n, -1 ] ] ) ).slice( 0, Math.max( D.pdf.most, list.length ) );
+			const wait = job( t( 'Page %1$d of %2$d', 1, sheets.length ), { stop: () => {
 				stopper.on = false; // the pages on their way arrive, and are taken away with the others
 			} } );
 			const made = []; // in the order of the book, as they arrive
@@ -303,17 +387,33 @@
 			let missed = null;
 			let told = false;
 			try {
-				const tell = () => wait.say( t( 'Page %1$d of %2$d', Math.min( made.filter( Boolean ).length + 1, list.length ), list.length ), file.name, made.filter( Boolean ).length / list.length );
-				for ( const [ i, n ] of list.entries() ) {
+				const tell = () => wait.say( t( 'Page %1$d of %2$d', Math.min( made.filter( Boolean ).length + 1, sheets.length ), sheets.length ), file.name, made.filter( Boolean ).length / sheets.length );
+				let spread = null; // the spread drawn for its left page, kept for its right one
+				for ( const [ i, [ n, side ] ] of sheets.entries() ) {
 					const page = await doc.getPage( n );
-					const canvas = await draw( page, SIDE );
-					const text = await wordsOf( page );
-					const more = Object.assign( {}, ...await Promise.all( answers( 'read', doc, page ) ) );
+					let canvas;
+					let more;
+					if ( side < 0 ) {
+						canvas = await draw( page, await sideOf( page ) );
+						more = Object.assign( {}, ...await Promise.all( answers( 'read', doc, page ) ) );
+					} else {
+						if ( ! spread || spread.n !== n ) {
+							spread = { n, canvas: await draw( page, await sideOf( page ), true ), more: Object.assign( {}, ...await Promise.all( answers( 'read', doc, page ) ) ) };
+						}
+						canvas = halfOf( spread.canvas, side );
+						// What has a place on the page (x and w, in hundredths) is cut at the fold, as its links.
+						more = Object.fromEntries( Object.entries( spread.more ).map( ( [ k, v ] ) => [ k, Array.isArray( v ) && v.every( ( o ) => o && typeof o.x === 'number' && typeof o.w === 'number' ) ? inHalf( v, side ) : v ] ) );
+						if ( side === 1 ) {
+							spread.canvas.width = spread.canvas.height = 0;
+							spread = null;
+						}
+					}
+					const text = await wordsOf( page, side );
 					const copies = await copiesOf( canvas );
 					const blob = await pictureOf( canvas );
 					canvas.width = canvas.height = 0; // its memory is free at once (Safari has little)
 					page.cleanup();
-					const picture = new File( [ blob ], slug + '-' + String( n ).padStart( 2, '0' ) + ( blob.type === 'image/webp' ? '.webp' : '.jpg' ), { type: blob.type } );
+					const picture = new File( [ blob ], slug + '-' + String( i + 1 ).padStart( 2, '0' ) + ( blob.type === 'image/webp' ? '.webp' : '.jpg' ), { type: blob.type } );
 					while ( flight.size >= LANES ) {
 						await Promise.race( flight );
 					}
@@ -321,7 +421,7 @@
 						throw missed || { code: 'stopped' };
 					}
 					const going = sendPage( picture, copies, stopper ).then( ( m ) => {
-						made[ i ] = { id: m.id, m, text, n, more, name: t( '%1$s, page %2$d', name, n ) };
+						made[ i ] = { id: m.id, m, text, n, more, name: t( '%1$s, page %2$d', name, spreads.size ? i + 1 : n ) };
 						tell();
 					}, ( e ) => ( missed = missed || e ) ).then( () => flight.delete( going ) );
 					flight.add( going );
@@ -368,6 +468,7 @@
 					toast( t( 'Pages added: %d', made.length ) );
 				}
 				speak( t( 'Pages added: %d', made.length ) );
+				answers( 'added', made );
 			}
 			const next = waiting.shift();
 			if ( next ) {
