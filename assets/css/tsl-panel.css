@@ -716,6 +716,21 @@ html.tsl-expanded {
 .tsl-s-steps[hidden] {
 	display: none;
 }
+/* The review, asked once: in the place of the first steps, as they look */
+.tsl-s-reviewslot:empty {
+	display: none;
+}
+.tsl-s-reviewslot .tsl-s-review {
+	margin-top: 10px;
+	padding: 10px 12px 12px;
+	border: 1px solid var(--tsl-line);
+	border-radius: 12px;
+	background: var(--tsl-soft);
+}
+.tsl-s-reviewslot .tsl-s-review > h3 {
+	margin: 0;
+	font-size: 14px;
+}
 .tsl-s-steps__head {
 	display: flex;
 	align-items: center;
@@ -867,8 +882,8 @@ html.tsl-expanded {
 	display: block;
 }
 /* Help and Publishing: the title right over what it is about, as the other titles of Use it. */
-.tsl-editor :is(.tsl-s-helpbox, .tsl-s-publishing) { gap: 10px; }
-.tsl-editor :is(.tsl-s-helpbox, .tsl-s-publishing) > h3 { margin-bottom: 0; }
+.tsl-editor :is(.tsl-s-helpbox, .tsl-s-review, .tsl-s-publishing) { gap: 10px; }
+.tsl-editor :is(.tsl-s-helpbox, .tsl-s-review, .tsl-s-publishing) > h3 { margin-bottom: 0; }
 /* A link in the words of the panel never has the blue of WordPress: the ink of the panel, a thin line under it. */
 .tsl-editor :is(p, td, dd, label, .tsl-s-help) a:not([class]),
 .tsl-editor :is(p, td, dd, label, .tsl-s-help) a:not([class]):visited {

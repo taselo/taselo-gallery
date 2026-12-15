@@ -4,7 +4,7 @@ Tags: photo gallery, image gallery, masonry gallery, justified gallery, bento gr
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -232,6 +232,9 @@ Administrators and editors.
 
 == Changelog ==
 
+= 1.2.2 =
+* Once a gallery is in a page, and a few days after you start, a small box at the top of the options asks whether you like Taselo Gallery, with a link to leave a review on WordPress.org. It shows once: either button closes it for good, and nothing is counted or sent.
+
 = 1.2.1 =
 * No more Divi module and Bricks element. In those builders, use the shortcode, copied from Use it.
 * With Taselo Tables: a gallery in a cell of a table, from Insert in the table's panel. The first photo and how many more; a click opens them all in the lightbox, and in Cards they slide.
@@ -303,6 +306,9 @@ Administrators and editors.
 * First public release.
 
 == Upgrade Notice ==
+
+= 1.2.2 =
+A small update: a box that asks once for a review, and closes for good.
 
 = 1.2.1 =
 The Divi module and the Bricks element are gone: in those builders, use the shortcode, copied from Use it. New: a watermark, quick styles and the colours of your site.
