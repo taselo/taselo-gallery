@@ -64,6 +64,8 @@ Photos that are already in the media library stay where they are: nothing is cop
 * **Camera data** – camera, lens, aperture, time and ISO under the photo, if you like. Never the place.
 * **Order** – as you arrange them, newest, oldest, by title, by file name or random.
 
+https://www.youtube.com/watch?v=cor54Xb5kb4
+
 = For your visitors =
 
 * **Filters** – a filterable gallery: give your photos categories, and visitors choose one. The gallery rearranges itself with no gaps. As many categories as you like.
@@ -109,6 +111,12 @@ A paid plugin will sit beside the free one, in three yearly plans. It only adds:
 * [Switching from another gallery plugin](https://taselo.com/gallery/switch) – what comes across, plugin by plugin.
 * If Taselo Gallery helps you, a [review](https://wordpress.org/support/plugin/taselo-gallery/reviews/#new-post) helps other people find it.
 
+= More from Taselo =
+
+Taselo makes small plugins for small businesses. Each one does one job well, with the same simple panel, and they work well together. Your site's colours, chosen once in Settings, go to your galleries and your tables alike.
+
+* [Taselo Tables](https://wordpress.org/plugins/taselo-tables/) – price lists, opening hours and size charts that read well on a phone.
+
 == External services ==
 
 Taselo Gallery works without any external service. Two things happen only if you add a YouTube, Vimeo, Dailymotion or TikTok video:
@@ -125,6 +133,8 @@ The share menu of the lightbox, if you switch it on, has plain links to WhatsApp
 1. Install and activate Taselo Gallery.
 2. Go to **Taselo → Gallery** and add your photos. You can also drop them on the panel.
 3. Open **Use it**, the last tab of the panel, and create a page with the gallery. You can also add the **Taselo Gallery** block or Elementor widget to any page, or use the shortcode `[taselo_gallery]`.
+
+https://www.youtube.com/watch?v=NjS1s2uT-0Y
 
 == Frequently Asked Questions ==
 
