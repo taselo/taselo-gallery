@@ -28,6 +28,8 @@ https://www.youtube.com/watch?v=FSyBG_R4BRg
 * **Lightbox** – zoom by button, double click or pinch, thumbnails, slideshow with pause, swipe and keyboard. Photos and videos grow from the page into the lightbox and photos go back to their place, or open in another way you choose. Every photo has its own link, on a phone a button opens the share menu, on a computer it copies the link or opens a social sharing menu with the services you choose, a download button can save the photo, and the Back button closes the lightbox.
 * **Fast and lightweight by design** – responsive image sizes, lazy loading and a few kilobytes of code, loaded only where a gallery appears. Nothing jumps while the page loads, which keeps Core Web Vitals green.
 
+https://www.youtube.com/watch?v=NjS1s2uT-0Y
+
 = Coming from another gallery plugin? =
 
 **WordPress galleries** – if your pages have galleries of WordPress itself (the Gallery block or the [gallery] shortcode), an **Import from WordPress** button appears on the page of your galleries. Each gallery you choose becomes a Taselo gallery with the same photos in their order, captions, links and columns, and the page shows it in its place. The photos stay in your media library, and the page as it was is kept in its revisions.
@@ -133,8 +135,6 @@ The share menu of the lightbox, if you switch it on, has plain links to WhatsApp
 1. Install and activate Taselo Gallery.
 2. Go to **Taselo → Gallery** and add your photos. You can also drop them on the panel.
 3. Open **Use it**, the last tab of the panel, and create a page with the gallery. You can also add the **Taselo Gallery** block or Elementor widget to any page, or use the shortcode `[taselo_gallery]`.
-
-https://www.youtube.com/watch?v=NjS1s2uT-0Y
 
 == Frequently Asked Questions ==
 
