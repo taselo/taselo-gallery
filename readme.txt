@@ -4,7 +4,7 @@ Tags: photo gallery, image gallery, masonry gallery, justified gallery, bento gr
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -245,6 +245,11 @@ Administrators and editors.
 
 == Changelog ==
 
+= 1.2.4 =
+* Changed: The review box moved from the options of a gallery to the top of the list of galleries, 3 days after a gallery is first on your site. It asks one thing at a time: a review, then our news by email, then one other free Taselo plugin that may help. Later puts it away for 30 days, the cross for good. Nothing is sent from your site.
+* If you already answered the review box, it is not asked again.
+* The Taselo hub now shows our news by email, and Taselo Tables under More Taselo plugins.
+
 = 1.2.3 =
 * A PDF in a layout other than Book: each page keeps its own shape, so grid, carousel, slides and timeline no longer crop the pages.
 * Height, in the options, shows only for the layouts it changes; layouts that move have one Height of their own.
@@ -327,6 +332,9 @@ Administrators and editors.
 * First public release.
 
 == Upgrade Notice ==
+
+= 1.2.4 =
+The review box moves to the list of galleries, asks one thing at a time and closes for good.
 
 = 1.2.3 =
 PDF pages keep their shape in every layout, a clearer panel, and small fixes.

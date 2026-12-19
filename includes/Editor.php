@@ -1100,6 +1100,8 @@ final class Editor {
 			),
 			'photos'     => (object) $photos,
 			'galleries'  => $galleries,
+			// The review, the news and one other Taselo plugin, at the top of the list once a gallery is on the site (Asks.php).
+			'ask'        => Framework\Asks::data( $this->plugin, (bool) array_filter( array_column( $galleries, 'live' ) ) ),
 			// The page of the galleries comes first, unless there is nothing to see there yet.
 			'home'       => ! isset( $_GET['collection'] ) && ( count( $galleries ) > 1 || ! $galleries[0]['blank'] || $this->trashed() || $import || isset( $_GET['settings'] ) ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation only.
 			'options'    => Framework\Options::for_editor( $this->plugin->options(), array() ),
@@ -1114,7 +1116,6 @@ final class Editor {
 			'defaults'   => Framework\Options::resolve( $this->plugin->options(), array(), array() ),
 			'styles'     => $this->styles(),
 			'user'       => get_current_user_id(),
-			'review'     => (string) ( $this->plugin->config()['review'] ?? '' ), // its reviews on WordPress.org: asked once, in Use it
 			'rev'        => $record['rev'],
 			'auto'       => $record['auto'],
 			'draft'      => null !== $record['data'] || (bool) $record['meta'],
@@ -1860,10 +1861,6 @@ final class Editor {
 			'Help' => __( 'Help', 'taselo-gallery' ),
 			'Show the first steps' => __( 'Show the first steps', 'taselo-gallery' ),
 			'Done: this gallery is on your site.' => __( 'Done: this gallery is on your site.', 'taselo-gallery' ),
-			'Do you like Taselo Gallery?' => __( 'Do you like Taselo Gallery?', 'taselo-gallery' ),
-			'A review on WordPress.org helps other small businesses find it. It takes a minute.' => __( 'A review on WordPress.org helps other small businesses find it. It takes a minute.', 'taselo-gallery' ),
-			'Leave a review' => __( 'Leave a review', 'taselo-gallery' ),
-			'No, thanks' => __( 'No, thanks', 'taselo-gallery' ),
 		);
 	}
 

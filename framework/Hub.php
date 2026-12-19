@@ -25,6 +25,7 @@ final class Hub {
 	 */
 	private const OUT_THERE = array(
 		'taselo-gallery' => array( 'short' => 'gallery', 'color' => '#D946EF', 'color_text' => '#A21CAF' ),
+		'taselo-tables'  => array( 'short' => 'tables', 'color' => '#10B981', 'color_text' => '#047857' ),
 	);
 
 	/** The pieces whose logo moves: see tsl-hub.css. */
@@ -156,6 +157,7 @@ final class Hub {
 			</ul>
 			<?php
 			self::more();
+			self::news();
 			do_action( 'taselo_hub_foot' );
 			self::help( $here );
 			?>
@@ -323,6 +325,33 @@ final class Hub {
 		return '';
 	}
 
+	/**
+	 * One Taselo plugin of WordPress.org that is not active here, for the card of a plugin (Asks.php): what it is for, in the words of
+	 * who has the other one, and the hub, where it is installed or activated by the person. Null when there is none.
+	 *
+	 * @param string $from The plugin that asks.
+	 * @return array{name: string, text: string, url: string}|null
+	 */
+	public static function suggest( string $from ): ?array {
+		foreach ( self::missing() as $slug => $one ) {
+			if ( $slug === $from ) {
+				continue;
+			}
+			switch ( $one['short'] ) {
+				case 'gallery':
+					$text = __( 'Photos of your products or your shop? Taselo Gallery shows them with no gaps, with a lightbox. Free.', 'taselo-gallery' );
+					break;
+				case 'tables':
+					$text = __( 'Prices, opening hours or a menu? Taselo Tables shows them in tables that read well on a phone. Free.', 'taselo-gallery' );
+					break;
+				default:
+					continue 2;
+			}
+			return array( 'name' => 'Taselo ' . ucfirst( $one['short'] ), 'text' => $text, 'url' => admin_url( 'admin.php?page=taselo' ) );
+		}
+		return null;
+	}
+
 	/** A card for each Taselo plugin that is not here: nothing is asked of any server, the list is written above. */
 	private static function more(): void {
 		$missing = self::missing();
@@ -356,6 +385,16 @@ final class Hub {
 				</li>
 			<?php endforeach; ?>
 		</ul>
+		<?php
+	}
+
+	/** Our news by email: a plain link to the form on taselo.com, as in the card of each panel (Asks.php). Nothing is sent from here. */
+	private static function news(): void {
+		?>
+		<div class="tsl-hub__news">
+			<p><?php esc_html_e( 'New layouts and new Taselo plugins: our news by email, only when there is some.', 'taselo-gallery' ); ?></p>
+			<a class="tsl-hub__btn" href="https://taselo.com/news" target="_blank" rel="noopener"><?php esc_html_e( 'Get our news by email', 'taselo-gallery' ); ?><span class="screen-reader-text"> <?php esc_html_e( '(opens in a new tab)', 'taselo-gallery' ); ?></span></a>
+		</div>
 		<?php
 	}
 

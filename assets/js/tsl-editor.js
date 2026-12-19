@@ -274,6 +274,13 @@
 	// The panel every Taselo plugin shares (shared/js/tsl-panel.js): helpers, messages, windows, menus, the frame.
 	const env = { D, root, key: 'taseloGallery', watch: ( fn ) => watchers.push( fn ) };
 	const P = window.TaseloPanel( env );
+	// The review asked before in the options of a gallery (up to 1.2.3): answered there, it is not asked again in the list.
+	try {
+		if ( D.ask && D.ask.card && D.ask.card.step === 'review' && ( JSON.parse( localStorage.getItem( 'taseloGallerySteps-' + D.user ) || '{}' ) || {} ).review ) {
+			P.askTell( D.ask, 'done' );
+			D.ask.gone = true;
+		}
+	} catch ( e ) {}
 	const { api, t, speak, speakSoon, clone, plain, wordsOf, hasWords, h, SVG, icon, btn, iconBtn, toasts, toast, fail, failText, notSaved, job, later, finder, ask, askText, askTicks, closeActions, menuOf } = P;
 	const { page, wideBtn, backBtn, themeBtn, expand, drawExpanded, height, railBtn, showRail, folded, keepFolds, fold, openGroups, nameOnce } = P;
 	// A list to tick shows the cover of each gallery, and is searched by the name of a gallery or an album.
@@ -5841,9 +5848,6 @@
 			speak( t( 'The first steps are hidden. Use it shows them again.' ) );
 		} } ) ),
 		stepsBar, stepsNext, stepsMore );
-	// Where the review is asked, once: under the search, where the first steps were.
-	const reviewSlot = h( 'div', { class: 'tsl-s-reviewslot' } );
-	let reviewShown = false;
 	let stepsSign = '';
 	let lookedAtDesign = false; // chosen by a click, not the tab that opens first
 	/** A step taken: its tab opens, and the focus goes there. */
@@ -5859,13 +5863,6 @@
 		}
 	}
 	function updateSteps() {
-		if ( ! reviewShown && ! stepsOn ) {
-			const box = reviewBox();
-			if ( box ) {
-				reviewShown = true;
-				reviewSlot.replaceChildren( box );
-			}
-		}
 		// What has been done since: Design opened, or something changed there; a version on the site.
 		if ( S.tab === 'style' && ! isEmpty() && ! stepsHere.design && ( lookedAtDesign || past.length ) ) {
 			stepsHere.design = 1;
@@ -5907,30 +5904,6 @@
 		], null, t( 'Start: add photos' ) );
 		box.classList.add( 'tsl-s-ask--welcome' );
 	}
-	/** Once, at the top of the options: a review on WordPress.org, 3 days after the first visit and with a gallery in a page. Either button closes it for good;
-	 *  the Taselo page keeps a plain link. Nothing counts who clicks (WordPress.org, guidelines 7 and 11). */
-	if ( ! stepsKept.since ) {
-		stepsKept.since = Date.now();
-		keepSteps();
-	}
-	function reviewBox() {
-		if ( ! D.review || stepsKept.review || ! inAPage || Date.now() - stepsKept.since < 3 * 86400000 ) {
-			return null;
-		}
-		const close = () => {
-			stepsKept.review = 1;
-			keepSteps();
-			reviewSlot.replaceChildren();
-			settingInput.focus( { preventScroll: true } );
-		};
-		return h( 'div', { class: 'tsl-s-plain tsl-s-review' },
-			h( 'h3', { text: t( 'Do you like Taselo Gallery?' ) } ),
-			h( 'p', { class: 'tsl-s-help', text: t( 'A review on WordPress.org helps other small businesses find it. It takes a minute.' ) } ),
-			h( 'div', { class: 'tsl-s-row' },
-				h( 'a', { class: 'tsl-s-btn', href: D.review, target: '_blank', rel: 'noopener', text: t( 'Leave a review' ), onclick: close } ),
-				btn( t( 'No, thanks' ), { class: 'tsl-s-link', onclick: close } ) )
-		);
-	}
 	/** In Use it: the guide, and the steps again for who hid them. */
 	function helpBox() {
 		return h( 'div', { class: 'tsl-s-plain tsl-s-helpbox' },
@@ -5949,7 +5922,7 @@
 
 	stepsReady = true;
 
-	const rail = h( 'aside', { class: 'tsl-s-rail', id: 'tsl-s-rail' }, h( 'div', { class: 'tsl-s-settings', role: 'search' }, settingFind, foundBox, stepsBox, reviewSlot ), tabs, panel );
+	const rail = h( 'aside', { class: 'tsl-s-rail', id: 'tsl-s-rail' }, h( 'div', { class: 'tsl-s-settings', role: 'search' }, settingFind, foundBox, stepsBox ), tabs, panel );
 
 	let built = '';
 	/** Nothing in it yet: no photos (or galleries, in an album), and nothing that fills it by itself. */
@@ -6557,7 +6530,9 @@
 		soon( rest );
 		const nothing = words.length ? t( 'No gallery or album has this name.' ) : a ? t( 'This album is empty' ) : kind === 'album' ? t( 'There are no albums yet.' ) : t( 'No galleries yet' );
 		const asks = words.length || kind !== 'all';
+		const plainList = ! words.length && kind === 'all' && ! a; // the asks only in the list of everything, not in a search or an album
 		home.querySelector( '.tsl-s-home__in' ).replaceChildren( ...[
+			plainList ? P.askCard( D.ask ) : null,
 			importNote,
 			all.length ? list : h( 'div', { class: 'tsl-s-empty' }, h( 'h2', { text: nothing } ), asks ? null : h( 'p', { text: a ? t( 'An album brings several galleries together: add them, or create a new one here. To show just a few photos, one gallery is enough.' ) : t( 'Create your first gallery: photos, videos and audio together.' ) } ),
 				words.length ? btn( t( 'Clear the search' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: endSearch } ) : null,
@@ -6567,6 +6542,7 @@
 				} } ) : null,
 				asks || a ? null : btn( t( 'New gallery' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: addGallery }, 'plus' ) ),
 			all.length > 1 && ! picked && ! frozen ? h( 'p', { class: 'tsl-s-help', text: ( a ? t( 'Drag the cards to reorder them, or onto “Galleries” to take them out. Your site changes at once.' ) : t( 'Drag the cards to reorder them, or onto an album to put a gallery inside. Your site changes at once.' ) ) } ) : '',
+			plainList && all.length ? P.askLine( D.ask ) : null,
 		].filter( Boolean ) );
 		findNote.textContent = [ asks && all.length ? t( '%d found', all.length ) : '', all.length > 1 ? frozen : '' ].filter( Boolean ).join( ' · ' );
 		dragCards( list );

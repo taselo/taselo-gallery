@@ -720,21 +720,6 @@ html.tsl-expanded {
 .tsl-s-steps[hidden] {
 	display: none;
 }
-/* The review, asked once: in the place of the first steps, as they look */
-.tsl-s-reviewslot:empty {
-	display: none;
-}
-.tsl-s-reviewslot .tsl-s-review {
-	margin-top: 10px;
-	padding: 10px 12px 12px;
-	border: 1px solid var(--tsl-line);
-	border-radius: 12px;
-	background: var(--tsl-soft);
-}
-.tsl-s-reviewslot .tsl-s-review > h3 {
-	margin: 0;
-	font-size: 14px;
-}
 .tsl-s-steps__head {
 	display: flex;
 	align-items: center;
@@ -886,8 +871,8 @@ html.tsl-expanded {
 	display: block;
 }
 /* Help and Publishing: the title right over what it is about, as the other titles of Use it. */
-.tsl-editor :is(.tsl-s-helpbox, .tsl-s-review, .tsl-s-publishing) { gap: 10px; }
-.tsl-editor :is(.tsl-s-helpbox, .tsl-s-review, .tsl-s-publishing) > h3 { margin-bottom: 0; }
+.tsl-editor :is(.tsl-s-helpbox, .tsl-s-publishing) { gap: 10px; }
+.tsl-editor :is(.tsl-s-helpbox, .tsl-s-publishing) > h3 { margin-bottom: 0; }
 /* A link in the words of the panel never has the blue of WordPress: the ink of the panel, a thin line under it. */
 .tsl-editor :is(p, td, dd, label, .tsl-s-help) a:not([class]),
 .tsl-editor :is(p, td, dd, label, .tsl-s-help) a:not([class]):visited {
@@ -2382,6 +2367,19 @@ body.tsl-theme-dark .tsl-editor {
 	background: var(--tsl-card);
 }
 .tsl-editor .tsl-s-import-note p { margin: 0; }
+/* The asks (Asks.php): the same note, one ask with its buttons and Later, and in its corner a cross that closes it for good. */
+.tsl-s-askcard { position: relative; padding-inline-end: 60px; }
+.tsl-editor .tsl-s-askcard p { flex: 1 1 260px; }
+.tsl-s-askcard__do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tsl-s-askcard__do .tsl-s-btn { gap: 6px; text-decoration: none; }
+.tsl-s-askcard__close { position: absolute; top: 8px; inset-inline-end: 8px; }
+@media (max-width: 600px) {
+	.tsl-s-askcard { padding-inline-end: 18px; }
+	.tsl-editor .tsl-s-askcard p { padding-inline-end: 40px; }
+}
+/* The quiet line at the bottom of the list: a sentence, its link in the ink. */
+.tsl-editor .tsl-s-askline { margin: 28px 0 8px; text-align: center; }
+.tsl-editor .tsl-s-askline a { color: var(--tsl-ink); }
 
 /* The menu of a card, easy to see; an empty gallery's button to add photos, in the middle of its cover. */
 .tsl-editor .tsl-s-tile > .tsl-s-menu__more { color: var(--tsl-text); border: 1px solid var(--tsl-line); border-radius: 10px; }

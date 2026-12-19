@@ -143,6 +143,7 @@ abstract class Plugin {
 	final public function boot(): void {
 		add_action( 'init', array( $this, 'load_translations' ), 0 );
 		( new Admin_Page( $this ) )->register();
+		Asks::register(); // The review and the news, asked in the panel once it is used.
 		if ( false !== $this->get( 'rest' ) ) {
 			( new Rest_Controller( $this ) )->register();
 		}

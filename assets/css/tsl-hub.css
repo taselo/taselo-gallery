@@ -1111,3 +1111,18 @@ body.tsl-theme-dark .tsl-hub__logo--tables {
 		100% { x: 9.7px; opacity: 0; }
 	}
 }
+
+/* Our news by email (Hub::news): one line and its button, under the plugins. */
+.tsl-hub .tsl-hub__news {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 16px;
+	margin-top: 28px;
+	padding: 14px 16px 14px 20px;
+	border: 1px solid var(--tsl-line);
+	border-radius: 14px;
+	background: var(--tsl-card);
+}
+.tsl-hub .tsl-hub__news p { flex: 1 1 260px; margin: 0; color: var(--tsl-ink); }
