@@ -3,8 +3,11 @@
  * as photos, with Book as the layout. The reader of PDFs (assets/pdf, PDF.js) is loaded when one is chosen.
  *
  * Other scripts join in before this one: window.taseloGalleryPdf = [ ( kit ) => ( { … } ) ]. Each may answer with:
- * read( doc, page ) more that is kept of a page; acts( pdf ) more for the card of a book; added( made ) the pages that
- * were added, each with what read() gave (its more).
+ * read( doc, page ) more that is kept of a page; acts( pdf ) more for the card of a book; fields( pdf, edit ) more
+ * choices on that card, each kept with the book by edit( { … } ); added( made ) the pages that were added, each with
+ * what read() gave (its more); asks( parts, how ) more choices in the window of a new PDF: { nodes, read() }, read giving
+ * what is kept with the new book (with layout: the one an empty gallery takes, Book when none); say( words ) other
+ * words for the panel's own, for the layout of an add-on.
  */
 ( function () {
 	'use strict';
@@ -19,6 +22,11 @@
 		/* What add-ons add: see above. */
 		const parts = [];
 		const answers = ( what, ...about ) => parts.filter( ( p ) => p[ what ] ).map( ( p ) => p[ what ]( ...about ) );
+		/** The panel's words, or those an add-on says instead (its layout calls a book something else). */
+		const say = ( words, ...more ) => {
+			const other = answers( 'say', words ).find( Boolean );
+			return other ? t( other, ...more ) : t( words, ...more );
+		};
 		if ( ! D.pdf ) {
 			return {};
 		}
@@ -229,6 +237,7 @@
 			const split = h( 'input', { type: 'checkbox', class: 'tsl-switch', role: 'switch', id: 'tsl-s-pdf-split', 'aria-describedby': 'tsl-s-pdf-splith', onchange: () => count() } );
 			const splitting = h( 'div', { hidden: true }, h( 'div', { class: 'tsl-s-field tsl-s-field--switch' }, h( 'label', { class: 'tsl-s-label', for: 'tsl-s-pdf-split', text: t( 'Cut the pages side by side in two' ) } ), split ),
 				h( 'p', { class: 'tsl-s-help', id: 'tsl-s-pdf-splith', text: t( 'For a magazine saved as spreads: each wide page becomes two pages of the book. Leave it off for slides.' ) } ) );
+			const downHelp = h( 'p', { class: 'tsl-s-help', id: 'tsl-s-pdf-downh', text: say( 'Adds a button under the book. The file goes in your media library.' ) } );
 			/** The pages that will be cut: those guessed, or every wide one when none could be guessed. */
 			const cut = () => ( split.checked ? ( sides.guess.size ? sides.guess : sides.wide ) : new Set() );
 			// A PDF with a password: it is asked here, used to read the file in this browser, and kept nowhere.
@@ -249,12 +258,16 @@
 				h( 'p', { class: 'tsl-s-help', text: t( 'Click a page to leave it out, or to put it back.' ) } ), grid,
 				splitting,
 				h( 'div', {}, h( 'div', { class: 'tsl-s-field tsl-s-field--switch' }, h( 'label', { class: 'tsl-s-label', for: 'tsl-s-pdf-down', text: t( 'Visitors can download the PDF' ) } ), down ),
-					h( 'p', { class: 'tsl-s-help', id: 'tsl-s-pdf-downh', text: t( 'Adds a button under the book. The file goes in your media library.' ) } ), locked ) );
+					downHelp, locked ) );
+			// What add-ons ask of a new PDF: how it is shown, how it was folded. Not when a PDF is replaced.
+			const asked = how.done ? [] : answers( 'asks', { rest, splitting, downHelp, split }, how );
+			asked.forEach( ( a ) => a && a.nodes && rest.prepend( ...[].concat( a.nodes ) ) );
 			const body = h( 'div', { class: 'tsl-s-pdf' }, start, says, lock, rest, input );
 			const box = ask( how.title || t( 'Add a PDF' ), body, () => {
 				if ( doc && on.size ) {
 					going = true;
-					make( doc, file, [ ...on ].sort( ( a, b ) => a - b ), down.checked, how.done, cut() );
+					const more = Object.assign( {}, ...asked.map( ( a ) => ( a && a.read ? a.read() : {} ) ) );
+					make( doc, file, [ ...on ].sort( ( a, b ) => a - b ), down.checked, how.done, cut(), more );
 				}
 			}, t( 'Add a PDF' ) );
 			const add = box.querySelector( '.tsl-s-ask__foot .tsl-s-btn--main' );
@@ -370,7 +383,7 @@
 		}
 
 		/* The pages are made, one after the other --------------------------------------------------------- */
-		async function make( doc, file, list, download, done, spreads = new Set() ) {
+		async function make( doc, file, list, download, done, spreads = new Set(), more = {} ) {
 			busy = true;
 			K.working = 1; // closing the page asks first
 			const stopper = { on: true, stop() {} };
@@ -463,7 +476,7 @@
 			busy = false;
 			K.working = 0;
 			if ( ! told ) {
-				( done || put )( made, name, pdf, download && pdf > 0 );
+				( done || put )( made, name, pdf, download && pdf > 0, more );
 				if ( ! download || pdf ) {
 					toast( t( 'Pages added: %d', made.length ) );
 				}
@@ -492,21 +505,22 @@
 			S.stack = '';
 			refresh( true );
 		}
-		function put( made, name, file, download ) {
+		function put( made, name, file, download, more = {} ) {
 			const ids = learn( made );
 			const list = books();
+			const { layout: becomes = 'book', ...own } = more;
+			const alone = ! S.data.items.length;
 			change( () => {
-				const alone = ! S.data.items.length;
 				S.data.items.push( ...ids.map( ( id ) => ( { kind: 'photo', id } ) ) );
-				keep( [ ...list, { key: Math.min( ...ids ), name, file, download, pages: ids } ] );
+				keep( [ ...list, Object.assign( { key: Math.min( ...ids ), name, file, download, pages: ids }, own ) ] );
 				if ( alone ) {
-					// An empty gallery becomes the book: its pages have the shape of the PDF.
-					if ( S.data.layout !== 'book' ) {
+					// An empty gallery becomes the book (or what was chosen for it): its pages have the shape of the PDF.
+					if ( S.data.layout !== becomes ) {
 						const keys = D.layoutKeys || [];
 						const pick = ( from ) => Object.fromEntries( keys.filter( ( k ) => from[ k ] !== undefined ).map( ( k ) => [ k, from[ k ] ] ) );
 						S.data.layouts = Object.assign( {}, S.data.layouts, { [ S.data.layout ]: pick( S.data ) } );
 						Object.assign( S.data, pick( D.layoutDefaults || {} ) );
-						S.data.layout = 'book';
+						S.data.layout = becomes;
 					}
 					S.data.ratio = 'original';
 					S.data.captions = 'none';
@@ -514,10 +528,13 @@
 				}
 			} );
 			seen();
-			// The book is seen at once.
-			const peek = S.data.layout === 'book' && ! list.length && ! waiting.length && K.root.querySelector( '[data-tool="wall-peek"]' );
+			// The book is seen at once; a PDF added to others is chosen, so that its card is at hand.
+			const peek = alone && ! waiting.length && K.root.querySelector( '[data-tool="wall-peek"]' );
 			if ( peek ) {
 				peek.click();
+			} else if ( ! alone && ! waiting.length ) {
+				S.pick = 'i' + Math.min( ...ids );
+				refresh( true );
 			}
 		}
 
@@ -531,7 +548,7 @@
 			} );
 			S.pick = '';
 			refresh( true );
-			toast( t( 'Book removed. Its pages stay in the media library.' ) );
+			toast( say( 'Book removed. Its pages stay in the media library.' ) );
 		};
 		// A book is known by a page it has: its place among the others may change.
 		const now = ( pdf ) => books().find( ( one ) => one.pages.includes( pdf.pages[ 0 ] ) ) || pdf;
@@ -551,6 +568,8 @@
 				h( 'span', { class: 'tsl-s-pdfcard__name' }, icon( 'pdf' ), input, h( 'small', { text: t( 'Pages: %d', keysOf( pdf ).length ) } ) ),
 				pdf.file ? h( 'div', { class: 'tsl-s-field tsl-s-field--switch' }, h( 'label', { class: 'tsl-s-label', for: id, text: t( 'Visitors can download the PDF' ) } ),
 					h( 'input', { type: 'checkbox', class: 'tsl-switch', role: 'switch', id, checked: !! pdf.download, onchange: ( e ) => edit( now( pdf ), { download: e.target.checked } ) } ) ) : null,
+				// What an add-on lets you choose for this book alone.
+				...answers( 'fields', pdf, ( what ) => edit( now( pdf ), what ) ).flat(),
 				open || ! K.setStack ? null : btn( t( 'See the pages' ), { 'data-tool': 'pdf-open', class: 'tsl-s-btn tsl-s-btn--main', onclick: () => K.setStack( idOf( now( pdf ) ) ) }, 'photos' ),
 				h( 'div', { class: 'tsl-s-pdfcard__acts' },
 					...acts,
@@ -559,7 +578,7 @@
 			),
 			open ? h( 'p', { class: 'tsl-s-help', text: t( 'Drag the pages to put them in order. The first is the cover.' ) } ) : h( 'div', {},
 				btn( t( 'Add another PDF' ), { 'data-tool': 'pdf-add', onclick: () => dialog() }, 'plus' ),
-				books().length === 1 ? h( 'p', { class: 'tsl-s-help', text: t( 'With more than one, visitors read them one after the other, as one book.' ) } ) : null ) );
+				books().length === 1 ? h( 'p', { class: 'tsl-s-help', text: say( 'With more than one, visitors read them one after the other, as one book.' ) } ) : null ) );
 		}
 		const keysOf = ( pdf ) => S.data.items.filter( ( m ) => inBook( pdf, m ) ).map( ( m ) => 'i' + m.id );
 		/** The tile of a book: its cover on the other sheets, its name, how many pages. */
@@ -585,7 +604,7 @@
 				}
 				return files.filter( ( f ) => ! mine.includes( f ) );
 			},
-			start: () => [ ...( was.start ? was.start() : [] ), { key: 'pdf', label: t( 'A PDF, as a book' ), note: t( 'A catalogue, a brochure or a price list, with pages that turn.' ) } ],
+			start: () => [ ...( was.start ? was.start() : [] ), { key: 'pdf', label: say( 'A PDF, as a book' ), note: say( 'A catalogue, a brochure or a price list, with pages that turn.' ) } ],
 			started: ( key ) => ( key === 'pdf' ? dialog() : was.started && was.started( key ) ),
 			/* On the wall each book is one tile. */
 			stacks: () => books().map( ( pdf ) => {

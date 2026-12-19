@@ -107,8 +107,21 @@ final class Pdf {
 		$books = self::books( $data );
 		if ( $books && 'book' === ( $opts['layout'] ?? '' ) ) {
 			$opts['order'] = 'manual';
+		} elseif ( $books && self::all_pages( $data, $books ) ) {
+			// Pages of a PDF in another layout are shown whole: a tile of another shape would cut their words.
+			$opts['ratio'] = 'original';
 		}
 		return array( '_pdfs' => $books ) + $opts;
+	}
+
+	/** Whether every photo of the gallery is a page of one of its PDFs. */
+	private static function all_pages( array $data, array $books ): bool {
+		$photos = Items::photos( $data );
+		$pages  = array();
+		foreach ( $books as $pdf ) {
+			$pages = array_merge( $pages, array_map( 'absint', (array) ( $pdf['pages'] ?? array() ) ) );
+		}
+		return $photos && ! array_diff( $photos, $pages );
 	}
 
 	/** Which book a photo is a page of; null when it is of none. */

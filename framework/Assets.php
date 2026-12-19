@@ -18,7 +18,7 @@ final class Assets {
 	 * plugin ships its own copy; when several are active, the newest copy serves the
 	 * shared files to all of them, so an older plugin can never hold back a fix.
 	 */
-	const BUILD = '1797309584';
+	const BUILD = '1797690534';
 
 	public function __construct( private Plugin $plugin ) {}
 
@@ -33,10 +33,14 @@ final class Assets {
 
 	/** Puts this copy forward as a candidate for the shared files. */
 	public function offer(): void {
-		$GLOBALS['taselo_framework_copies'][] = array( (int) self::BUILD, $this->plugin->url( 'assets/' ) );
+		// A copy without the engine (a plugin that leaves it out, as Soon) never wins over a whole one,
+		// also for the older copies of other plugins, which compare the first number only: it offers 0
+		// there, and its build in third place, for the version of its own files when it is alone.
+		$whole = is_file( $this->plugin->path( 'assets/engine/tsl-element.js' ) ) && is_file( $this->plugin->path( 'assets/engine/tsl-lightbox.js' ) );
+		$GLOBALS['taselo_framework_copies'][] = array( $whole ? (int) self::BUILD : 0, $this->plugin->url( 'assets/' ), (int) self::BUILD );
 	}
 
-	/** Base URL of the newest framework copy among the active Taselo plugins. */
+	/** Build and base URL of the newest framework copy among the active Taselo plugins; whole copies first. */
 	public static function newest(): array {
 		$best = array( 0, '' );
 		foreach ( (array) ( $GLOBALS['taselo_framework_copies'] ?? array() ) as $copy ) {
@@ -44,7 +48,8 @@ final class Assets {
 				$best = $copy;
 			}
 		}
-		return $best;
+		// The build of the copy chosen, for the version of its files (a copy without the engine says 0 first).
+		return array( (int) ( $best[2] ?? $best[0] ), $best[1] );
 	}
 
 	public function scripts(): void {

@@ -4,7 +4,7 @@ Tags: photo gallery, image gallery, masonry gallery, justified gallery, bento gr
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Taselo Gallery turns your photos into a fast, responsive, good-looking gallery i
 
 https://www.youtube.com/watch?v=FSyBG_R4BRg
 
-**Everything below is free.** No upgrade banners, no limits on galleries or images.
+**Everything below is free**, up to the Pro section. No upgrade banners, no limits on galleries or images.
 
 = What makes it different =
 
@@ -130,6 +130,8 @@ YouTube: [terms](https://www.youtube.com/t/terms), [privacy](https://policies.go
 
 The share menu of the lightbox, if you switch it on, has plain links to WhatsApp, Facebook, X, Pinterest, LinkedIn and Telegram. Nothing is loaded from them, and nothing is sent until a visitor chooses one: then that site opens with the address of the photo.
 
+Two imports fetch files, only when you start them: **Import galleries from a file** copies the photos from the site that exported them, and the import from Photo Gallery by 10Web saves the cover of each of its videos from the site where the video is.
+
 == Installation ==
 
 1. Install and activate Taselo Gallery.
@@ -144,7 +146,7 @@ Yes, for free. When one of them has galleries on your site, an **Import** button
 
 = Is it really free? =
 
-Yes. Everything on this page is in the free plugin, with no limits on galleries or photos. Taselo Gallery Pro, coming soon, is a separate plugin that adds more; it takes nothing away from the free one. See [what it adds](https://taselo.com/gallery/pro).
+Yes. Everything on this page, apart from the Pro section, is in the free plugin, with no limits on galleries or photos. Taselo Gallery Pro, coming soon, is a separate plugin that adds more; it takes nothing away from the free one. See [what it adds](https://taselo.com/gallery/pro).
 
 = Is it responsive? Does it work on phones? =
 
@@ -231,16 +233,25 @@ Administrators and editors.
 1. A photo gallery with no gaps: the showcase layout, with category filters for visitors.
 2. The panel: the real gallery on one side, the layouts and their options on the other.
 3. The lightbox, with zoom, slideshow, thumbnails, a link for each photo and a download button.
-4. Eight gallery layouts: grid, bento, masonry, justified, showcase, wide first, curtains and carousel.
+4. Nine gallery layouts: grid, bento, masonry, justified, showcase, wide first, curtains, carousel and book.
 5. A photo album on a page: a cover for each gallery, with its name, a line of your own and how many photos it has.
-6. Categories as bands in the panel: drag photos from one to another, and see the categories of each photo.
+6. Categories as bands in the panel: drag photos from one to another, and tick the categories of each photo.
 7. A responsive gallery on a phone: the gallery, one category, and the lightbox with swipes.
-8. My styles: a design saved with a name, ready for your other galleries.
+8. Styles: quick styles that set the whole look in one click, and My styles, a design saved with a name for your other galleries.
 9. A video gallery: your own videos among your photos, with a badge on the page, played in the lightbox.
 10. The focus point, the alt text and the caption of a photo, all in one place.
 11. In the block editor, where you see the same gallery as on your site.
+12. A PDF as a book: the pages of a catalogue turn on your page, with a link to each page.
 
 == Changelog ==
+
+= 1.2.3 =
+* A PDF in a layout other than Book: each page keeps its own shape, so grid, carousel, slides and timeline no longer crop the pages.
+* Height, in the options, shows only for the layouts it changes; layouts that move have one Height of their own.
+* In the panel, a photo opened in the lightbox with two clicks: the arrows of the lightbox take its details on the right with them.
+* With Taselo Tables on the same site, the sidebar of the gallery block no longer says Edit the table.
+* Panel: shorter help, counts such as 6 photos, 2 videos in the plural forms of your language, and the quick style Black and white is now Monochrome.
+* Panel: the top bar fits its room. When it is short of room, the name of the gallery keeps its space; on a phone the bar has two rows, with Publish at the end. Search results open right under the field.
 
 = 1.2.2 =
 * Once a gallery is in a page, and a few days after you start, a small box at the top of the options asks whether you like Taselo Gallery, with a link to leave a review on WordPress.org. It shows once: either button closes it for good, and nothing is counted or sent.
@@ -316,6 +327,9 @@ Administrators and editors.
 * First public release.
 
 == Upgrade Notice ==
+
+= 1.2.3 =
+PDF pages keep their shape in every layout, a clearer panel, and small fixes.
 
 = 1.2.2 =
 A small update: a box that asks once for a review, and closes for good.

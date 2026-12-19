@@ -1136,9 +1136,48 @@ final class Editor {
 			'side'       => self::side(),
 			'editUrl'    => admin_url( 'post.php?action=edit&post=' ),
 			'text'       => $this->texts() + $this->plugin->amount_texts(),
+			'counts'     => self::counts(),
 		);
 		/** An add-on tells its own script, and changes words. */
 		return (array) apply_filters( 'taselo_gallery_panel', $panel, $collection );
+	}
+
+	/**
+	 * "6 photos, 1 video" in the language of the site, with all its plural forms. The panel cannot run
+	 * _n(), so each count gets the forms it uses and which one goes with 0 to 199; past 199 the rules of
+	 * every language repeat every hundred (n % 100), so 100 to 199 stand for them.
+	 *
+	 * @return array<string, array{forms: string[], pick: string}>
+	 */
+	private static function counts(): array {
+		$kinds = array(
+			/* translators: %d: number of photos. */
+			'photos' => static fn( int $n ): string => _n( '%d photo', '%d photos', $n, 'taselo-gallery' ),
+			/* translators: %d: number of videos. */
+			'videos' => static fn( int $n ): string => _n( '%d video', '%d videos', $n, 'taselo-gallery' ),
+			/* translators: %d: number of audio files. */
+			'audio'  => static fn( int $n ): string => _n( '%d audio file', '%d audio files', $n, 'taselo-gallery' ),
+			/* translators: %d: number of texts between the photos. */
+			'texts'  => static fn( int $n ): string => _n( '%d text', '%d texts', $n, 'taselo-gallery' ),
+		);
+		$out = array();
+		foreach ( $kinds as $key => $say ) {
+			$forms = array();
+			$pick  = '';
+			for ( $n = 0; $n < 200; $n++ ) {
+				$i = array_search( $say( $n ), $forms, true );
+				if ( false === $i ) {
+					$forms[] = $say( $n );
+					$i       = count( $forms ) - 1;
+				}
+				$pick .= (string) $i;
+			}
+			$out[ $key ] = array(
+				'forms' => $forms,
+				'pick'  => $pick,
+			);
+		}
+		return $out;
 	}
 
 	/** An empty page in the site's own clothes, for the preview frame. */
@@ -1195,7 +1234,7 @@ final class Editor {
 			'Publish every change by itself' => __( 'Publish every change by itself', 'taselo-gallery' ),
 			'Password'                     => __( 'Password', 'taselo-gallery' ),
 			'Visitors write it to see the photos.' => __( 'Visitors write it to see the photos.', 'taselo-gallery' ),
-			'Visitors write it to see the galleries of this album.' => __( 'Visitors write it to see the galleries of this album.', 'taselo-gallery' ),
+			'Visitors write it to see this album’s galleries.' => __( 'Visitors write it to see this album’s galleries.', 'taselo-gallery' ),
 			'Empty: everyone sees them; you always do. Never in the sitemaps.' => __( 'Empty: everyone sees them; you always do. Never in the sitemaps.', 'taselo-gallery' ),
 			'Off: your site changes only when you choose Publish.' => __( 'Off: your site changes only when you choose Publish.', 'taselo-gallery' ),
 			'Back to the published version' => __( 'Back to the published version', 'taselo-gallery' ),
@@ -1460,22 +1499,6 @@ final class Editor {
 			'Galleries: %d' => __( 'Galleries: %d', 'taselo-gallery' ),
 			'Not published yet' => __( 'Not published yet', 'taselo-gallery' ),
 			'Empty'         => __( 'Empty', 'taselo-gallery' ),
-			/* translators: %d: number of photos. */
-			'%d photo' => __( '%d photo', 'taselo-gallery' ),
-			/* translators: %d: number of photos. */
-			'%d photos' => __( '%d photos', 'taselo-gallery' ),
-			/* translators: %d: number of videos. */
-			'%d video' => __( '%d video', 'taselo-gallery' ),
-			/* translators: %d: number of videos. */
-			'%d videos' => __( '%d videos', 'taselo-gallery' ),
-			/* translators: %d: number of audio files. */
-			'%d audio file' => __( '%d audio file', 'taselo-gallery' ),
-			/* translators: %d: number of audio files. */
-			'%d audio files' => __( '%d audio files', 'taselo-gallery' ),
-			/* translators: %d: number of texts between the photos. */
-			'%d text' => __( '%d text', 'taselo-gallery' ),
-			/* translators: %d: number of texts between the photos. */
-			'%d texts' => __( '%d texts', 'taselo-gallery' ),
 			/* translators: 1: gallery, 2: its position, 3: how many there are */
 			'%1$s: %2$d of %3$d' => __( '%1$s: %2$d of %3$d', 'taselo-gallery' ),
 			/* translators: %s: name of a gallery */
@@ -1720,8 +1743,8 @@ final class Editor {
 			'Change the cover' => __( 'Change the cover', 'taselo-gallery' ),
 			'Create a gallery first.' => __( 'Create a gallery first.', 'taselo-gallery' ),
 			'Create your first gallery: photos, videos and audio together.' => __( 'Create your first gallery: photos, videos and audio together.', 'taselo-gallery' ),
-			'Drag the cards to change their order, or onto “Galleries” to take them out.' => __( 'Drag the cards to change their order, or onto “Galleries” to take them out.', 'taselo-gallery' ),
-			'Drag the cards to change their order. Drop a gallery onto an album to put it inside.' => __( 'Drag the cards to change their order. Drop a gallery onto an album to put it inside.', 'taselo-gallery' ),
+			'Drag the cards to reorder them, or onto “Galleries” to take them out. Your site changes at once.' => __( 'Drag the cards to reorder them, or onto “Galleries” to take them out. Your site changes at once.', 'taselo-gallery' ),
+			'Drag the cards to reorder them, or onto an album to put a gallery inside. Your site changes at once.' => __( 'Drag the cards to reorder them, or onto an album to put a gallery inside. Your site changes at once.', 'taselo-gallery' ),
 			'Hold Alt and press the arrow keys to move it.' => __( 'Hold Alt and press the arrow keys to move it.', 'taselo-gallery' ),
 			'Design of the album' => __( 'Design of the album', 'taselo-gallery' ),
 			'Name and cover in this album' => __( 'Name and cover in this album', 'taselo-gallery' ),
@@ -1735,7 +1758,6 @@ final class Editor {
 			/* translators: %s: name of a gallery */
 			'The galleries of %s have been changed.' => __( 'The galleries of %s have been changed.', 'taselo-gallery' ),
 			'There are no albums yet.' => __( 'There are no albums yet.', 'taselo-gallery' ),
-			'What you arrange here is on your site at once.' => __( 'What you arrange here is on your site at once.', 'taselo-gallery' ),
 			'With 0, the photos are loaded 60 at a time.' => __( 'With 0, the photos are loaded 60 at a time.', 'taselo-gallery' ),
 			'Photos on each page.' => __( 'Photos on each page.', 'taselo-gallery' ),
 			'With 0, each page has 60 photos.' => __( 'With 0, each page has 60 photos.', 'taselo-gallery' ),

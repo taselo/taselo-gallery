@@ -60,7 +60,7 @@
 
   /* Ombre e layout */
   --taselo-shadow: 0 1px 2px rgb(17 24 39 / 6%), 0 4px 16px rgb(17 24 39 / 6%);
-  --taselo-max-width: 1160px;
+  --taselo-max-width: 1280px;
 }
 
 :root[data-theme="dark"],

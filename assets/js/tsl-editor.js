@@ -678,6 +678,10 @@
 			S.peek = true; // chosen in the preview: the preview stays, its details come on the right
 			choose( m.pick, true );
 		}
+		if ( m.seen && m.seen !== S.pick && S.tab === 'items' && itemKeys().includes( m.seen ) ) {
+			// The lightbox opened from the preview moved to another photo: its details come on the right.
+			choose( m.seen );
+		}
 		if ( m.tall && m.tall !== S.tall ) {
 			S.tall = m.tall;
 			fit();
@@ -821,10 +825,15 @@
 	};
 
 	/** What a gallery holds, only the kinds it has: in words ("6 photos, 1 video"), and as small icons with numbers. */
-	const HOLDS = [ [ 'photos', 'picture', '%d photo', '%d photos' ], [ 'videos', 'video', '%d video', '%d videos' ], [ 'audio', 'audio', '%d audio file', '%d audio files' ], [ 'texts', 'text', '%d text', '%d texts' ] ];
+	const HOLDS = [ [ 'photos', 'picture' ], [ 'videos', 'video' ], [ 'audio', 'audio' ], [ 'texts', 'text' ] ];
+	/** The plural form of the site's language (Editor::counts): known for 0 to 199, then it repeats every hundred. */
+	const counted = ( k, n ) => {
+		const c = D.counts[ k ];
+		return c.forms[ +c.pick[ n < 200 ? n : 100 + ( n % 100 ) ] ].replace( '%d', n );
+	};
 	const kindsOf = ( g ) => {
 		const p = g.parts || { photos: g.count };
-		return HOLDS.filter( ( [ k ] ) => p[ k ] ).map( ( [ k, ico, one, many ] ) => ( { n: p[ k ], ico, words: t( 1 === p[ k ] ? one : many, p[ k ] ) } ) );
+		return HOLDS.filter( ( [ k ] ) => p[ k ] ).map( ( [ k, ico ] ) => ( { n: p[ k ], ico, words: counted( k, p[ k ] ) } ) );
 	};
 	const holds = ( g ) => kindsOf( g ).map( ( k ) => k.words ).join( ', ' ) || t( 'Empty' );
 	const holdsIcons = ( g ) => {
@@ -5505,7 +5514,7 @@
 			h( 'h3', { text: t( 'Password' ) } ),
 			h( 'div', { class: 'tsl-s-field' },
 				pass,
-				h( 'p', { class: 'tsl-s-help', id: passId + '-h', text: ( S.data.kind === 'album' ? t( 'Visitors write it to see the galleries of this album.' ) : t( 'Visitors write it to see the photos.' ) ) + ' ' + t( 'Empty: everyone sees them; you always do. Never in the sitemaps.' ) } )
+				h( 'p', { class: 'tsl-s-help', id: passId + '-h', text: ( S.data.kind === 'album' ? t( 'Visitors write it to see this album’s galleries.' ) : t( 'Visitors write it to see the photos.' ) ) + ' ' + t( 'Empty: everyone sees them; you always do. Never in the sitemaps.' ) } )
 			)
 		);
 		const inPages = [
@@ -5884,8 +5893,8 @@
 			h( 'button', { type: 'button', class: 'tsl-s-steps__step', onclick: () => takeStep( s ) }, h( 'span', { class: 'tsl-s-steps__tick', 'aria-hidden': 'true' }, done[ i ] ? icon( 'check' ) : String( i + 1 ) ), h( 'span', { text: t( s.label ) } ),
 				done[ i ] ? h( 'span', { class: 'screen-reader-text', text: t( 'Done' ) } ) : null )
 		) ) );
-		stepsNext.replaceChildren( next ? h( 'p', {}, h( 'strong', { text: t( next.label ) } ), ' ', h( 'span', { class: 'tsl-s-help', text: t( next.help ) } ) ) : h( 'p', { text: t( 'Done: this gallery is on your site.' ) } ),
-			next ? btn( t( next.key === 'published' ? 'Publish' : 'Go there' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: () => takeStep( next ) } ) : null );
+		stepsNext.replaceChildren( ...[ next ? h( 'p', {}, h( 'strong', { text: t( next.label ) } ), ' ', h( 'span', { class: 'tsl-s-help', text: t( next.help ) } ) ) : h( 'p', { text: t( 'Done: this gallery is on your site.' ) } ),
+			next ? btn( t( next.key === 'published' ? 'Publish' : 'Go there' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: () => takeStep( next ) } ) : null ].filter( Boolean ) ); // a null would be written as "null"
 	}
 	/** Once, for who opens the panel for the first time: what the four steps are. */
 	function welcome() {
@@ -6557,7 +6566,7 @@
 					searchInput.focus();
 				} } ) : null,
 				asks || a ? null : btn( t( 'New gallery' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: addGallery }, 'plus' ) ),
-			all.length > 1 && ! picked && ! frozen ? h( 'p', { class: 'tsl-s-help', text: ( a ? t( 'Drag the cards to change their order, or onto “Galleries” to take them out.' ) : t( 'Drag the cards to change their order. Drop a gallery onto an album to put it inside.' ) ) + ' ' + t( 'What you arrange here is on your site at once.' ) } ) : '',
+			all.length > 1 && ! picked && ! frozen ? h( 'p', { class: 'tsl-s-help', text: ( a ? t( 'Drag the cards to reorder them, or onto “Galleries” to take them out. Your site changes at once.' ) : t( 'Drag the cards to reorder them, or onto an album to put a gallery inside. Your site changes at once.' ) ) } ) : '',
 		].filter( Boolean ) );
 		findNote.textContent = [ asks && all.length ? t( '%d found', all.length ) : '', all.length > 1 ? frozen : '' ].filter( Boolean ).join( ' · ' );
 		dragCards( list );

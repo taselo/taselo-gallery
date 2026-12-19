@@ -25,8 +25,9 @@
 	const C = wp.components;
 	const { sprintf } = wp.i18n;
 	// Sidebar strings are translated in PHP (each plugin's own text domain) and sent
-	// with the block data, because this script is shared by every Taselo plugin.
-	const STRINGS = {};
+	// with the block data, because this script is shared by every Taselo plugin. Each block
+	// has its own: a table's sidebar says "table", a gallery's "gallery", whichever loads last.
+	let STRINGS = {};
 	const __ = ( text ) => STRINGS[ text ] || wp.i18n.__( text );
 	const BE = wp.blockEditor;
 	const ToggleGroup = C.ToggleGroupControl || C.__experimentalToggleGroupControl;
@@ -111,11 +112,11 @@
 						onChange: ( v ) => set( v === '' ? undefined : v ),
 					} ) ),
 					BE.MediaUpload
-						? el( BE.MediaUploadCheck || Fragment, null, el( BE.MediaUpload, {
+						? ( ( choose ) => el( BE.MediaUploadCheck || Fragment, null, el( BE.MediaUpload, {
 							allowedTypes: control.media_types && control.media_types.length ? control.media_types : undefined,
 							onSelect: ( media ) => set( media && media.url ? media.url : undefined ),
-							render: ( p ) => el( C.Button, { variant: 'secondary', onClick: p.open, style: { marginTop: '8px' } }, __( 'Choose from media library' ) ),
-						} ) )
+							render: ( p ) => el( C.Button, { variant: 'secondary', onClick: p.open, style: { marginTop: '8px' } }, choose ),
+						} ) ) )( __( 'Choose from media library' ) ) // read now: the button draws later
 						: null
 				);
 			case 'segmented':
@@ -141,7 +142,9 @@
 	}
 
 	function makeEdit( name, data ) {
+		const words = data.i18n || {};
 		return function Edit( props ) {
+			STRINGS = words; // this block's words while it draws its sidebar
 			const attributes = props.attributes;
 			const setAttributes = props.setAttributes;
 			const palette = BE.useSettings ? BE.useSettings( 'color.palette' )[ 0 ] : BE.useSetting ? BE.useSetting( 'color.palette' ) : [];
@@ -311,7 +314,6 @@
 		},
 		register( name, data ) {
 			data = data || {};
-			Object.assign( STRINGS, data.i18n || {} );
 			const existing = wp.blocks.getBlockType( name );
 			if ( existing && existing.edit && existing.edit.taselo ) {
 				return;

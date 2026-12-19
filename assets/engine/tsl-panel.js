@@ -294,7 +294,8 @@
 				}
 			} }, h( 'div', { class: 'tsl-s-ask__head' }, h( 'h2', { id, text: title } ), iconBtn( t( 'Close' ), 'close', { onclick: () => box.close() } ) ),
 				h( 'div', { class: 'tsl-s-ask__in' }, content, wait ? wrong : null ),
-				h( 'div', { class: 'tsl-s-ask__foot' }, save ? btn( t( 'Cancel' ), { onclick: () => box.close() } ) : null, h( 'button', { type: 'submit', class: 'tsl-s-btn tsl-s-btn--main', text: label || ( save ? t( 'Save' ) : t( 'Close' ) ) } ) )
+				// Only Close: the choice is in the box, not this button, which is a plain one.
+				h( 'div', { class: 'tsl-s-ask__foot' }, save ? btn( t( 'Cancel' ), { onclick: () => box.close() } ) : null, h( 'button', { type: 'submit', class: save || label ? 'tsl-s-btn tsl-s-btn--main' : 'tsl-s-btn', text: label || ( save ? t( 'Save' ) : t( 'Close' ) ) } ) )
 			) );
 			box.addEventListener( 'close', () => {
 				box.remove();
@@ -409,7 +410,7 @@
 		// The panel in the whole window, without the bar and the menu of WordPress (see Editor::expanded).
 		const page = document.documentElement;
 		const EXPANDED = KEY + 'Expanded-' + D.user;
-		const wideBtn = iconBtn( t( 'Expand the panel' ), 'expand', { onclick: () => expand( ! page.classList.contains( 'tsl-expanded' ) ) } );
+		const wideBtn = iconBtn( t( 'Expand the panel' ), 'expand', { class: 'tsl-s-icon tsl-s-wide', onclick: () => expand( ! page.classList.contains( 'tsl-expanded' ) ) } );
 		const backBtn = h( 'button', { type: 'button', class: 'tsl-s-btn tsl-s-back', title: t( 'Back to WordPress' ), onclick: () => {
 			expand( false );
 			wideBtn.focus();
@@ -471,6 +472,53 @@
 			watch( () => ( chosen.textContent = now() ) );
 			return box;
 		}
+		/**
+		 * A different layout on each screen: the switch, and under it one row for each screen with its layout (as in
+		 * Menus). Off, a layout is one for every screen and fits each by itself; on, a row shows its screen in the
+		 * preview and opens its layouts. The same in every Taselo plugin.
+		 *   o.on()           whether each screen has its own
+		 *   o.turn( on )     turns it on or off
+		 *   o.layoutOf( s )  the layout of a screen ('none': not shown there)
+		 *   o.nameOf( key )  its name; o.drawing( key ): its small drawing
+		 *   o.here()         the screen in the preview; o.pick( s ): shows that screen and opens its layouts
+		 * Returns { node, update }: update after every change.
+		 */
+		function screens( o ) {
+			const NAMES = { computer: t( 'Computer' ), tablet: t( 'Tablet' ), phone: t( 'Phone' ) };
+			const id = 'tsl-s-each-' + ++uid;
+			const box = h( 'input', { type: 'checkbox', role: 'switch', class: 'tsl-switch', id, onchange: ( e ) => o.turn( e.target.checked ) } );
+			const help = h( 'p', { class: 'tsl-s-help' } );
+			const rows = h( 'div', { class: 'tsl-s-screens', role: 'group', 'aria-label': t( 'The layout of each screen' ) }, Object.keys( NAMES ).map( ( key ) => {
+				const art = h( 'span', { class: 'tsl-s-screens__art' } );
+				const name = h( 'span', { class: 'tsl-s-screens__layout' } );
+				return h( 'button', { type: 'button', class: 'tsl-s-screens__row', 'data-screen': key, onclick: () => o.pick( key ) },
+					h( 'span', { class: 'tsl-s-screens__screen' }, icon( key ), h( 'span', { text: NAMES[ key ] } ) ), art, name, icon( 'down' ) );
+			} ) );
+			const node = h( 'div', { class: 'tsl-s-each' },
+				h( 'div', { class: 'tsl-s-field tsl-s-field--switch', 'data-control': 'per_screen' }, h( 'label', { class: 'tsl-s-label', for: id, text: t( 'A different layout on each screen' ) } ), box ),
+				rows, help );
+			function update() {
+				const on = !! o.on();
+				box.checked = on;
+				rows.hidden = ! on;
+				help.textContent = on ? t( 'Each screen has its own layout. Choose one to change it.' ) : t( 'The same on a computer, a tablet and a phone: it fits each screen by itself.' );
+				rows.querySelectorAll( '[data-screen]' ).forEach( ( row ) => {
+					const key = row.dataset.screen;
+					const k = o.layoutOf( key ) || 'none';
+					const label = 'none' === k ? t( 'Not shown' ) : o.nameOf( k );
+					row.children[ 2 ].textContent = label;
+					if ( row.dataset.k !== k ) {
+						row.dataset.k = k;
+						row.children[ 1 ].replaceChildren( o.drawing( k ) );
+					}
+					const here = o.here() === key;
+					row.classList.toggle( 'is-here', here );
+					row.setAttribute( 'aria-current', String( here ) );
+					row.setAttribute( 'aria-label', NAMES[ key ] + ': ' + label + '. ' + t( 'Change layout' ) );
+				} );
+			}
+			return { node, update };
+		}
 		// Which groups of settings are open: the panel remembers them, in this browser, for every item.
 		const GROUPS = KEY + 'Groups';
 		const openGroups = new Proxy( store.object( GROUPS ), {
@@ -506,7 +554,7 @@
 			finder, ask, askText, askTicks,
 			closeActions, menuOf, menuToggle,
 			page, wideBtn, backBtn, themeBtn, expand, drawExpanded, height, railBtn, showRail, railAsLeft,
-			folded, keepFolds, fold, openGroups, nameOnce, groupBox,
+			folded, keepFolds, fold, screens, openGroups, nameOnce, groupBox,
 		};
 		// What changes is always asked for anew.
 		Object.defineProperty( P, 'acting', { get: () => acting } );

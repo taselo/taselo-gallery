@@ -735,6 +735,14 @@
 			saidTall = tall;
 			send( { tall } );
 		}
+		// A photo opened with two clicks: the panel follows the photo the lightbox shows (not in the Lightbox tab, which shows the lightbox itself).
+		const shown = open && ! lightbox && open.matches( 'dialog.tsl-lightbox' ) ? box.querySelectorAll( 'a.tsl-gal__link:not(.tsl-gal__link--out), a.tsl-gal__open' ) : null;
+		const seen = shown ? [ ...shown ].filter( ( a ) => ! a.closest( '.tsl-gal__item[hidden], .is-copy' ) )[ where( open ) ] : null;
+		const key = seen && seen.closest( '.tsl-gal__item[data-key]' ) ? seen.closest( '.tsl-gal__item[data-key]' ).dataset.key : '';
+		if ( key && key !== picked ) {
+			picked = key;
+			send( { seen: key } );
+		}
 		// How wide the photos are, and where: the panel shows no empty page beside them either.
 		const wide = open || ! main ? '' : across( main );
 		if ( wide !== saidWide ) {

@@ -705,6 +705,10 @@ html.tsl-expanded {
 .tsl-s-settings .tsl-s-menu__search {
 	display: block;
 }
+/* The results open right under the field, over the first steps and what follows */
+.tsl-s-settings > .tsl-s-found {
+	top: calc(12px + 40px + 2px);
+}
 /* First steps: under the search, until the gallery is in a page */
 .tsl-s-steps {
 	margin-top: 10px;
@@ -985,7 +989,8 @@ html.tsl-expanded {
 }
 .tsl-s-tabs {
 	display: grid;
-	grid-template-columns: repeat(4, auto);
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr); /* as many tabs as there are, the same width each, the whole width */
 	padding: 6px 8px 0;
 	border-bottom: 1px solid var(--tsl-line);
 }
@@ -1207,6 +1212,26 @@ html.tsl-expanded {
 	display: none;
 }
 /* Where this is */
+/* The bar measures itself, not the window: the WordPress menu, open or folded, changes the room it has. */
+.tsl-s-bar {
+	container: tsl-bar / inline-size;
+}
+.tsl-editor .tsl-s-crumb > span {
+	white-space: nowrap; /* never on two lines: short of room, the words go and the house stays (below) */
+}
+@container tsl-bar (max-width: 1060px) {
+	/* The way back keeps its house; its words stay for screen readers. The name of what is open gets the room. */
+	.tsl-editor .tsl-s-title .tsl-s-crumb > span {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	.tsl-editor .tsl-s-title .tsl-s-crumb {
+		padding: 0 10px;
+	}
+}
 .tsl-s-crumbs {
 	display: flex;
 	flex: 0 1 auto;
@@ -1967,6 +1992,12 @@ body.tsl-theme-dark .tsl-editor {
 	.tsl-s-bar {
 		padding: 8px 12px;
 	}
+	/* The list of a plugin on a phone: its main button (New gallery, New table…) comes first, across the bar. */
+	.tsl-s-bar--home .tsl-s-actions > .tsl-s-btn--main {
+		order: -1;
+		flex: 1 0 100%;
+		justify-content: center;
+	}
 	/* On a phone the list comes up from the bottom. */
 	.tsl-editor .tsl-s-menu__more {
 		width: 44px;
@@ -1994,7 +2025,48 @@ body.tsl-theme-dark .tsl-editor {
 		clip-path: inset(50%);
 	}
 	.tsl-s-bar .tsl-s-seg button {
-		padding: 0 9px;
+		padding: 0 7px;
+	}
+	.tsl-s-bar .tsl-s-icon {
+		width: 38px;
+	}
+	/* The bar of something open, on a phone: two rows. On top where you are, its name and whether it is saved;
+	   below the buttons, Publish at the end under the thumb. */
+	.tsl-s-bar:not(.tsl-s-bar--home) {
+		gap: 8px 6px;
+	}
+	.tsl-s-bar:not(.tsl-s-bar--home) > .tsl-s-actions {
+		display: contents;
+	}
+	.tsl-s-bar:not(.tsl-s-bar--home) > .tsl-s-title {
+		flex: 1 1 calc(100% - 136px);
+	}
+	.tsl-s-bar:not(.tsl-s-bar--home) .tsl-s-status {
+		flex: 0 0 130px; /* fills the top row, so the buttons all go below */
+		justify-content: flex-end;
+		margin: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.tsl-s-bar:not(.tsl-s-bar--home) .tsl-s-btn--main {
+		margin-inline-start: auto;
+	}
+	/* Expanding hides the WordPress menu, which a phone has folded already. */
+	.tsl-s-bar .tsl-s-wide {
+		display: none;
+	}
+}
+@media (max-width: 380px) {
+	/* The smallest phones: the buttons a little closer, so Publish stays on the same row. */
+	.tsl-s-bar:not(.tsl-s-bar--home) {
+		column-gap: 4px;
+	}
+	.tsl-s-bar .tsl-s-seg button {
+		padding: 0 5px;
+	}
+	.tsl-s-bar .tsl-s-icon {
+		width: 36px;
 	}
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2423,9 +2495,13 @@ body.tsl-theme-dark .tsl-editor {
 	}
 }
 
-/* The last line of a sentence is never one word alone. */
-.tsl-editor :is(p, h3, label, .tsl-s-help, .tsl-s-label) {
+/* The last line of a sentence is never one word alone. Help is one to three lines, where pretty may still leave one
+   word at the end (Chrome): there the lines are balanced. */
+.tsl-editor :is(p, h3, label, .tsl-s-label) {
 	text-wrap: pretty;
+}
+.tsl-editor .tsl-s-help {
+	text-wrap: balance;
 }
 /* A phone: the bar of WordPress goes away with the page, so the tabs stay at the very top, with nothing seen over them. */
 @media (max-width: 600px) {
@@ -2451,3 +2527,36 @@ body.tsl-theme-dark .tsl-editor {
 	border-color: var(--tsl-c);
 	box-shadow: 0 0 0 3px color-mix(in srgb, var(--tsl-c) 20%, transparent);
 }
+
+/* A different layout on each screen (screens in tsl-panel.js): one row for each screen with its layout, as in Menus. */
+.tsl-s-each { display: grid; gap: 8px; margin-top: 12px; }
+.tsl-s-each > .tsl-s-help { margin: 0; }
+.tsl-s-screens { display: grid; gap: 6px; }
+.tsl-s-screens[hidden] { display: none; }
+.tsl-editor .tsl-s-screens__row {
+	display: grid;
+	grid-template-columns: minmax(92px, auto) 56px 1fr 16px;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-height: 52px;
+	padding: 6px 12px 6px 10px;
+	border: 2px solid var(--tsl-line);
+	border-radius: 12px;
+	background: var(--tsl-card);
+	color: var(--tsl-text);
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+	transition: border-color 0.15s, background-color 0.15s;
+}
+.tsl-editor .tsl-s-screens__row:hover { border-color: var(--tsl-faint); }
+.tsl-editor .tsl-s-screens__row.is-here { border-color: var(--tsl-blue); }
+.tsl-s-screens__screen { display: flex; align-items: center; gap: 8px; color: var(--tsl-muted); font-size: 13px; font-weight: 600; }
+.tsl-s-screens__row.is-here .tsl-s-screens__screen { color: var(--tsl-text); }
+.tsl-editor .tsl-s-screens__screen svg { width: 18px; height: 18px; flex: none; }
+.tsl-s-screens__art .tsl-s-art { margin: 0; background: var(--tsl-soft); color: var(--tsl-faint); }
+.tsl-s-screens__row.is-here .tsl-s-screens__art .tsl-s-art { color: var(--tsl-blue); }
+.tsl-s-screens__layout { min-width: 0; font-weight: 700; }
+.tsl-editor .tsl-s-screens__row > svg:last-child { width: 16px; height: 16px; color: var(--tsl-muted); transform: rotate(-90deg); }
+@container (max-width: 330px) { .tsl-editor .tsl-s-screens__row { grid-template-columns: auto 44px 1fr 16px; gap: 8px; } .tsl-s-screens__screen > span { font-size: 12px; } }

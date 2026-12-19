@@ -191,12 +191,24 @@ final class Block {
 	 * @param array<string, mixed> $attributes Block attributes or shortcode values.
 	 */
 	public function view( array $attributes = array(), string $wrapper = '' ): string {
+		// Escaped as it is returned (shortcode, block, templates): the HTML through wp_kses() with the tags and attributes
+		// it is made of, as show() does; the data as WordPress makes an inline script.
+		// The style sheets it needs after the head of the page (a classic theme) are enqueued, not put in its HTML,
+		// where wp_kses() would take them away while WordPress counts them as printed.
+		$outer = $this->plugin->keeping_late_styles();
+		if ( ! $outer ) {
+			$this->plugin->keep_late_styles();
+		}
 		$parts = $this->parts( $attributes, $wrapper );
+		if ( ! $outer ) {
+			$this->plugin->enqueue_late_styles();
+		}
+		$allowed = $this->allowed_html();
 		if ( ! isset( $parts['data'] ) ) {
-			return $parts['html'];
+			return wp_kses( $parts['html'], $allowed );
 		}
 		// Data, not a script that runs: the element reads it.
-		return $parts['open'] . trim( wp_get_inline_script_tag( $parts['data'], array( 'type' => 'application/json' ) ) ) . $parts['rest'];
+		return wp_kses( $parts['open'], $allowed ) . trim( wp_get_inline_script_tag( $parts['data'], array( 'type' => 'application/json' ) ) ) . wp_kses( $parts['rest'], $allowed );
 	}
 
 	/**
@@ -228,6 +240,11 @@ final class Block {
 	 * @return array<string, array<string, bool>>
 	 */
 	public function allowed_html(): array {
+		static $known = array(); // once per page for each product
+		$short = (string) $this->plugin->get( 'short' );
+		if ( isset( $known[ $short ] ) ) {
+			return $known[ $short ];
+		}
 		$common = array_fill_keys(
 			array( 'class', 'id', 'style', 'role', 'title', 'hidden', 'tabindex', 'lang', 'dir', 'data-*', 'inert', 'aria-controls', 'aria-current', 'aria-describedby', 'aria-expanded', 'aria-hidden', 'aria-label', 'aria-labelledby', 'aria-live', 'aria-pressed', 'aria-modal', 'aria-selected', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext', 'aria-orientation', 'aria-roledescription' ),
 			true
@@ -282,7 +299,8 @@ final class Block {
 		foreach ( $out as $tag => $attributes ) {
 			$out[ $tag ] = array_merge( is_array( $attributes ) ? $attributes : array(), $common );
 		}
-		return (array) apply_filters( 'taselo_' . (string) $this->plugin->get( 'short' ) . '_allowed_html', $out );
+		$known[ $short ] = (array) apply_filters( 'taselo_' . $short . '_allowed_html', $out );
+		return $known[ $short ];
 	}
 
 	/**
