@@ -21,24 +21,20 @@ https://www.youtube.com/watch?v=FSyBG_R4BRg
 = What makes it different =
 
 * **No gaps** – whatever the number of photos, every row and column is filled to the edge. The layout is plain CSS, so nothing moves while the page loads.
-* **A panel you understand at once** – the real gallery on one side, clear choices on the other. Everything saves itself in a draft, everything can be undone, and your site changes when you choose Publish. See it as on a computer, a tablet or a phone, and drag the photos right in the preview.
+* **A panel you understand at once** – the real gallery on one side, clear choices on the other. Everything saves in a draft and can be undone; your site changes when you choose Publish. See it as on a computer, tablet or phone, and drag the photos right in the preview.
 * **Nine layouts** – grid, bento grid, masonry, justified rows (a tiled mosaic of whole photos), showcase, wide first, curtains, carousel, which can move by itself or be a slideshow of one photo at a time, and book, with pages that turn.
 * **Focus point** – mark the face or the dish in a photo once (the panel calls it the important point), and that part stays visible whenever the photo is cropped.
 * **A size for each photo** – drag a corner or a side of a photo in the preview, up to 3 columns wide and 3 rows high in Grid and Bento (2 wide in Masonry): the others slide to fill the space, with no gaps on any screen.
-* **Lightbox** – zoom by button, double click or pinch, thumbnails, slideshow with pause, swipe and keyboard. Photos and videos grow from the page into the lightbox and photos go back to their place, or open in another way you choose. Every photo has its own link, on a phone a button opens the share menu, on a computer it copies the link or opens a social sharing menu with the services you choose, a download button can save the photo, and the Back button closes the lightbox.
+* **Lightbox** – zoom by button, double click or pinch, thumbnails, slideshow, swipe and keyboard. Photos grow from the page into the lightbox and go back to their place. Every photo has its own link and a share button, a download button if you want one, and the Back button closes the lightbox.
 * **Fast and lightweight by design** – responsive image sizes, lazy loading and a few kilobytes of code, loaded only where a gallery appears. Nothing jumps while the page loads, which keeps Core Web Vitals green.
 
 https://www.youtube.com/watch?v=NjS1s2uT-0Y
 
 = Coming from another gallery plugin? =
 
-**WordPress galleries** – if your pages have galleries of WordPress itself (the Gallery block or the [gallery] shortcode), an **Import from WordPress** button appears on the page of your galleries. Each gallery you choose becomes a Taselo gallery with the same photos in their order, captions, links and columns, and the page shows it in its place. The photos stay in your media library, and the page as it was is kept in its revisions.
+**WordPress galleries** – if your pages have galleries of WordPress itself (the Gallery block or the [gallery] shortcode), **Import from WordPress** turns the ones you choose into Taselo galleries, with the same photos, captions, links and columns, in the same place.
 
-Looking for a free alternative to NextGEN Gallery, Envira Gallery, Modula, FooGallery or Photo Gallery by 10Web? Taselo Gallery is a lightweight alternative to each of them, and its importer does the migration for you.
-
-If NextGEN Gallery, Photo Gallery by 10Web, FooGallery, Modula or Envira Gallery has galleries on your site, an **Import** button appears on the page of your galleries. It works with the other plugin on or off, and you choose what to bring: see [what comes across from each plugin](https://taselo.com/gallery/switch).
-
-Photos that are already in the media library stay where they are: nothing is copied twice. Nothing is changed or deleted in the other plugin, a stopped import goes on from where it was, and at the end you read what did not come. Once the other plugin is off, the pages with its shortcodes and blocks show the imported galleries. The importer is part of the free plugin.
+Looking for a free, lightweight alternative to NextGEN Gallery, Envira Gallery, Modula, FooGallery or Photo Gallery by 10Web? When one of them has galleries on your site, an **Import** button brings them across, with the other plugin on or off. Nothing is changed in it, and once it is off its shortcodes and blocks show the imported galleries. See [what comes across from each plugin](https://taselo.com/gallery/switch). The importer is part of the free plugin.
 
 = Design =
 
@@ -58,9 +54,9 @@ Photos that are already in the media library stay where they are: nothing is cop
 
 = Photos and videos =
 
-* **A PDF as a book** – a catalogue, a brochure, a menu or a price list becomes a flipbook with pages that turn, up to 200 pages. Put several PDFs in a gallery, and they are read one after the other. Visitors see all the pages together, fill the screen, enlarge a page, send the link to the page they read, and download the PDF if you allow it. The pages are made in your browser and kept in your media library: nothing goes to another site, and your visitors load no PDF reader. PDFs with a password work too.
+* **A PDF as a book** – a catalogue, a brochure or a menu becomes a flipbook with pages that turn, up to 200 pages, several PDFs one after the other. Visitors see all the pages, fill the screen, enlarge a page, share the page they read, and download the PDF if you allow it. The pages are made in your browser: nothing goes to another site, and visitors load no PDF reader.
 * **Videos and audio** – your own video and audio files, and YouTube, Vimeo, Dailymotion and TikTok videos, mixed with your photos in any order and played in the lightbox. A video without a cover shows its first picture.
-* **Photos from anywhere** – upload a whole folder, or a .zip, .tar or .tgz file (as Google Takeout makes them), and its folders can become categories. In the media library of WordPress, choose files and add them to a gallery, or make a new one with them. Your photos shows the photos of all your galleries, kept in a folder of their own, to use them again.
+* **Photos from anywhere** – upload a whole folder, or a .zip, .tar or .tgz file (as Google Takeout makes them), and its folders can become categories. Or add files to a gallery from the media library of WordPress.
 * **Many photos at once** – select, move, remove or put in a category. On a tablet or phone, hold a photo and drag it.
 * **Alt text and captions in one place** – edit them right in the panel, with a reminder for photos that have no description, and a warning when a text is hard to read on its background. Changes are saved in your media library.
 * **Hidden photos** – keep a photo in the gallery, with its texts and place, but not on the site.
@@ -72,19 +68,19 @@ https://www.youtube.com/watch?v=cor54Xb5kb4
 = For your visitors =
 
 * **Filters** – a filterable gallery: give your photos categories, and visitors choose one. The gallery rearranges itself with no gaps. As many categories as you like.
-* **Albums** – bring galleries together: on the page an album shows a cover for each gallery, with its name, the number of its photos and a line of your own, and a click opens that gallery. Each gallery has its own address, so the Back button and shared links work, without JavaScript too. In the panel, albums keep your galleries in order, as many as they are.
-* **Galleries with a password** – a password-protected gallery for a few people: visitors see a form instead of the photos, and the photos once they write the password, remembered for ten days. A new password asks again. Who can change the gallery always sees it, with a note. A gallery with a password is not in the sitemaps, nor in what the page loads later.
-* **Load more or page numbers** – show the first few images, then one more group with each click, or one page at a time with its numbers under the photos. Both work with or without JavaScript. Galleries of thousands of photos load in parts, each with its own address.
+* **Albums** – bring galleries together: an album shows a cover for each gallery, with its name and number of photos, and a click opens that gallery at its own address.
+* **Galleries with a password** – for a few people: visitors see a form, and the photos once they write the password, remembered for ten days. A gallery with a password is kept out of the sitemaps.
+* **Load more or page numbers** – show the first few images, then more with each click, or one page at a time. Galleries of thousands of photos load in parts.
 * **One cover** – one photo on the page that opens the whole gallery.
 * **A link for each photo** – send a click to a page instead of the lightbox.
-* **Lightbox for every image of the site** – with one switch in Settings, the photos in your posts and pages, and the galleries of WordPress, open in the same lightbox: zoom, arrows, swipes and the keyboard. The page gets one small script; the lightbox comes with the first click.
+* **Lightbox for every image of the site** – with one switch in Settings, the photos in your posts and pages open in the same lightbox. The page gets one small script; the lightbox comes with the first click.
 
 = Wherever you build =
 
 * **In the block editor (Gutenberg) too** – choose or upload photos without leaving the page, and turn any WordPress gallery into a Taselo one.
-* **In Elementor too** – a widget of its own, with the same options (Content and Style, as Elementor has them), a button to choose the photos and another to open the panel. A Basic Gallery, Image Carousel or Gallery widget of Elementor becomes a Taselo Gallery with one button, in the same place, with the same photos.
-* **Sites in more than one language** – with WPML or Polylang, the words of each gallery (title, texts between the photos, captions of videos, categories, names in an album, links) are translated where those plugins translate words, and every page shows them in its language. The photos take their alt text and caption from their translation in the media library.
-* **AI assistants** – Claude, ChatGPT or Cursor can make, fill and change your galleries when you ask in words: Taselo Gallery adds what it can do to the abilities of WordPress (6.9 or later), shown by the one connector of your site, such as the MCP Adapter plugin. Every change goes in the draft; nothing is deleted for good.
+* **In Elementor too** – a widget of its own with the same options. A Basic Gallery, Image Carousel or Gallery widget of Elementor becomes a Taselo Gallery with one button, with the same photos.
+* **Sites in more than one language** – with WPML or Polylang, the words of each gallery are translated where those plugins translate words, and every page shows them in its language.
+* **AI assistants** – Claude, ChatGPT or Cursor can make and change your galleries when you ask in words, through the abilities of WordPress 6.9 and a connector such as the MCP Adapter plugin. Every change goes in the draft.
 
 = Safe, and easy to find =
 
@@ -143,7 +139,7 @@ Two imports fetch files, only when you start them: **Import galleries from a fil
 
 = I use NextGEN, Envira, Modula, FooGallery or Photo Gallery by 10Web. Can I move my galleries? =
 
-Yes, for free. When one of them has galleries on your site, an **Import** button appears on the page of your galleries, with the other plugin on or off. Nothing is changed in the other plugin, and once it is off its shortcodes and blocks show the imported galleries. See [what comes across from each plugin](https://taselo.com/gallery/switch).
+Yes, for free. When one of them has galleries on your site, an **Import** button appears on the page of your galleries, with the other plugin on or off. Nothing is changed in the other plugin, and once it is off its shortcodes and blocks show the imported galleries. Photos already in your media library are not copied twice, a stopped import goes on from where it was, and at the end you read what did not come. See [what comes across from each plugin](https://taselo.com/gallery/switch).
 
 = Is it really free? =
 
@@ -167,7 +163,7 @@ Yes. Give your photos categories in the panel and switch on the filters: visitor
 
 = Can I make albums? =
 
-Yes. An album shows a cover for each gallery; a click opens that gallery at its own address, so the Back button and shared links work.
+Yes. An album shows a cover for each gallery, with a line of your own; a click opens that gallery at its own address, so the Back button and shared links work, without JavaScript too.
 
 = Does it work with WPML or Polylang? =
 
@@ -211,7 +207,7 @@ If you switch Taselo Gallery off, every gallery in your pages becomes a normal W
 
 = Can a gallery be private? =
 
-Yes: give it a password in the **Use it** tab, and visitors see a form until they write it. As for the pages of WordPress with a password, the files of the photos keep their addresses in the media library, so who has the address of a file can still open it.
+Yes: give it a password in the **Use it** tab, and visitors see a form until they write it; a new password asks again, and who can change the gallery always sees it, with a note. As for the pages of WordPress with a password, the files of the photos keep their addresses in the media library, so who has the address of a file can still open it.
 
 = Does it collect data about visitors? Is it GDPR friendly? =
 
