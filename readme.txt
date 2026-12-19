@@ -96,7 +96,7 @@ https://www.youtube.com/watch?v=cor54Xb5kb4
 
 A paid plugin will sit beside the free one, in three yearly plans. It only adds: everything in Taselo Gallery stays free, with no limits, and your galleries stay as they are.
 
-* **Starter** – 22 more layouts (a slider, a timeline, stories and more), more photo colours and hover effects, a player for video and audio in any shape, music that moves the page and a transcript to read, combined filters and infinite scroll, and for your PDF books links that work, a search in their words and a new PDF in the place of the old one.
+* **Starter** – 12 more layouts at launch (a slider, a timeline, stories, shop scenes and more), then a new one every 3 weeks, more photo colours and hover effects, a player for video and audio in any shape, music that moves the page and a transcript to read, combined filters and infinite scroll, and for your PDF books links that work, a search in their words and a new PDF in the place of the old one.
 * **Plus** – everything in Starter, and galleries filled by your WooCommerce products or your posts, points on a photo that open a card or a product, photos that appear and go away on the days you choose, a search box for your visitors, a button of your own in the lightbox, 360° photos, before-and-after, a shelf of covers for a gallery with several PDFs, and the earlier versions of a gallery to go back to.
 * **Business** – everything in Plus, and an exhibition with rooms and framed works, 3D models your visitors turn and see in their own room, galleries for the TVs in your shop, and galleries on sites that are not WordPress.
 
