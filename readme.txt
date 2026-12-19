@@ -51,6 +51,7 @@ Photos that are already in the media library stay where they are: nothing is cop
 * **Captions** – hidden, below the image, on the image or on hover.
 * **Title** – an optional title above the photos.
 * **Texts between the photos** – a tile with a title, a text and a button. It grows with its text and is never cut.
+* **Quick styles** – 15 looks, from Simple, Framed and Museum to Dark, Cinema and Vintage, and Your colours with the colours of your site: one click sets the whole look, and you can change anything after.
 * **My styles** – save the design of a gallery with a name, and give it to your other galleries in one click.
 * **Watermark** – your name or logo on the photos. The originals stay as they are.
 * **Your own CSS** – for one gallery only, if you know it.
@@ -99,8 +100,8 @@ https://www.youtube.com/watch?v=cor54Xb5kb4
 
 A paid plugin will sit beside the free one, in three yearly plans. It only adds: everything in Taselo Gallery stays free, with no limits, and your galleries stay as they are.
 
-* **Starter** – 20 more layouts (a slider, a timeline, stories and more), more photo colours and hover effects, a player for video and audio in any shape, music that moves the page and a transcript to read, combined filters and infinite scroll, and for your PDF books links that work, a search in their words and a new PDF in the place of the old one.
-* **Plus** – everything in Starter, and galleries filled by your WooCommerce products or your posts, points on a photo that open a card or a product, photos that appear and go away on the days you choose, a search box for your visitors, 360° photos, before-and-after, and a shelf of covers for a gallery with several PDFs.
+* **Starter** – 22 more layouts (a slider, a timeline, stories and more), more photo colours and hover effects, a player for video and audio in any shape, music that moves the page and a transcript to read, combined filters and infinite scroll, and for your PDF books links that work, a search in their words and a new PDF in the place of the old one.
+* **Plus** – everything in Starter, and galleries filled by your WooCommerce products or your posts, points on a photo that open a card or a product, photos that appear and go away on the days you choose, a search box for your visitors, a button of your own in the lightbox, 360° photos, before-and-after, a shelf of covers for a gallery with several PDFs, and the earlier versions of a gallery to go back to.
 * **Business** – everything in Plus, and an exhibition with rooms and framed works, 3D models your visitors turn and see in their own room, galleries for the TVs in your shop, and galleries on sites that are not WordPress.
 
 [See what each plan adds, and hear first by email](https://taselo.com/gallery/pro).
