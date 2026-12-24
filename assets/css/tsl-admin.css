@@ -716,11 +716,7 @@ body.tsl-theme-dark .tsl-admin * { --tsl-ct: color-mix(in srgb, var(--tsl-c) 70%
 .tsl-admin .tsl-theme[data-mode="light"] .i-sun,
 .tsl-admin .tsl-theme[data-mode="dark"] .i-moon,
 .tsl-admin .tsl-theme[data-mode="auto"] .i-auto { display: block; }
-/* Product colours in the Taselo submenu: "taselo.gallery" with the coloured part. */
-#adminmenu .tsl-menu-name { white-space: nowrap; }
-#adminmenu .tsl-menu-name b { font-weight: inherit; color: var(--tsl-mc); }
-#adminmenu .current .tsl-menu-name b,
-#adminmenu a:hover .tsl-menu-name b { color: inherit; }
+/* The Taselo submenu (tile + name) is styled inline in Admin_Page::menu_label(): it shows on every admin screen. */
 
 /* Phones: the name first, the links under it. */
 @media (max-width: 600px) {
@@ -759,7 +755,7 @@ body[class*="tsl-theme-"] :is(#wpbody-content, .tsl-admin) > :is(.notice, .updat
 	color: var(--tsl-ct);
 }
 
-/* The colours of the site, in the Settings of every plugin (tsl-admin.js: TaseloColours) */
+/* The colours of the site, in Taselo Hub (tsl-admin.js: TaseloColours) */
 .tsl-colours__row {
 	display: flex;
 	flex-wrap: wrap;
@@ -791,33 +787,44 @@ body[class*="tsl-theme-"] :is(#wpbody-content, .tsl-admin) > :is(.notice, .updat
 	background: var(--tsl-card);
 	cursor: pointer;
 }
-.tsl-colours__swatch input[type="color"]:disabled { opacity: 0.35; cursor: default; }
+.tsl-admin .tsl-colours__swatch[hidden] { display: none; }
 .tsl-colours__swatch input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 .tsl-colours__swatch input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 6px; }
 .tsl-colours__swatch input[type="color"]::-moz-color-swatch { border: 0; border-radius: 6px; }
 .tsl-admin .tsl-colours__own {
-	display: flex;
-	flex-basis: 100%;
+	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	color: var(--tsl-text);
+	min-height: 40px;
+	color: var(--tsl-ink);
 	font-size: 13px;
+	font-weight: 600;
 	cursor: pointer;
 }
 .tsl-colours__art {
 	display: grid;
-	flex: 0 1 200px;
-	grid-template-columns: 1fr auto;
-	overflow: hidden;
+	flex: 0 0 180px;
+	gap: 7px;
+	padding: 14px;
 	border: 1px solid var(--tsl-line);
-	border-radius: 8px;
+	border-radius: 10px;
 	background: var(--hc-bg);
 	color: var(--hc-ink);
-	font-size: 12px;
 }
-.tsl-colours__art > * { padding: 5px 10px; font-style: normal; }
-.tsl-colours__art > b { background: var(--hc-main); color: var(--hc-on); font-weight: 700; }
-.tsl-colours__art > i:nth-child(n + 5) { border-top: 1px solid color-mix(in srgb, var(--hc-ink) 15%, transparent); }
-.tsl-colours__art > i:nth-child(even) { text-align: end; }
+.tsl-colours__art b { font-size: 20px; line-height: 1.1; }
+.tsl-colours__art i { height: 5px; border-radius: 3px; background: currentcolor; opacity: 0.35; }
+.tsl-colours__art i + i { width: 70%; }
+.tsl-colours__art span {
+	justify-self: start;
+	margin-top: 4px;
+	padding: 4px 14px;
+	border-radius: 7px;
+	background: var(--hc-main);
+	color: var(--hc-on);
+	font-size: 12px;
+	font-weight: 700;
+}
 .tsl-admin .tsl-colours__from { font-style: italic; }
 .tsl-colours__back { justify-self: start; }
+/* Switches do not slide for who asks for less motion. */
+@media (prefers-reduced-motion: reduce) { .tsl-admin .tsl-switch, .tsl-admin .tsl-switch::before { transition: none; } }

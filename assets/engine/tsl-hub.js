@@ -40,6 +40,69 @@
 		}
 	} );
 
+	// The colours of the site, for every Taselo plugin: chosen here, once.
+	const place = document.getElementById( 'tsl-colours' );
+	if ( place && window.TaseloColours && T.colours ) {
+		const words = T.colours.words;
+		const t = ( text ) => words[ text ] || text;
+		const save = document.createElement( 'button' );
+		const say = document.createElement( 'span' );
+		const foot = document.createElement( 'div' );
+		let colours = null;
+		let edits = 0;
+		const draw = ( now ) => {
+			colours = window.TaseloColours( now, t );
+			place.replaceChildren( colours.node, foot );
+			const edited = () => {
+				edits++;
+				save.disabled = false;
+				say.textContent = '';
+			};
+			colours.node.addEventListener( 'input', edited );
+			colours.node.addEventListener( 'click', ( e ) => e.target.closest( '.tsl-colours__back' ) && edited() );
+		};
+		save.type = 'button';
+		save.className = 'tsl-hub__btn tsl-hub__btn--ink';
+		save.textContent = t( 'Save the colours' );
+		save.disabled = true;
+		say.className = 'tsl-hub__say';
+		say.setAttribute( 'role', 'status' );
+		foot.className = 'tsl-hub__save';
+		foot.append( save, say );
+		save.addEventListener( 'click', async () => {
+			const next = colours.read();
+			if ( ! next ) {
+				return;
+			}
+			const at = edits;
+			save.disabled = true;
+			try {
+				const body = new URLSearchParams( { action: 'taselo_colours', nonce: T.colours.nonce, colours: JSON.stringify( next ) } );
+				const r = await ( await fetch( T.colours.ajax, { method: 'POST', credentials: 'same-origin', body } ) ).json();
+				if ( ! r.success ) {
+					throw new Error();
+				}
+				if ( at === edits ) { // nothing was changed while it was sent
+					draw( r.data );
+					say.textContent = t( 'Saved' );
+				}
+			} catch ( e ) {
+				save.disabled = false;
+				say.textContent = t( 'It did not work. Try again.' );
+			}
+		} );
+		window.addEventListener( 'beforeunload', ( e ) => {
+			if ( ! save.disabled ) {
+				e.preventDefault();
+			}
+		} );
+		draw( T.colours.now );
+		if ( location.hash === '#tsl-colours' ) { // drawn after the page: the browser did not find its place yet
+			place.scrollIntoView( { block: 'center' } );
+			place.querySelector( 'input' ).focus( { preventScroll: true } );
+		}
+	}
+
 	// A soft light follows the mouse on a card (tsl-hub.css). Only with a mouse, and not with less motion.
 	if ( window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches && ! window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
 		let last = null;

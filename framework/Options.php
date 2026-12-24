@@ -22,9 +22,13 @@
  * 'off_if' => [ value => [ key, [ values ] ] ]: choices that cannot be made while another option has one
  * of those values. 'reset_if' => [ key, [ values ] ]: the same for the whole option, which goes back to its default.
  * 'still_if' => [ key, [ values ] ], with 'still_help': the option stays in the panel, grey, while the rule holds.
+ * 'builder' => how the block and the page builders draw an option that has a control of its own in the panel:
+ * 'panel' (only there: a button that opens it), 'ticks' (a list of its choices, kept as a,b,c), 'lines' (one on
+ * each line, kept as a|b|c).
  * 'label_by' => [ layout => words ]: its name in those layouts (the pages of a Book, the slides of a Presentation).
  * 'part' => words: the option opens a group of the panel, with those words over it as its name.
  * 'nearest' => [ value => other value ]: what a value that is no longer (or not yet) there stands for.
+ * 'becomes' => [ value => [ key => value ] ]: what a value of before is now, as choices of this option and of others.
  *
  * @package Taselo\Gallery\Framework
  */
@@ -61,11 +65,13 @@ final class Options {
 					'placeholder' => '',
 					'presets' => array(),
 					'off_if'  => array(),
+					'becomes' => array(),
 					'reset_if' => null,
 					'nullable' => false,
 					'ui'      => '',
 					'still_if' => null,
 					'label_by' => null,
+					'builder'  => '',
 					'still_help' => '',
 					'part'    => '',
 				),
@@ -105,6 +111,13 @@ final class Options {
 	 */
 	public static function resolve( array $options, array $attrs, array $data ): array {
 		foreach ( $options as $c ) {
+			if ( $c['becomes'] ) {
+				// Another value on this page: the one saved no longer says anything about the other options.
+				$data  = '' === (string) ( $attrs[ $c['key'] ] ?? '' ) ? self::become( $c, $data ) : $data;
+				$attrs = self::become( $c, $attrs );
+			}
+		}
+		foreach ( $options as $c ) {
 			$chosen = $c['presets'] ? (string) ( $attrs[ $c['key'] ] ?? '' ) : '';
 			if ( '' !== $chosen && isset( $c['presets'][ $chosen ] ) ) {
 				$data = array_replace( $data, $c['presets'][ $chosen ] );
@@ -135,6 +148,12 @@ final class Options {
 	}
 
 	/** @param array{0: string, 1: string[]} $rule */
+	/** A value of before (becomes), as the choices it is now; what was chosen since stays. */
+	public static function become( array $c, array $values ): array {
+		$now = is_scalar( $values[ $c['key'] ] ?? null ) ? $c['becomes'][ (string) $values[ $c['key'] ] ] ?? null : null;
+		return $now ? array( $c['key'] => $now[ $c['key'] ] ) + $values + $now : $values;
+	}
+
 	private static function is( array $rule, array $values ): bool {
 		return in_array( (string) ( $values[ $rule[0] ] ?? '' ), $rule[1], true );
 	}
@@ -210,6 +229,8 @@ final class Options {
 				'ui'       => $c['ui'],
 			) + ( null !== $c['still_if'] ? array( 'still_if' => $c['still_if'], 'still_help' => $c['still_help'] ) : array() )
 				+ ( $c['label_by'] ? array( 'label_by' => (object) $c['label_by'] ) : array() ) // its words in some layouts
+				+ ( $c['becomes'] ? array( 'becomes' => $c['becomes'] ) : array() )
+				+ ( '' !== $c['builder'] ? array( 'builder' => $c['builder'] ) : array() )
 				+ ( '' !== $c['part'] ? array( 'part' => $c['part'] ) : array() ); // the name of the group it opens
 		}
 		return $out;

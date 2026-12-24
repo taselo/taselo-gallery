@@ -75,7 +75,7 @@ final class Pdf {
 			$keys[] = $key;
 			$list[] = array(
 				'key'      => $key,
-				'name'     => mb_substr( sanitize_text_field( is_scalar( $pdf['name'] ?? '' ) ? (string) $pdf['name'] : '' ), 0, 120 ),
+				'name'     => mb_substr( sanitize_text_field( is_scalar( $pdf['name'] ?? null ) ? (string) $pdf['name'] : '' ), 0, 120 ),
 				'file'     => $file,
 				'download' => $file && ! empty( $pdf['download'] ),
 				'renamed'  => ! empty( $pdf['renamed'] ), // a name given by hand stays when the PDF is replaced

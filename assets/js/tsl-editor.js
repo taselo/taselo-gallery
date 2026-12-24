@@ -248,7 +248,7 @@
 		hollow: ( main ) => ( S.data.albums.length ? [
 			h( 'h2', { text: t( 'The galleries of this album are still empty' ) } ), h( 'p', { text: t( 'Add photos to them and publish: their covers will appear here.' ) } ),
 		] : [
-			h( 'h2', { text: t( 'This album is empty' ) } ), h( 'p', { text: t( 'An album brings several galleries together: add them, or create a new one here. To show just a few photos, one gallery is enough.' ) } ),
+			h( 'h2', { text: t( 'This album is empty' ) } ), h( 'p', { text: t( 'An album brings several galleries together: add them, or create a new one here.' ) } ),
 			D.others.length ? main( t( 'Add galleries' ), () => addEntries(), 'plus' ) : main( t( 'New gallery' ), () => newEntry(), 'plus' ),
 		] ),
 		covers( m ) {
@@ -282,7 +282,7 @@
 		}
 	} catch ( e ) {}
 	const { api, t, speak, speakSoon, clone, plain, wordsOf, hasWords, h, SVG, icon, btn, iconBtn, toasts, toast, fail, failText, notSaved, job, later, finder, ask, askText, askTicks, closeActions, menuOf } = P;
-	const { page, wideBtn, backBtn, themeBtn, expand, drawExpanded, height, railBtn, showRail, folded, keepFolds, fold, openGroups, nameOnce } = P;
+	const { page, wideBtn, backBtn, themeBtn, expand, drawExpanded, height, railBtn, showRail, folded, keepFolds, fold, openGroups, nameOnce, groupBox, askSettings } = P;
 	// A list to tick shows the cover of each gallery, and is searched by the name of a gallery or an album.
 	env.ticks = { picture: ( src ) => picture( src ), search: t( 'Search galleries' ), none: t( 'No gallery or album has this name.' ) };
 	const X = {}; // what the add-ons bring
@@ -593,7 +593,7 @@
 		// A gallery that fills itself and finds nothing: what it looks for (an add-on says it), not "add photos".
 		const why = fillsItself() ? ( X.emptyFeed && X.emptyFeed() ) || t( 'It fills itself, and finds nothing to show yet.' )
 			: keys.length && keys.every( isHidden ) ? t( 'Everything in it is hidden from the site.' )
-			: keys.length && keys.every( textOf ) && D.noText.includes( S.data.layout ) ? t( 'This layout does not show texts: add photos, or choose another layout.' )
+			: keys.length && keys.every( textOf ) && D.noText.includes( layoutNow() ) ? t( 'This layout does not show texts: add photos, or choose another layout.' )
 			: t( 'Add photos, videos or texts in Items to see it here.' );
 		hollow.replaceChildren( ...( ! ( album && X.hollow ) ? [
 			h( 'h2', { text: t( 'Nothing to show yet' ) } ), h( 'p', { text: why } ),
@@ -796,7 +796,7 @@
 				flush( again || {} );
 			} } ) );
 		} else {
-			statusText.replaceChildren( t( state === 'saving' ? 'Saving…' : unborn ? 'Not published yet' : hasDraft ? 'Draft saved' : 'Published' ) );
+			statusText.replaceChildren( t( state === 'saving' ? 'Saving…' : unborn ? 'Not published yet' : hasDraft ? 'Draft saved' : stepsReady && stepsOn && ! inAPage ? 'Ready, not in a page yet' : 'Published' ) );
 		}
 		if ( stepsReady ) {
 			updateSteps();
@@ -1154,7 +1154,7 @@
 			ask( t( 'Import galleries from a file' ), [
 				h( 'p', { text: t( 'Galleries: %1$d. Photos: %2$d. Albums: %3$d.', r.galleries.length - albums, r.photos, albums ) } ),
 				h( 'ul', { class: 'tsl-s-help' }, r.galleries.map( ( g ) => h( 'li', { text: g.name } ) ) ),
-				h( 'p', { class: 'tsl-s-help', text: t( 'The photos are copied to your media library from the other site, which must be online. A photo that is here already is not copied again.' ) } ),
+				h( 'p', { class: 'tsl-s-help', text: t( 'The photos are copied here: the other site must be online. Photos already here are not copied again.' ) } ),
 			], () => bringFile( r ), t( 'Import' ) );
 		} } );
 		document.body.append( input );
@@ -1219,7 +1219,7 @@
 			why ? h( 'p', { class: 'tsl-s-trouble', text: why } ) : null,
 			stopped ? null : h( 'p', { text: t( 'Galleries: %1$d. Photos: %2$d. Albums: %3$d.', made.galleries, seen, made.albums ) } ),
 			made.missing.length ? h( 'div', { class: 'tsl-s-trouble' }, h( 'b', { text: t( 'Photos not imported: %d', made.missing.length ) } ), h( 'ul', {}, made.missing.map( ( [ name, text ] ) => h( 'li', { text: name + ': ' + text } ) ) ) ) : null,
-			h( 'p', { class: 'tsl-s-help', text: stopped ? t( 'The photos that have arrived stay in your media library. Import the file again to go on: they are not copied twice.' ) : t( 'The galleries are published. Put them in your pages with the block or the shortcode.' ) } ),
+			h( 'p', { class: 'tsl-s-help', text: stopped ? t( 'The photos that have arrived stay here. Import the file again to go on: none is copied twice.' ) : t( 'The galleries are published. Put them in your pages with the block or the shortcode.' ) } ),
 		].filter( Boolean ) );
 	}
 
@@ -1397,10 +1397,11 @@
 		draw();
 		return {
 			node: h( 'div', { class: 'tsl-s-field tsl-s-set' },
-				h( 'div', { class: 'tsl-s-set__head' }, h( 'label', { class: 'tsl-s-label', for: id, text: t( 'Watermark' ) } ), on ),
-				h( 'p', { class: 'tsl-s-help', id: id + 'h', text: t( 'Your mark on the photos of the galleries where you turn it on: Lightbox, Protection. The files in your media library do not change.' ) } ),
+				h( 'div', { class: 'tsl-s-set__head' }, h( 'label', { class: 'tsl-s-label', for: id, text: t( 'Use a watermark' ) } ), on ),
+				h( 'p', { class: 'tsl-s-help', id: id + 'h', text: t( 'Turn it on in each gallery: Lightbox, Protection. The files in your media library do not change.' ) } ),
 				body
 			),
+			state: () => [ on.checked, m ],
 			/** Opened from a gallery's Set the watermark: on, ready to set. */
 			start() {
 				if ( ! on.checked ) {
@@ -1477,73 +1478,68 @@
 		};
 		every.addEventListener( 'change', showV );
 		showV();
-		const wname = 'tsl-s-who-' + uid;
-		const whoChoice = ( value, label, more ) => h( 'label', { class: 'tsl-s-choice' }, h( 'input', { type: 'radio', name: wname, value, checked: ( now.who || 'edit_pages' ) === value } ), h( 'span', {}, h( 'b', { text: label } ), h( 'small', { text: more } ) ) );
-		const who = h( 'fieldset', { class: 'tsl-s-field tsl-s-set' },
-			h( 'legend', { class: 'tsl-s-label', text: t( 'Who can make galleries' ) } ),
-			whoChoice( 'manage_options', t( 'Administrators' ), t( 'Only who looks after the site.' ) ),
-			whoChoice( 'edit_pages', t( 'Editors and administrators' ), t( 'Who can change every page of the site.' ) ),
-			whoChoice( 'publish_posts', t( 'Authors too' ), t( 'Who writes and publishes posts. They see and change every gallery.' ) )
-		);
-		const name = 'tsl-s-leave-' + uid;
-		const choice = ( value, label, more ) => h( 'label', { class: 'tsl-s-choice' }, h( 'input', { type: 'radio', name, value, checked: now.leave === ( value === '1' ) } ), h( 'span', {}, h( 'b', { text: label } ), h( 'small', { text: more } ) ) );
-		const warn = h( 'p', { class: 'tsl-s-help tsl-s-warn', hidden: ! now.leave, text: t( 'Deleting the plugin will also delete all the galleries (now %d), with their styles, drafts and trash, for good. The photos of your media library stay.', now.galleries ) } );
-		const leave = h( 'fieldset', { class: 'tsl-s-field tsl-s-set', onchange: ( e ) => ( warn.hidden = e.target.value !== '1' ) },
-			h( 'legend', { class: 'tsl-s-label', text: t( 'If Taselo Gallery is deleted' ) } ),
-			choice( '0', t( 'Keep the galleries' ), t( 'They come back if you install it again.' ) ),
-			choice( '1', t( 'Delete them too' ), t( 'For good, with their styles, drafts and trash.' ) ),
-			warn
-		);
 		const sname = 'tsl-s-side-' + uid;
 		const sideChoice = ( value, label, more ) => h( 'label', { class: 'tsl-s-choice' }, h( 'input', { type: 'radio', name: sname, value, checked: ( now.side || 2560 ) === value } ), h( 'span', {}, h( 'b', { text: label } ), h( 'small', { text: more } ) ) );
 		const sides = h( 'fieldset', { class: 'tsl-s-field tsl-s-set' },
 			h( 'legend', { class: 'tsl-s-label', text: t( 'Photos too big for your server' ) } ),
-			h( 'p', { class: 'tsl-s-help', text: t( 'When the server cannot open a photo, your browser makes a lighter copy for the gallery. The original stays in your media library.' ) } ),
+			h( 'p', { class: 'tsl-s-help', text: t( 'When the server cannot open a photo, your browser makes a lighter copy. The original stays.' ) } ),
 			sideChoice( 2560, t( 'Lighter copy: 2560 pixels' ), t( 'As WordPress does with large photos. Fast pages.' ) ),
 			sideChoice( 3840, t( 'Sharper copy: 3840 pixels' ), t( 'For big screens. Pages load more.' ) )
 		);
 		const mark = markBox( now.watermark || {} );
-		const colours = window.TaseloColours ? window.TaseloColours( now.colours || {}, t ) : null; // the colours of the site, for every Taselo plugin
 		// An add-on's own settings of the site.
 		const more = X.siteSettings ? X.siteSettings( now ) : null;
-		ask( t( 'Settings' ), [
-			h( 'div', { class: 'tsl-s-field tsl-s-set' },
-				h( 'div', { class: 'tsl-s-set__head' }, h( 'label', { class: 'tsl-s-label', for: sid, text: t( 'Lightbox for every image of the site' ) } ), every ),
-				h( 'p', { class: 'tsl-s-help', id: sid + 'h', text: t( 'The photos in your posts and pages open in the lightbox with a click, as in a gallery. Your posts do not change.' ) } ),
-				lightboxBox
-			),
-			sides,
-			mark.node,
-			colours ? colours.node : null,
-			more ? more.node : null,
-			who,
-			leave,
-		].filter( Boolean ), async () => {
-			const next = Object.assign( { everywhere: every.checked, lightbox: vals, who: who.querySelector( 'input:checked' ).value, leave: leave.querySelector( 'input:checked' ).value === '1', side: Number( sides.querySelector( 'input:checked' ).value ), watermark: mark.read() }, more ? more.read() : {} );
-			const c = colours && colours.read();
-			if ( c ) {
-				next.colours = c;
-			}
-			D.settings = await api( { path: D.path + '/settings', method: 'POST', data: next } );
-			takeYours( D.settings.yours );
-			const markWas = now.watermark && now.watermark.sign;
-			D.mark = !! ( D.settings.watermark && D.settings.watermark.on );
-			if ( D.mark && D.settings.watermark.sign !== markWas ) {
-				markPhotos( true );
-			}
-			watchers.forEach( ( fn ) => fn() ); // the Watermark switch of the gallery on screen says what is set now
-			toast( t( 'Saved' ) );
-		}, '', true );
+		const side = () => Number( sides.querySelector( 'input:checked' ).value );
+		const markWas = now.watermark || {};
+		const titles = new Map();
+		const lightbox = h( 'div', { class: 'tsl-s-field tsl-s-set' },
+			h( 'div', { class: 'tsl-s-set__head' }, h( 'label', { class: 'tsl-s-label', for: sid, text: t( 'Lightbox for every image of the site' ) } ), every ),
+			h( 'p', { class: 'tsl-s-help', id: sid + 'h', text: t( 'A click on a photo of a post or page opens it in the lightbox. Your posts do not change.' ) } ),
+			lightboxBox
+		);
+		titles.set( lightbox, t( 'Lightbox' ) );
+		titles.set( mark.node, t( 'Watermark' ) );
+		titles.set( sides, t( 'Large photos' ) );
+		askSettings( {
+			now,
+			first: [ lightbox, mark.node, more ? more.node : null, sides ],
+			read: () => Object.assign( { everywhere: every.checked, lightbox: vals, side: side(), watermark: mark.read() }, more ? more.read() : {} ),
+			state: () => [ every.checked, vals, side(), mark.state(), more ? more.read() : 0 ],
+			// Many parts: each in its own group, so the window opens on a short list of names.
+			group: ( part ) => {
+				const title = titles.get( part ) || part.querySelector( '.tsl-s-label' ).textContent;
+				const box = groupBox( title, [ part ], false, 'set:' + title );
+				box.open = box.open || ( focus === 'watermark' && part === mark.node );
+				return box;
+			},
+			who: { title: t( 'Who can make galleries' ), authors: t( 'Authors can see and change every gallery.' ) },
+			leave: {
+				title: t( 'If Taselo Gallery is deleted' ),
+				keep: t( 'Keep the galleries' ),
+				gone: t( 'For good, with their styles, drafts and trash.' ),
+				warn: t( 'Deleting the plugin will also delete all the galleries (now %d), with their styles, drafts and trash, for good. The photos of your media library stay.', now.galleries ),
+			},
+			save: async ( next ) => {
+				D.settings = await api( { path: D.path + '/settings', method: 'POST', data: next } );
+				takeYours( D.settings.yours );
+				D.mark = !! ( D.settings.watermark && D.settings.watermark.on );
+				if ( D.mark && D.settings.watermark.sign !== markWas.sign ) {
+					markPhotos( true );
+				}
+				watchers.forEach( ( fn ) => fn() ); // the Watermark switch of the gallery on screen says what is set now
+			},
+			// The mark is ready, but no gallery shows it yet: said while it is fresh.
+			saved: () => ( D.mark && ! markWas.on && focus !== 'watermark' ? t( 'Saved. Now turn the watermark on in a gallery: Lightbox, Protection.' ) : t( 'Saved' ) ),
+		} );
 		if ( focus === 'watermark' ) {
 			mark.start();
 			mark.node.scrollIntoView( { block: 'start' } );
 			mark.node.querySelector( 'input' ).focus( { preventScroll: true } );
-		} else {
-			every.focus();
 		}
 	}
-	function askTrash() {
-		const on = new Set();
+	/** The trash; lost: the one the address asked for, already chosen. */
+	function askTrash( lost ) {
+		const on = new Set( [].concat( lost || [] ) );
 		const count = h( 'span', { class: 'tsl-s-help', 'aria-live': 'polite' } );
 		const list = h( 'ul', { class: 'tsl-s-ticks' } );
 		const every = h( 'input', { type: 'checkbox', onchange: () => {
@@ -1660,7 +1656,14 @@
 	/* Controls ---------------------------------------------------------------------------- */
 	const options = Object.fromEntries( D.options.map( ( c ) => [ c.key, c ] ) );
 	/* What the gallery's layout is (its layout.php: recipe and is): how it is placed, and its words. */
-	const kind = () => ( D.kinds || {} )[ S.data.layout ] || { place: 'rows', is: [] };
+	/* A layout with styles (layout.php: style) is laid out as the one chosen in it: its name, for what depends on it. */
+	const styledIn = ( data ) => {
+		const { style } = ( D.kinds || {} )[ data.layout ] || {};
+		const of = style && ( ( D.kinds || {} )[ data[ style ] ] || {} ).of;
+		return of && of === data.layout ? data[ style ] : data.layout;
+	};
+	const layoutNow = () => styledIn( S.data );
+	const kind = () => ( D.kinds || {} )[ layoutNow() ] || { place: 'rows', is: [] };
 	const layoutIs = ( word ) => kind().is.includes( word );
 	const freeShape = () => kind().place === 'columns' || ( kind().place === 'grid' && S.data.ratio === 'original' ); // each photo keeps its own shape
 	const valueOf = ( key ) => S.data[ key ];
@@ -1738,10 +1741,10 @@
 		let node;
 		let update = () => {};
 		/** A layout that cannot show a hover effect: every effect is there, greyed, with the reason. */
-		const noHover = () => c.key === 'hover' && ( D.noHover || [] ).includes( S.data.layout );
+		const noHover = () => c.key === 'hover' && ( D.noHover || [] ).includes( layoutNow() );
 		/** Effects that do not suit this layout (a frame cut by a shape, a tilt that bends a page): greyed, with the reason. */
 		const usual = ( c.choices && c.choices[ 0 ] && c.choices[ 0 ].value ) || 'none'; // what the page shows in its place
-		const offHere = ( value ) => value !== usual && ( noHover() || ( ( ( D.off || {} )[ c.key ] || {} )[ S.data.layout ] || [] ).includes( value ) );
+		const offHere = ( value ) => value !== usual && ( noHover() || ( ( ( D.off || {} )[ c.key ] || {} )[ layoutNow() ] || [] ).includes( value ) );
 		const layoutNote = D.off && D.off[ c.key ] || c.key === 'hover' ? h( 'p', { class: 'tsl-s-help', hidden: true } ) : null;
 		const sift = ( box ) => {
 			[ ...box.children ].forEach( ( one ) => {
@@ -1753,12 +1756,12 @@
 				const off = offHere( String( valueOf( c.key ) ) );
 				layoutNote.hidden = ! noHover() && ! off;
 				layoutNote.textContent = noHover()
-					? t( 'This layout has no tiles to hover over, so it shows no effect. Your choice is kept for the other layouts.' )
+					? t( 'This layout has no tiles, so no effect shows. Your choice is kept for the others.' )
 					: ! off
 						? ''
 						: 'hover' === c.key || 'enter' === c.key
 							? t( 'This effect does not suit this layout, so it shows none here. Your choice is kept for the other layouts.' )
-							: t( 'This choice does not suit this layout, so the page shows the first one. Your choice is kept for the other layouts.' );
+							: t( 'This choice does not suit this layout: the page shows the first one. Yours is kept for the others.' );
 			}
 		};
 
@@ -1767,6 +1770,11 @@
 		if ( own ) {
 			node = own.node;
 			update = own.update || update;
+		} else if ( c.ui === 'styles' ) {
+			// The styles of a layout, drawn as the layouts are in their list.
+			const group = h( 'div', { class: 'tsl-s-layouts', role: 'group', 'aria-labelledby': id + '-l' }, c.choices.map( ( o ) => h( 'button', { type: 'button', 'data-v': o.value, onclick: () => putStyle( c, o.value ) }, drawing( o.value, '', 'currentColor', 3 ), h( 'span', { text: o.label } ) ) ) );
+			node = h( 'div', { class: 'tsl-s-field' }, label( 'span' ), group, help );
+			update = () => group.querySelectorAll( 'button' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.v === String( valueOf( c.key ) ) ) ) );
 		} else if ( c.ui === 'photo_filters' || c.ui === 'chips' ) {
 			const first = S.photos[ photoIds()[ 0 ] ];
 			const group = h( 'div', { class: c.ui === 'chips' ? 'tsl-s-chipgrid' : 'tsl-s-fx', role: 'group', 'aria-labelledby': id + '-l' }, c.choices.map( ( o ) => h( 'button', { type: 'button', 'data-v': o.value, onclick: () => put( c, o.value ) },
@@ -1956,7 +1964,7 @@
 				const lab = node.querySelector( '.tsl-s-label' );
 				if ( lab && lab.firstChild && lab.firstChild.nodeType === 3 ) {
 					lab.dataset.usual = lab.dataset.usual || lab.firstChild.nodeValue; // its words as shown elsewhere
-					const text = c.label_by[ S.data.layout ] || lab.dataset.usual;
+					const text = c.label_by[ layoutNow() ] || lab.dataset.usual;
 					if ( lab.firstChild.nodeValue !== text ) {
 						lab.firstChild.nodeValue = text;
 					}
@@ -1981,7 +1989,7 @@
 	}
 
 	/** Where each option is: what is not the lightbox, categories or order is in the style. */
-	const inLightbox = ( c ) => c.key === 'lightbox' || c.key === 'protect' || c.key === 'watermark' || /^lightbox_/.test( c.key ); // how videos play in the gallery is in Design (Video and audio); Protect the photos and the Watermark are for the page too, in Protection
+	const inLightbox = ( c ) => c.key === 'lightbox' || c.key === 'protect' || c.key === 'watermark' || c.key === 'download_all' || /^lightbox_/.test( c.key ); // how videos play in the gallery is in Design (Video and audio); Protect the photos and the Watermark are for the page too, in Protection
 	const inCategories = ( c ) => /^filter(s|_(look|match|align|all|count))$/.test( c.key ) || c.key === 'search'; // what visitors use to find photos
 	const inOrder = ( c ) => [ 'order', 'limit', 'paging', ...( X.orderKeys || [] ), 'more_label', 'cover_only' ].includes( c.key );
 	// Which groups of settings are open: the panel remembers them, in this browser, for every gallery.
@@ -1998,7 +2006,7 @@
 	function group( title, list, open ) {
 		const box = h( 'details', { class: 'tsl-s-group', open }, h( 'summary', {}, h( 'span', { text: title } ), icon( 'down' ) ), h( 'div', { class: 'tsl-s-group__in' }, nameOnce( title, list.map( control ) ) ) );
 		box.addEventListener( 'toggle', () => ( openGroups[ title ] = box.open ) );
-		// A group of which nothing works here (made for the TV, or for layouts with buttons) is not there at all:
+		// A group of which nothing works here (made for layouts with buttons) is not there at all:
 		// nothing to grey, nothing to read. It comes back with the screen or the layout it is made for.
 		if ( list.length && list.every( ( c ) => c.show_if ) ) {
 			watchers.push( () => ( box.hidden = ! list.some( ( c ) => shows( c.show_if ) ) ) );
@@ -2097,6 +2105,11 @@
 	const lookIs = ( l ) => lookKeys().every( ( k ) => alike( k in l.values ? l.values[ k ] : startValue( k ), S.data[ k ] ) )
 		&& SHAPE_KEYS.every( ( k ) => ! ( k in l.values ) || alike( l.values[ k ], S.data[ k ] ) );
 	function putLook( l ) {
+		// The buttons of Your colours leave with it; those coloured by hand stay.
+		const yours = D.yours && D.yours.values;
+		if ( yours && l.key !== 'yours' && alike( yours.btn_bg, S.data.btn_bg ) && alike( yours.btn_ink, S.data.btn_ink ) ) {
+			[ 'btn_bg', 'btn_ink' ].forEach( ( k ) => ( S.data[ k ] = startValue( k ) ) );
+		}
 		lookKeys().forEach( ( k ) => ( S.data[ k ] = startValue( k ) ) );
 		Object.assign( S.data, clone( l.values ) );
 	}
@@ -2123,13 +2136,14 @@
 		S.style = '';
 		keepLook( l.key );
 		change( () => putLook( l ) );
+		watchers.forEach( ( fn ) => fn() ); // a twin changes nothing in the options: the mark moves all the same
 		speak( l.label );
 	}
 	/** Another layout keeps the quick style the gallery has, when it offers it: Dark stays Dark, with this layout's space. */
 	function toLayoutLooking( layout ) {
-		const was = looksNow().find( ( l ) => l.key !== 'simple' && lookIs( l ) );
+		const was = lookNow();
 		toLayout( layout );
-		const same = was && looksNow().find( ( l ) => l.key === was.key );
+		const same = was && was.key !== 'simple' && looksNow().find( ( l ) => l.key === was.key );
 		if ( same ) {
 			putLook( same );
 			keepLook( same.key );
@@ -2189,8 +2203,15 @@
 		box.innerHTML = '<svg viewBox="0 0 96 60" aria-hidden="true" focusable="false">' + ( SPIN[ layout ] ? '<g transform="rotate(' + SPIN[ layout ] + ' 48 30)">' + out + '</g>' : out ) + '</svg>';
 		return box;
 	}
-	/** The quick style in use: one just like the gallery, or the one chosen here and changed since. */
-	const lookNow = () => looksNow().find( lookIs ) || null;
+	/**
+	 * The quick style in use, never two: one just like the gallery. When more than one fits (Simple does not look at the
+	 * buttons, which Your colours sets), it is the one chosen here, or else the one that says more.
+	 */
+	const lookNow = () => {
+		const fit = looksNow().filter( lookIs );
+		return fit.find( ( l ) => l.key === S.look ) || fit.find( ( l ) => SHAPE_KEYS.some( ( k ) => k in l.values ) ) || fit[ 0 ] || null;
+	};
+	/** The one chosen here and changed since. */
 	const lookChanged = () => ( ! lookNow() && S.look && ! S.style && ! inUse() && looksNow().find( ( l ) => l.key === S.look ) ) || null;
 	/** What the closed Styles section says: the style in use, and whether it was changed. */
 	function styleNow() {
@@ -2213,9 +2234,9 @@
 		const id = 'tsl-s-looks-' + ++uid;
 		const many = looks.length > FIRST_LOOKS + 1;
 		const buttons = looks.map( ( l, i ) => {
-			const b = h( 'button', { type: 'button', class: 'tsl-s-look', 'data-look': l.key, title: l.title || null, onclick: () => useLook( l ) }, lookArt( S.data.layout, l.values, l.art ), h( 'span', { text: l.label } ) );
+			const b = h( 'button', { type: 'button', class: 'tsl-s-look', 'data-look': l.key, title: l.title || null, onclick: () => useLook( l ) }, lookArt( layoutNow(), l.values, l.art ), h( 'span', { text: l.label } ) );
 			watchers.push( () => {
-				const on = lookIs( l );
+				const on = lookNow() === l;
 				const changed = ( lookChanged() || {} ).key === l.key;
 				b.setAttribute( 'aria-pressed', String( on ) );
 				b.classList.toggle( 'is-changed', changed ); // where one started from: a dashed border
@@ -2375,7 +2396,7 @@
 	}
 	let styleQuery = '';
 	function styleCover( s ) {
-		const layout = s.values.layout || 'grid';
+		const layout = styledIn( Object.assign( { layout: 'grid' }, s.values ) );
 		return h( 'span', { class: 'tsl-s-menu__cover tsl-s-styles__cover' }, drawing( layout, s.values.bg || '#f4f4f5', '#a1a1aa', Math.min( 8, Math.round( ( Number( s.values.radius ) || 0 ) / 3 ) ) ) );
 	}
 	function stylesBox() {
@@ -2471,6 +2492,24 @@
 	const screenOf = () => ( S.device === 'tablet' || S.device === 'phone' ? S.device : 'computer' );
 	/** "Height": the whole screen, or set it; its pixels live inside it, shown when it is set. Parent => its pixels. */
 	const HEIGHTS = { blind_screen: [ 'blind_height' ], book_screen: [ 'book_height' ] }; // an add-on adds those of its layouts, as it adds to SCREENS
+	/** Another style of the same layout: the quick style in use stays, when this one has it too. The focus stays on the choice. */
+	function putStyle( c, value ) {
+		const was = lookNow();
+		change( () => {
+			S.data[ c.key ] = value;
+			const same = was && was.key !== 'simple' && looksNow().find( ( l ) => l.key === was.key );
+			if ( same ) {
+				putLook( same );
+			}
+			decided( [ c.key ] );
+		} );
+		requestAnimationFrame( () => {
+			const b = document.querySelector( '[data-control="' + c.key + '"] [data-v="' + value + '"]' );
+			if ( b ) {
+				b.focus( { preventScroll: true } );
+			}
+		} );
+	}
 	function ownControls() {
 		const list = D.options.filter( ( c ) => D.layoutKeys.includes( c.key ) );
 		const keys = new Set( list.map( ( c ) => c.key ) );
@@ -2531,6 +2570,7 @@
 		const layoutBtn = ( o ) => h( 'button', { type: 'button', 'data-v': o.value, 'data-k': o.key || 'layout', onclick: () => {
 			if ( 'layout' === ( o.key || 'layout' ) ) {
 				change( () => toLayoutLooking( o.value ) );
+				howTo.chosen();
 			} else {
 				set( o.key, o.value );
 			}
@@ -2594,12 +2634,14 @@
 		let drawn = '';
 		watchers.push( () => {
 			const o = options[ setNow() ].choices.find( ( x ) => x.value === valueNow() ) || { label: '', value: '' };
-			if ( drawn !== o.value ) {
-				drawn = o.value;
-				nowArt.replaceChildren( drawing( o.value, '', 'currentColor', 3, photos ) );
+			const art = 'layout' === setNow() ? layoutNow() : o.value; // in the style chosen
+			if ( drawn !== art ) {
+				drawn = art;
+				nowArt.replaceChildren( drawing( art, '', 'currentColor', 3, photos ) );
 			}
 			nowName.textContent = o.label;
 			nowFamily.textContent = t( familyOf( o.value, setNow() ) );
+			howTo.update();
 		} );
 
 		// What this layout keeps for itself, right under it.
@@ -2637,7 +2679,7 @@
 		} );
 		return [
 			// The layout first, small; its options; then My styles, closed until opened (it remembers).
-			fold( 'layout', options.layout.label, () => '', nowBox, layouts ),
+			fold( 'layout', options.layout.label, () => '', nowBox, layouts, howTo.node ),
 			// Styles right after: a ready one, changed, saved as one's own; the way goes down the same section.
 			fold( 'styles', t( 'Styles' ), styleNow, looksBox(), stylesBox() ),
 			own,
@@ -3858,10 +3900,10 @@
 						help.textContent = ! sized
 				? t( 'This layout sizes every photo itself. To make one larger, choose Grid, Bento or Masonry.' )
 				: ! can
-					? t( 'With Captions set to Below, every photo has the same size. To make one larger, choose another place for the captions.' )
+					? t( 'With Captions set to Below, every photo has the same size. Choose another place to make one larger.' )
 					: free()
-						? t( 'Or drag a side of the photo in the preview: here its height comes from the photo, so only the width changes, up to 2 columns.' )
-						: t( 'Or drag a corner or a side of the photo in the preview, up to 3 columns wide and 3 rows high. The photos around it fill the space; on a phone it is never wider than the screen.' );
+						? t( 'Or drag a side of the photo in the preview. Only the width changes, up to 2 columns.' )
+						: t( 'Or drag a corner or a side of the photo in the preview, up to 3 columns and 3 rows.' );
 			if ( can && document.activeElement !== pick ) {
 				draw();
 			}
@@ -3960,7 +4002,7 @@
 		const pale = h( 'p', { class: 'tsl-s-warn', role: 'status' } );
 		watchers.push( () => {
 			const v = now2();
-			const says = ! v.title.trim() && ! v.text.trim() ? t( 'Write a title or a text: until then it is not shown.' ) : S.data.cover_only ? t( 'With only one cover, texts are not shown.' ) : D.noText.includes( S.data.layout ) ? t( 'The layout in use does not show texts.' ) : '';
+			const says = ! v.title.trim() && ! v.text.trim() ? t( 'Write a title or a text: until then it is not shown.' ) : S.data.cover_only ? t( 'With only one cover, texts are not shown.' ) : D.noText.includes( layoutNow() ) ? t( 'The layout in use does not show texts.' ) : '';
 			const bg = v.bg || ( layoutIs( 'white_texts' ) ? '#ffffff' : S.data.bg );
 			const hard = ! v.image && v.ink && bg && contrast( v.ink, bg ) < 4.5 ? t( 'This text may be hard to read on this background.' ) : '';
 			[ [ away, says ], [ pale, hard ] ].forEach( ( [ node, words ] ) => node.textContent !== words && ( node.textContent = words ) );
@@ -4068,7 +4110,7 @@
 				),
 				partOf( t( 'Size in the layout' ),
 					sizeBox( key ),
-					h( 'p', { class: 'tsl-s-help', text: t( 'In any order, a text stays after the same number of photos. When visitors choose a category, it is hidden unless it is in that category.' ) } )
+					h( 'p', { class: 'tsl-s-help', text: t( 'A text stays after the same number of photos. With a filter, it shows only in its own category.' ) } )
 				)
 			)
 		);
@@ -4082,8 +4124,8 @@
 		const rows = choice( t( 'Position of the text' ), 'valign', [ [ 'top', 'Top' ], [ 'middle', 'Middle' ], [ 'bottom', 'Bottom' ] ], start );
 		const side = choice( t( 'Side of the text' ), 'side', [ [ 'left', 'Left side' ], [ 'right', 'Right side' ] ], 'left' );
 		watchers.push( () => {
-			const shaped = ( D.shaped || [] ).includes( S.data.layout );
-			const sided = ( D.sided || [] ).includes( S.data.layout );
+			const shaped = ( D.shaped || [] ).includes( layoutNow() );
+			const sided = ( D.sided || [] ).includes( layoutNow() );
 			nine.hidden = shaped;
 			rows.hidden = ! shaped || sided;
 			side.hidden = ! sided;
@@ -4412,7 +4454,7 @@
 		);
 		// What is done most comes first: the texts, then the link. What is done now and then waits under More.
 		const moreBox = h( 'details', { class: 'tsl-s-group tsl-s-photo__more', open: !! openGroups.photoMore }, h( 'summary', {}, h( 'span', { text: t( 'More for this item' ) } ), icon( 'down' ) ), h( 'div', { class: 'tsl-s-group__in' },
-			h( 'div', { class: 'tsl-s-field' }, h( 'span', { class: 'tsl-s-label', text: t( 'Important point' ) } ), focus, h( 'p', { class: 'tsl-s-help', text: t( 'Click the face or the dish: that part is never cut off. Near the middle, a side or a corner it snaps there; hold Alt to place it freely.' ) } ) ),
+			h( 'div', { class: 'tsl-s-field' }, h( 'span', { class: 'tsl-s-label', text: t( 'Important point' ) } ), focus, h( 'p', { class: 'tsl-s-help', text: t( 'Click the face or the dish: that part is never cut off. Hold Alt to place it freely.' ) } ) ),
 			sizeBox( key ),
 			toneBox( key ),
 			shownSwitch( key ),
@@ -4664,6 +4706,9 @@
 		const m = fileOf( key );
 		const x = textOf( key );
 		const p = x ? { thumb: '' } : m ? { thumb: m.poster ? ( S.photos[ m.poster ] || {} ).thumb || '' : ( X.still && X.still( m.url ) ) || '' } : S.photos[ idOf( key ) ] || { thumb: '' };
+		// An uploaded video without a cover shows its first frame, as the player beside it does: no file is made.
+		const frame = m && ! p.thumb && isFile( m ) && m.url;
+		const noimg = () => h( 'span', { class: 'tsl-s-noimg' }, icon( m ? ( isAudio( m.url ) ? 'audio' : 'video' ) : 'photos' ) );
 		const on = wallPressed( key );
 		const open = openStack();
 		const page = open ? open.keys.indexOf( key ) + 1 : 0; // in an open stack: whole, with its number
@@ -4671,9 +4716,11 @@
 			type: 'button', class: 'tsl-s-thumb' + ( m ? ' is-media' : '' ) + ( x ? ' is-text' : '' ) + ( page ? ' is-inside' : '' ) + ( isHidden( key ) ? ' is-hidden' : '' ), 'data-id': key, 'data-i': i, draggable: 'false',
 			'aria-pressed': String( on ), 'aria-label': x ? i + 1 + '. ' + nameOf( key ) : t( 'Photo %1$d: %2$s', i + 1, nameOf( key ) ), title: isHidden( key ) ? t( 'Hidden from the site' ) : null,
 		}, x ? h( 'span', { class: 'tsl-s-letters', 'aria-hidden': 'true', style: x.bg ? 'background:' + x.bg + ';color:' + ( x.ink || ( contrast( x.bg, '#111111' ) < 4.5 ? '#ffffff' : '#111111' ) ) : '', text: ( x.title || x.text ).trim().slice( 0, 24 ) } )
-			: p.thumb ? h( 'img', { src: ( page && p.medium ) || p.thumb, alt: '', loading: 'lazy', draggable: 'false' } ) : h( 'span', { class: 'tsl-s-noimg' }, icon( m ? ( isAudio( m.url ) ? 'audio' : 'video' ) : 'photos' ) ),
+			: p.thumb ? h( 'img', { src: ( page && p.medium ) || p.thumb, alt: '', loading: 'lazy', draggable: 'false' } )
+			: frame ? h( 'video', { src: frame.split( '#' )[ 0 ] + '#t=0.1', preload: 'metadata', muted: true, playsinline: true, tabindex: '-1', 'aria-hidden': 'true', draggable: 'false', onerror: ( e ) => e.target.replaceWith( noimg() ) } )
+			: noimg(),
 		// With a cover, a video or audio looks like a photo: a small sign in its corner says what it is.
-		m && p.thumb ? h( 'span', { class: 'tsl-s-kind', 'aria-hidden': 'true' }, icon( isAudio( m.url ) ? 'audio' : 'play' ) ) : null,
+		m && ( p.thumb || frame ) ? h( 'span', { class: 'tsl-s-kind', 'aria-hidden': 'true' }, icon( isAudio( m.url ) ? 'audio' : 'play' ) ) : null,
 		// What an add-on knows of it.
 		...( X.badge ? X.badge( key ) : [] ),
 		// Its name: always on a video or audio (Audio, Video, YouTube look alike), under the mouse on a photo.
@@ -4771,7 +4818,7 @@
 		}
 		const keys = wallKeys();
 		const open = openStack();
-		const sign = [ keys.join(), S.stack, open ? open.keys.join() : '', stacks().map( ( s ) => s.id + s.name + s.keys.length ).join(), S.wallShow, S.paint, fileItems().map( ( v ) => v.poster ).join(), Object.keys( S.photos ).length, S.data.categories.map( ( c ) => c.id + c.name ).join(), ( S.data.hidden || [] ).join(), S.many ? 'many' + S.many.size + ( S.writing ? 'w' : '' ) : '', itemKeys().filter( noDescription ).length, S.coming.length, groupsOn() ? 'g' + JSON.stringify( S.data.tagged ) : '' ].join( '|' );
+		const sign = [ keys.join(), S.stack, open ? open.keys.join() : '', stacks().map( ( s ) => s.id + s.name + s.keys.length ).join(), S.wallShow, S.paint, fileItems().map( ( v ) => v.poster ).join(), Object.keys( S.photos ).length, S.data.categories.map( ( c ) => c.id + c.name ).join(), ( S.data.hidden || [] ).join(), S.many ? 'many' + S.many.size + ( S.writing ? 'w' : '' ) : '', itemKeys().filter( noDescription ).length, S.coming.length, X.badges ? X.badges() : '', groupsOn() ? 'g' + JSON.stringify( S.data.tagged ) : '' ].join( '|' );
 		if ( sign === wallSign ) {
 			wall.querySelectorAll( '.tsl-s-thumb:not(.is-coming)' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( wallPressed( b.dataset.id ) ) ) );
 			return;
@@ -5369,7 +5416,7 @@
 		const nets = all.filter( ( c ) => /^lightbox_net_/.test( c.key ) );
 		const placed = new Set( [ 'lightbox' ] );
 		const pick = ( keys ) => keys.map( ( k ) => all.find( ( c ) => c.key === k ) ).filter( ( c ) => c && ! placed.has( c.key ) && placed.add( c.key ) );
-		const seen = [ 'lightbox_thumbs', 'lightbox_zoom', 'lightbox_captions', 'lightbox_data', 'lightbox_ambient', 'lightbox_download', ...( X.lightboxKeys || [] ) ];
+		const seen = [ 'lightbox_thumbs', 'lightbox_zoom', 'lightbox_full', 'lightbox_captions', 'lightbox_data', 'lightbox_ambient', 'lightbox_download', ...( X.lightboxKeys || [] ) ];
 		const moves = [ 'lightbox_open', 'lightbox_change', 'lightbox_slideshow', 'lightbox_seconds' ];
 		const videos = all.filter( ( c ) => /^video_/.test( c.key ) ).map( ( c ) => c.key );
 		nets.forEach( ( c ) => placed.add( c.key ) );
@@ -5398,6 +5445,7 @@
 		const b = pick( [ 'lightbox_share' ] );
 		const c = pick( moves );
 		const d = pick( videos );
+		const zip = pick( [ 'download_all' ] );
 		const e = pick( [ 'protect', 'watermark' ] ); // for the page too: its own group, seen with the lightbox off
 		const rest = all.filter( ( x ) => ! placed.has( x.key ) );
 		return [ h( 'div', { class: 'tsl-s-plain' },
@@ -5406,6 +5454,7 @@
 			section( t( 'Sharing' ), b, share ),
 			section( t( 'How it moves' ), c ),
 			d.length ? section( t( 'Videos' ), d ) : null,
+			zip.length ? section( t( 'Download' ), zip ) : null,
 			e.length ? section( t( 'Protection' ), e ) : null
 		) ];
 	}
@@ -5462,11 +5511,24 @@
 			setTimeout( () => ( copy.textContent = t( 'Copy' ) ), 1600 );
 		} } );
 		const create = btn( t( 'Create a page with this gallery' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: async () => {
+			// The name it was born with would be the title of the page: visitors read it, so it is asked.
+			if ( [ 'Main', D.firstName, t( 'New gallery' ) ].includes( S.name ) ) {
+				const title = h( 'input', { type: 'text', class: 'tsl-s-input', maxlength: 60, 'aria-label': t( 'Title of the page' ) } );
+				ask( t( 'Title of the page' ), [ title, h( 'p', { class: 'tsl-s-help', text: t( 'Visitors read it at the top. You can change it later.' ) } ) ], () => {
+					if ( title.value.trim() ) {
+						change( () => ( S.name = title.value.trim() ), 'name' );
+						refresh();
+						create.click();
+					}
+				}, t( 'Create the page' ) );
+				title.focus();
+				return;
+			}
 			create.disabled = true;
 			// A gallery never published goes out with its page, or the page would be empty; one that is already on the site keeps what it shows there.
 			if ( await flush( D.live ? {} : { publish: true } ) ) {
 				try {
-					const page = await api( { path: '/wp/v2/pages', method: 'POST', data: { title: S.name, status: 'draft', content: D.block } } );
+					const page = await api( { path: '/wp/v2/pages', method: 'POST', data: { title: S.name, status: 'draft', content: D.pageBlock } } );
 					location.href = D.editUrl + page.id;
 					return;
 				} catch ( e ) {
@@ -5553,7 +5615,6 @@
 					beforeLightbox = S.tab;
 				}
 				S.tab = key;
-				lookedAtDesign = lookedAtDesign || key === 'style';
 				S.peek = false;
 				refresh( true );
 				panel.scrollTop = 0;
@@ -5622,7 +5683,7 @@
 				panel: own ? t( 'Options: %s', home ? home.label : '' ) : inCategories( c ) ? t( 'Categories' ) : bare ? '' : c.panel,
 				more: [ c.help, c.type === 'color' ? 'colour color' : '' ].concat( c.choices.map( ( o ) => o.label ) ),
 				group: bare ? '' : inCategories( c ) ? 'categories' : c.panel,
-				at: c.ui === 'layouts' || c.ui === 'tv_layouts' ? '.tsl-s-layout-now' : '[data-control="' + c.key + '"]',
+				at: c.ui === 'layouts' ? '.tsl-s-layout-now' : '[data-control="' + c.key + '"]',
 			};
 		} ).concat( [
 			{ key: 'styles', label: t( 'My styles' ), tab: 'style', at: '.tsl-s-styles' },
@@ -5660,7 +5721,7 @@
 	const reason = ( s ) => ( s.to === '_device' ? t( 'With %s chosen at the top', deviceName( s.screen ) ) : s.to === '_fact' ? t( 'Not for this gallery as it is now' ) : s.to === 'text' ? t( 'When there are texts' ) : s.to === 'layout' ? t( 'Not with the layout in use' ) : s.to === 'categories' ? t( 'When there are categories' ) : s.to === 'media' ? t( 'When there are videos or audio' ) : t( 'Depends on: %s', options[ s.to ].label ) );
 	let markTimer = 0;
 	/** Opens the tab and the group of a setting, or of what it depends on, and puts the focus there. */
-	function goTo( s ) {
+	function goTo( s, quiet ) {
 		for ( let i = 0; i < 4 && s.to; i++ ) {
 			const screen = s.to === '_device';
 			if ( screen ) {
@@ -5683,10 +5744,10 @@
 		const node = panel.querySelector( s.at );
 		if ( ! node || ( s.to && node.hidden ) ) {
 			// Not there now, and nothing here leads to it: at least why.
-			if ( s.to ) {
+			if ( s.to && ! quiet ) {
 				toast( reason( s ) );
 			}
-			return;
+			return null;
 		}
 		// An option of one screen only (the columns on a phone) is seen with that screen at the top.
 		const screens = ( node.dataset.screens || '' ).split( ' ' ).filter( Boolean );
@@ -5709,6 +5770,9 @@
 			const b = whole.getBoundingClientRect();
 			const p = panel.getBoundingClientRect();
 			panel.scrollTop += b.top - p.top - Math.max( 20, ( p.height - b.height ) / 2 );
+		}
+		if ( quiet ) { // a guide rings it, and keeps the focus
+			return whole;
 		}
 		if ( field ) {
 			field.focus( { preventScroll: true } );
@@ -5803,6 +5867,58 @@
 	} );
 	const settingInput = settingFind.querySelector( 'input' );
 
+	/* The guide of each layout (its layout.php: fill, guide): the one every plugin shares (tsl-panel.js), and where its
+	   steps are here. items, add, groups: the photos; photo: the details of the first one; points: its points;
+	   control:key, a setting; preview. */
+	const howTo = P.guides( {
+		key: 'taseloGalleryGuides-' + D.user,
+		now: () => {
+			const o = options.layout.choices.find( ( x ) => x.value === S.data.layout ) || { label: '' };
+			return Object.assign( { key: S.data.layout, label: o.label }, ( D.guides || {} )[ S.data.layout ] );
+		},
+		button: () => panel.querySelector( '.tsl-s-how .tsl-s-btn' ) || tabs.querySelector( '[aria-selected="true"]' ),
+		find: guidePlace,
+		words: { how: t( 'Show me how' ), step: t( '%1$d of %2$d' ), next: t( 'Next' ), back: t( 'Back' ), done: t( 'Got it' ), close: t( 'Close the guide' ), off: t( 'Do not start guides by themselves' ), offSay: t( 'Show me how, under the layout, starts them when you want.' ), name: t( 'Guides start by themselves' ), help: t( 'The first time you choose a layout, a few steps show how it is filled.' ) },
+	} );
+	function guidePlace( where ) {
+		const [ what, name ] = where.split( ':' );
+		const inPanel = ( node ) => ( node ? { nodes: [ node ], within: getComputedStyle( panel ).overflowY === 'visible' ? null : panel } : null );
+		const show = ( tab ) => {
+			S.tab = tab;
+			S.peek = false;
+			S.many = null;
+			refresh( true );
+			panel.scrollTop = 0;
+		};
+		if ( what === 'preview' ) {
+			show( 'style' );
+			return { nodes: [ stage ] };
+		}
+		if ( what === 'control' ) {
+			const s = settings().find( ( x ) => x.key === name );
+			if ( s && root.classList.contains( 'is-alone' ) ) {
+				showRail( true );
+			}
+			return s ? inPanel( goTo( s, true ) ) : null;
+		}
+		const first = itemKeys().find( ( k ) => k[ 0 ] === 'i' );
+		if ( ( what === 'photo' || what === 'points' ) && first && S.data.kind !== 'album' ) {
+			S.many = null;
+			S.peek = false;
+			choose( first, true );
+			const box = what === 'points' && panel.querySelector( '[data-find="points"]' );
+			if ( box ) {
+				box.open = true;
+				box.scrollIntoView( { block: 'center' } );
+			}
+			return inPanel( box || panel.querySelector( '.tsl-s-photo' ) );
+		}
+		S.pick = '';
+		show( 'items' );
+		// A gallery that fills itself, or an album, has no wall of photos: what brings them is in the panel.
+		return S.wall ? { nodes: [ ( what !== 'items' && wall.querySelector( '[data-tool="wall-' + what + '"]' ) ) || wall.querySelector( '.tsl-s-wall__grid, .tsl-s-wall__bands' ) || wall ], within: wall } : inPanel( panel );
+	}
+
 	/* First steps ------------------------------------------------------------------------------------------
 	   For who starts: four steps from an empty gallery to a page that shows it, ticked by what has really
 	   been done. They stay away once a gallery of the site is in a page, or when they are hidden. */
@@ -5831,7 +5947,10 @@
 		{ key: 'add', label: 'Add photos', help: 'Drop photos on the panel, or choose Add.', done: () => ! isEmpty(), go: () => ( S.tab = 'items' ) },
 		{ key: 'design', label: 'Choose how it looks', help: 'In Design, choose a layout and the options you like.', done: () => !! stepsHere.design, go: () => ( S.tab = 'style' ) },
 		{ key: 'published', label: 'Publish', help: 'Your site changes when you choose Publish.', done: () => !! stepsHere.published, go: () => ( publishBtn.disabled || publishBtn.hidden ? null : publishBtn.click() ) },
-		{ key: 'page', label: 'Put it in a page', help: 'In Use it, create a page with this gallery, or add the block to a page you have.', done: () => thisInAPage, go: () => ( S.tab = 'use' ) },
+		{ key: 'page', label: 'Put it in a page', help: 'We make a draft page with it, for you to check.', done: () => thisInAPage, go: ( now ) => {
+			S.tab = 'use';
+			makePage = !! now;
+		} },
 	];
 	const stepsList = h( 'ol', { class: 'tsl-s-steps__list' } );
 	const stepsCount = h( 'span', { class: 'tsl-s-steps__count' } );
@@ -5849,22 +5968,36 @@
 		} } ) ),
 		stepsBar, stepsNext, stepsMore );
 	let stepsSign = '';
-	let lookedAtDesign = false; // chosen by a click, not the tab that opens first
+	/** The look of the gallery: everything in it but what it shows. */
+	const looksLike = () => JSON.stringify( Object.entries( S.data ).filter( ( [ k ] ) => ! [ 'items', 'kind', 'cover', 'categories', 'password' ].includes( k ) ) );
+	const firstLook = looksLike();
+	let makePage = false; // Create the page, asked from the first steps
 	/** A step taken: its tab opens, and the focus goes there. */
-	function takeStep( step ) {
-		step.go();
-		lookedAtDesign = lookedAtDesign || step.key === 'design';
+	function takeStep( step, now ) {
+		if ( now && step.key === 'design' && S.tab === 'style' ) { // the look it has is fine
+			stepsHere.design = 1;
+			keepSteps();
+			updateSteps();
+			return;
+		}
+		step.go( now );
 		S.peek = false;
 		refresh( true );
 		panel.scrollTop = 0;
+		if ( makePage ) {
+			makePage = false;
+			panel.querySelector( '.tsl-s-use .tsl-s-btn' ).click();
+			return;
+		}
 		const at = step.key === 'page' ? panel.querySelector( '.tsl-s-use .tsl-s-btn' ) : ( step.key === 'add' && root.querySelector( '.tsl-s-wall .tsl-s-btn--main' ) ) || tabs.querySelector( '[aria-selected="true"]' );
 		if ( at && step.key !== 'published' ) {
 			at.focus( { preventScroll: true } );
 		}
 	}
 	function updateSteps() {
-		// What has been done since: Design opened, or something changed there; a version on the site.
-		if ( S.tab === 'style' && ! isEmpty() && ! stepsHere.design && ( lookedAtDesign || past.length ) ) {
+		// What has been done since: a look chosen, not only looked at; a version on the site.
+		const look = looksLike();
+		if ( ! stepsHere.design && ! isEmpty() && look !== firstLook ) {
 			stepsHere.design = 1;
 			keepSteps();
 		}
@@ -5884,14 +6017,14 @@
 		if ( ! stepsOn ) {
 			return;
 		}
-		stepsCount.textContent = t( '%1$d of %2$d', count, STEPS.length );
+		stepsCount.textContent = t( '%1$d of %2$d', next ? STEPS.indexOf( next ) + 1 : count, STEPS.length ); // the step shown under it
 		stepsBar.firstChild.style.width = ( 100 * count / STEPS.length ) + '%';
 		stepsList.replaceChildren( ...STEPS.map( ( s, i ) => h( 'li', { class: done[ i ] ? 'is-done' : s === next ? 'is-next' : '' },
 			h( 'button', { type: 'button', class: 'tsl-s-steps__step', onclick: () => takeStep( s ) }, h( 'span', { class: 'tsl-s-steps__tick', 'aria-hidden': 'true' }, done[ i ] ? icon( 'check' ) : String( i + 1 ) ), h( 'span', { text: t( s.label ) } ),
 				done[ i ] ? h( 'span', { class: 'screen-reader-text', text: t( 'Done' ) } ) : null )
 		) ) );
-		stepsNext.replaceChildren( ...[ next ? h( 'p', {}, h( 'strong', { text: t( next.label ) } ), ' ', h( 'span', { class: 'tsl-s-help', text: t( next.help ) } ) ) : h( 'p', { text: t( 'Done: this gallery is on your site.' ) } ),
-			next ? btn( t( next.key === 'published' ? 'Publish' : 'Go there' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: () => takeStep( next ) } ) : null ].filter( Boolean ) ); // a null would be written as "null"
+		stepsNext.replaceChildren( ...[ next ? h( 'p', {}, h( 'strong', { text: t( next.label ) } ), ' ', h( 'span', { class: 'tsl-s-help', text: t( next.help ) } ) ) : h( 'p', { text: t( 'Done: this gallery is in a page.' ) } ),
+			next ? btn( t( next.key === 'published' ? 'Publish' : next.key === 'page' ? 'Create the page' : next.key === 'design' && S.tab === 'style' ? 'Keep this look' : 'Go there' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: () => takeStep( next, true ) } ) : null ].filter( Boolean ) ); // a null would be written as "null"
 	}
 	/** Once, for who opens the panel for the first time: what the four steps are. */
 	function welcome() {
@@ -5909,6 +6042,7 @@
 		return h( 'div', { class: 'tsl-s-plain tsl-s-helpbox' },
 			h( 'h3', { text: t( 'Help' ) } ),
 			h( 'a', { class: 'tsl-s-link', href: 'https://taselo.com/docs/gallery', target: '_blank', rel: 'noopener', text: t( 'Read the guide' ) } ),
+			howTo.choice(),
 			stepsOn || S.data.kind === 'album' ? null : btn( t( 'Show the first steps' ), { class: 'tsl-s-link', onclick: () => {
 				stepsKept.off = false;
 				keepSteps();
@@ -5927,6 +6061,7 @@
 	let built = '';
 	/** Nothing in it yet: no photos (or galleries, in an album), and nothing that fills it by itself. */
 	const isEmpty = () => ! HOME && ! S.coming.length && ( S.data.kind === 'album' ? ! ( S.data.albums || [] ).length : ! S.data.items.length && ! fillsItself() );
+	let guideDue = ! HOME && S.data.kind !== 'album' && ! S.data.items.length;
 	function refresh( all ) {
 		// An empty gallery has only Photos: the other tabs would show nothing.
 		if ( isEmpty() && S.tab !== 'items' ) {
@@ -5934,7 +6069,7 @@
 			S.peek = false;
 		}
 		S.wall = wallOn();
-		const sign = S.tab + '|' + S.stack + '|' + ( S.wall ? 'wall|' : '' ) + S.styles.length + ( X.sign ? X.sign() : '' ) + '|' + S.data.layout + '|' + ( S.tab === 'items' ? S.pick + '|' + S.data.kind + '|' + S.data.albums.join() + '|' + itemKeys().join() + S.paint + ( S.many ? 'many' : '' ) + ( S.many && S.writing ? 'w' : '' ) + S.shown + S.data.categories.map( ( c ) => c.id ).join() : '' );
+		const sign = S.tab + '|' + S.stack + '|' + ( S.wall ? 'wall|' : '' ) + S.styles.length + ( X.sign ? X.sign() : '' ) + '|' + layoutNow() + '|' + ( S.tab === 'items' ? S.pick + '|' + S.data.kind + '|' + S.data.albums.join() + '|' + itemKeys().join() + S.paint + ( S.many ? 'many' : '' ) + ( S.many && S.writing ? 'w' : '' ) + S.shown + S.data.categories.map( ( c ) => c.id ).join() : '' );
 		if ( all || sign !== built ) {
 			const at = panel.scrollTop;
 			const active = document.activeElement;
@@ -5959,6 +6094,11 @@
 		}
 		watchers.forEach( ( fn ) => fn() );
 		drawWall();
+		// The first photos of a new gallery are in, and none is still on its way: the guide of its layout.
+		if ( guideDue && S.data.items.length && ! uploading && ! S.coming.length ) {
+			guideDue = false;
+			howTo.chosen();
+		}
 		// The Lightbox tab shows the lightbox itself in the preview, open on a photo.
 		const viewing = S.tab === 'lightbox' && S.data.kind !== 'album' && valueOf( 'lightbox' ) !== false;
 		if ( viewing !== lastViewing ) {
@@ -6498,7 +6638,7 @@
 		] : [
 			// What is used now and then: quiet, as icons; one main button.
 			everyone.length ? btn( t( 'Select' ), { 'data-home': '1', 'data-tool': 'select', onclick: startPick } ) : '',
-			trashed.length ? btn( String( trashed.length ), { 'data-home': '1', class: 'tsl-s-btn tsl-s-btn--quiet', 'aria-label': t( 'Trash' ) + ' (' + trashed.length + ')', title: t( 'Trash' ), onclick: askTrash }, 'trash' ) : '',
+			trashed.length ? btn( String( trashed.length ), { 'data-home': '1', class: 'tsl-s-btn tsl-s-btn--quiet', 'aria-label': t( 'Trash' ) + ' (' + trashed.length + ')', title: t( 'Trash' ), onclick: () => askTrash() }, 'trash' ) : '',
 			iconBtn( t( 'Import galleries from a file' ), 'import', { 'data-home': '1', 'data-tool': 'file', class: 'tsl-s-icon tsl-s-icon--bar', onclick: importFile } ),
 			D.settings ? iconBtn( t( 'Settings' ), 'gear', { 'data-home': '1', 'data-tool': 'settings', class: 'tsl-s-icon tsl-s-icon--bar', onclick: openSettings } ) : '',
 			btn( t( 'New album' ), { 'data-home': '1', title: t( 'Brings galleries together' ), onclick: addAlbum }, 'album' ),
@@ -6534,7 +6674,7 @@
 		home.querySelector( '.tsl-s-home__in' ).replaceChildren( ...[
 			plainList ? P.askCard( D.ask ) : null,
 			importNote,
-			all.length ? list : h( 'div', { class: 'tsl-s-empty' }, h( 'h2', { text: nothing } ), asks ? null : h( 'p', { text: a ? t( 'An album brings several galleries together: add them, or create a new one here. To show just a few photos, one gallery is enough.' ) : t( 'Create your first gallery: photos, videos and audio together.' ) } ),
+			all.length ? list : h( 'div', { class: 'tsl-s-empty' }, h( 'h2', { text: nothing } ), asks ? null : h( 'p', { text: a ? t( 'An album brings several galleries together: add them, or create a new one here.' ) : t( 'Create your first gallery: photos, videos and audio together.' ) } ),
 				words.length ? btn( t( 'Clear the search' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: endSearch } ) : null,
 				kind !== 'all' ? btn( t( 'Show galleries and albums' ), { onclick: () => {
 					look( { kind: 'all' } );
@@ -6759,6 +6899,12 @@
 	/* Start ---------------------------------------------------------------------------------------------- */
 	if ( HOME ) {
 		startHome();
+		// The address of a gallery that is not in the list any more: the trash if it is there, else that it is gone.
+		if ( D.lost ) {
+			params.delete( 'collection' );
+			history.replaceState( history.state, '', location.pathname + '?' + params );
+			trashed.some( ( g ) => g.id === D.lost ) ? askTrash( D.lost ) : toast( t( 'This gallery has been deleted.' ) );
+		}
 		try {
 			const brought = JSON.parse( sessionStorage.getItem( BROUGHT ) || 'null' );
 			sessionStorage.removeItem( BROUGHT );

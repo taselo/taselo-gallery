@@ -120,7 +120,10 @@
 	gap: 14px;
 	min-width: 0;
 }
+/* The logo is the WordPress.org icon (tools/icon_round.py), the same in the light and in the dark theme: its dark ground,
+   its light tiles, the corners of a tile (6 on 23), the mosaic as large in it. */
 .tsl-admin .tsl-hub__logo {
+	--tsl-ground: #0b0f19;
 	display: grid;
 	flex: none;
 	place-items: center;
@@ -129,14 +132,15 @@
 	margin: 0;
 	padding: 0;
 	border: 0;
-	border-radius: 14px;
-	background: color-mix(in srgb, var(--tsl-c) 13%, var(--tsl-card));
-	color: inherit;
+	border-radius: 26.087%;
+	background: var(--tsl-ground);
+	color: #e5e7eb;
 }
-.tsl-hub__logo .tsl-logo {
-	width: 42px;
-	height: 42px;
+.tsl-hub .tsl-hub__logo .tsl-logo {
+	width: 43.75px;
+	height: 43.75px;
 	overflow: visible;
+	color: inherit;
 }
 .tsl-admin .tsl-hub__logo:focus-visible {
 	outline: 2px solid var(--tsl-blue);
@@ -903,15 +907,7 @@ html:has(.tsl-hub__box[open]) {
    icon (brand/logo-taselo/animated-tables/idea-a.svg, from tools/icon_animated.py). Once, then it stays still;
    a click stops it while it moves and plays it again when it is still (tsl-hub.js). */
 .tsl-hub__logo--tables {
-	--tsl-sheet: #fff;
-}
-body.tsl-theme-dark .tsl-hub__logo--tables {
 	--tsl-sheet: #27324a;
-}
-@media (prefers-color-scheme: dark) {
-	body.tsl-theme-auto .tsl-hub__logo--tables {
-		--tsl-sheet: #27324a;
-	}
 }
 .tsl-hub__logo--tables rect {
 	transform-box: fill-box;
@@ -1113,6 +1109,31 @@ body.tsl-theme-dark .tsl-hub__logo--tables {
 }
 
 /* Our news by email (Hub::news): one line and its button, under the plugins. */
+.tsl-hub .tsl-hub__colours {
+	margin-top: 28px;
+	padding: 20px;
+	border: 1px solid var(--tsl-line);
+	border-radius: 14px;
+	background: var(--tsl-card);
+	scroll-margin-top: 60px;
+}
+.tsl-hub__colours .tsl-colours { display: grid; gap: 14px; margin: 0; padding: 0; border: 0; }
+.tsl-hub__colours .tsl-colours > legend { padding: 0; color: var(--tsl-ink); font-size: 16px; font-weight: 700; }
+.tsl-hub__colours .tsl-colours .tsl-s-help { margin: 0; color: var(--tsl-muted); font-size: 14px; }
+.tsl-hub__colours .tsl-colours > legend + .tsl-s-help { margin-top: 6px; }
+.tsl-hub__colours .tsl-colours { position: relative; align-content: start; min-height: 128px; padding-inline-end: 204px; }
+.tsl-hub__colours .tsl-colours__swatches { align-items: center; gap: 12px 22px; max-width: none; }
+.tsl-hub__colours .tsl-colours__art { position: absolute; inset: 0 0 auto auto; width: 180px; box-sizing: border-box; }
+[dir="rtl"] .tsl-hub__colours .tsl-colours__art { inset: 0 auto auto 0; }
+@media (max-width: 700px) {
+	.tsl-hub__colours .tsl-colours { padding-inline-end: 0; }
+	.tsl-hub__colours .tsl-colours__art { position: static; width: 100%; }
+}
+.tsl-hub__colours .tsl-colours__back { padding: 0; border: 0; background: none; color: var(--tsl-ink); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.tsl-hub__colours .tsl-colours__back:focus-visible { outline: 2px solid var(--tsl-blue); outline-offset: 2px; }
+.tsl-hub__save { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+.tsl-admin .tsl-hub__btn--ink:not(:disabled) { border-color: var(--tsl-ink); background: var(--tsl-ink); color: var(--tsl-card); }
+.tsl-hub__save .tsl-hub__btn:disabled { opacity: 0.5; cursor: default; }
 .tsl-hub .tsl-hub__news {
 	display: flex;
 	flex-wrap: wrap;

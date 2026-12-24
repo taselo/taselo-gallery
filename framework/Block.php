@@ -26,31 +26,40 @@ final class Block {
 
 	public function register(): void {
 		add_action( 'init', array( $this, 'init' ) );
-		add_filter( 'block_categories_all', array( self::class, 'category' ) );
+		$slug = (string) $this->plugin->get( 'slug' );
+		add_filter( 'block_categories_all', static fn( array $categories ): array => self::category( $categories, $slug ) );
 		add_shortcode( 'taselo_' . $this->plugin->get( 'short' ), array( $this, 'shortcode' ) );
 	}
 
 	/**
-	 * One "Taselo" group at the top of the block inserter, shared by every Taselo plugin.
+	 * A group of its own in the block inserter for each Taselo plugin ("Taselo Gallery", "Taselo Icons"…), named after
+	 * the plugin's slug. The Taselo groups stay together at the top, in the order of their names.
 	 *
 	 * @param array<int, array<string, mixed>> $categories
 	 * @return array<int, array<string, mixed>>
 	 */
-	public static function category( array $categories ): array {
+	public static function category( array $categories, string $slug = 'taselo' ): array {
 		foreach ( $categories as $category ) {
-			if ( 'taselo' === ( $category['slug'] ?? '' ) ) {
+			if ( $slug === ( $category['slug'] ?? '' ) ) {
 				return $categories;
 			}
 		}
-		array_unshift(
-			$categories,
-			array(
-				'slug'  => 'taselo',
-				'title' => 'Taselo',
-				'icon'  => null,
-			)
+		$categories[] = array(
+			'slug'  => $slug,
+			'title' => ucwords( str_replace( '-', ' ', $slug ) ), // a brand name: the same in every language
+			'icon'  => null,
 		);
-		return $categories;
+		$ours  = array();
+		$other = array();
+		foreach ( $categories as $category ) {
+			if ( str_starts_with( (string) ( $category['slug'] ?? '' ), 'taselo' ) ) {
+				$ours[] = $category;
+			} else {
+				$other[] = $category;
+			}
+		}
+		usort( $ours, static fn( $a, $b ) => strcmp( (string) $a['title'], (string) $b['title'] ) );
+		return array_merge( $ours, $other );
 	}
 
 	public function init(): void {
@@ -166,6 +175,8 @@ final class Block {
 			'Audio'        => __( 'Audio', 'taselo-gallery' ),
 			'Zoom in'      => __( 'Zoom in', 'taselo-gallery' ),
 			'Zoom out'     => __( 'Zoom out', 'taselo-gallery' ),
+			'Full screen'                 => __( 'Full screen', 'taselo-gallery' ),
+			'Exit full screen'            => __( 'Exit full screen', 'taselo-gallery' ),
 			'Play slideshow'              => __( 'Play slideshow', 'taselo-gallery' ),
 			'Pause slideshow'             => __( 'Pause slideshow', 'taselo-gallery' ),
 			'Copy the link to this photo' => __( 'Copy the link to this photo', 'taselo-gallery' ),
@@ -337,7 +348,7 @@ final class Block {
 			'open' => '<tsl-' . esc_attr( $short ) . ' ' . ( $wrapper ?: 'class="tsl tsl-block-' . esc_attr( $short ) . '"' ) . '>',
 			'data' => (string) wp_json_encode( $inline, JSON_HEX_TAG | JSON_HEX_AMP ),
 			'rest' => '<div class="tsl-body">'
-				. $this->plugin->render_html( $envelope['data'], $opts + array( '_collection' => $id, '_attributes' => $attributes ) )
+				. $this->plugin->render_html( $envelope['data'], $opts + array( '_collection' => $id, '_attributes' => $attributes, '_name' => (string) ( $envelope['name'] ?? '' ) ) )
 				. '</div>'
 				. (string) apply_filters( 'taselo_' . $short . '_edit_button', '', $id ) // for who can change it, on the page itself
 				. '</tsl-' . esc_attr( $short ) . '>',

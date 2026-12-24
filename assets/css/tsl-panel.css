@@ -870,9 +870,10 @@ html.tsl-expanded {
 .tsl-editor .tsl-s-welcome .tsl-s-help {
 	display: block;
 }
-/* Help and Publishing: the title right over what it is about, as the other titles of Use it. */
-.tsl-editor :is(.tsl-s-helpbox, .tsl-s-publishing) { gap: 10px; }
-.tsl-editor :is(.tsl-s-helpbox, .tsl-s-publishing) > h3 { margin-bottom: 0; }
+/* Help, Publishing and a title with its words under it: right over what it is about, as the other titles of Use it. */
+.tsl-editor :is(.tsl-s-helpbox, .tsl-s-publishing, .tsl-s-plain:has(> h3 + .tsl-s-help)) { gap: 10px; }
+.tsl-editor .tsl-s-groups + .tsl-s-helpbox { margin-top: 24px; } /* after a group that opens: apart from its line */
+.tsl-editor .tsl-s-plain > h3 { margin-bottom: 0; } /* the gap of the box is enough: the two would add up */
 /* A link in the words of the panel never has the blue of WordPress: the ink of the panel, a thin line under it. */
 .tsl-editor :is(p, td, dd, label, .tsl-s-help) a:not([class]),
 .tsl-editor :is(p, td, dd, label, .tsl-s-help) a:not([class]):visited {
@@ -1978,6 +1979,9 @@ body.tsl-theme-dark .tsl-editor {
 		padding: 8px 12px;
 	}
 	/* The list of a plugin on a phone: its main button (New gallery, New table…) comes first, across the bar. */
+	.tsl-s-bar--home .tsl-s-actions {
+		flex: 1 0 100%;
+	}
 	.tsl-s-bar--home .tsl-s-actions > .tsl-s-btn--main {
 		order: -1;
 		flex: 1 0 100%;
@@ -2078,14 +2082,22 @@ body.tsl-theme-dark .tsl-editor {
 	padding-top: 4px;
 	border-top: 0;
 }
+/* In a group that opens, the group has the line and the space. */
+.tsl-s-ask__in .tsl-s-group__in > .tsl-s-set {
+	padding: 0;
+	border: 0;
+}
 .tsl-s-set > legend {
 	float: left; /* a legend sits on the border of its fieldset, unless it floats */
 	width: 100%;
-	margin: 0 0 10px;
+	margin: 0;
 	padding: 0;
 }
 .tsl-editor .tsl-s-set .tsl-s-help {
 	margin: 0;
+}
+.tsl-editor .tsl-s-set > legend + .tsl-s-help {
+	margin-top: -4px;
 }
 .tsl-s-choice {
 	display: flex;
@@ -2114,7 +2126,14 @@ body.tsl-theme-dark .tsl-editor {
 	margin: 2px 0 0;
 	appearance: auto; /* not the radio of WordPress, which is white on a dark panel */
 	accent-color: #2563eb;
+	outline: none; /* the ring is around the whole choice */
+	box-shadow: none;
 }
+.tsl-editor .tsl-s-choice input::before { content: none; } /* nor the dot of WordPress over that of the browser */
+/* A window opened with the mouse or a finger: no ring until a key is pressed. */
+.tsl-editor .tsl-s-ask.is-byhand:is(:focus, :focus-visible),
+.tsl-editor .tsl-s-ask.is-byhand :is(button, summary, a, .tsl-switch):focus-visible,
+.tsl-editor .tsl-s-ask.is-byhand .tsl-s-choice:has(input:focus-visible) { outline: none; }
 .tsl-s-choice > span {
 	display: grid;
 	gap: 2px;
@@ -2125,6 +2144,20 @@ body.tsl-theme-dark .tsl-editor {
 }
 .tsl-editor .tsl-s-warn {
 	color: var(--tsl-danger);
+}
+/* The colours of the site in the Settings: how they are now, and the way to the Hub, where they are chosen */
+.tsl-s-sitecolours {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 14px;
+}
+.tsl-s-sitecolours__dots { display: flex; gap: 6px; }
+.tsl-s-sitecolours__dots i {
+	width: 26px;
+	height: 26px;
+	border-radius: 7px;
+	box-shadow: inset 0 0 0 1px rgb(127 127 127 / 45%);
 }
 /* A question: the same window, with the words of the answer on its buttons */
 .tsl-editor .tsl-s-ask--sure .tsl-s-ask__in p {
@@ -2336,13 +2369,20 @@ body.tsl-theme-dark .tsl-editor {
 	background: var(--tsl-card);
 }
 .tsl-s-layout-now__art .tsl-s-art { margin: 0; background: var(--tsl-soft); color: var(--tsl-faint); }
-.tsl-s-layout-now__words { display: grid; gap: 2px; min-width: 0; }
+/* The name beside Change; under both, the words that say what it does, with the whole width. */
+.tsl-s-layout-now { gap: 2px 12px; }
+.tsl-s-layout-now__art { grid-row: 1 / span 2; }
+.tsl-s-layout-now__words { display: contents; }
+.tsl-s-layout-now__name { grid-area: 1 / 2; align-self: end; min-width: 0; }
+.tsl-s-layout-now > .tsl-s-btn { grid-area: 1 / 3; }
+.tsl-s-layout-now__family { grid-area: 2 / 2 / auto / -1; align-self: start; min-width: 0; }
+.tsl-s-layout-now:not(:has(.tsl-s-layout-now__family:not(:empty))) > .tsl-s-btn { grid-row: 1 / span 2; }
 .tsl-s-layout-now__words > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tsl-s-layout-now__words > .tsl-s-layout-now__name { white-space: normal; } /* a long name goes on two lines, never cut */
 .tsl-s-layout-now > .tsl-s-btn { white-space: nowrap; }
 /* A narrow panel: a smaller drawing, so the name keeps its room. */
 .tsl-s-fold__in:has(> .tsl-s-layout-now) { container-type: inline-size; }
-@container (max-width: 330px) { .tsl-s-layout-now { grid-template-columns: 72px 1fr auto; gap: 10px; }
+@container (max-width: 330px) { .tsl-s-layout-now { grid-template-columns: 72px 1fr auto; column-gap: 10px; }
 }
 .tsl-s-layout-now__name { font-weight: 700; }
 .tsl-s-layout-now__family { color: var(--tsl-muted); font-size: 12px; }
@@ -2507,12 +2547,29 @@ body.tsl-theme-dark .tsl-editor {
 		top: 0;
 	}
 	/* A narrow card: the menu has its own line under the words, so the name of the page is read whole. */
-	.tsl-editor .tsl-s-tiles:not(.is-s, .is-list) .tsl-s-tile > a {
+	.tsl-editor .tsl-s-tiles:not(.is-s, .is-list, .is-rows) .tsl-s-tile > a {
 		padding-bottom: 58px;
 	}
-	.tsl-editor .tsl-s-tiles:not(.is-s, .is-list) .tsl-s-tile__pages {
+	.tsl-editor .tsl-s-tiles:not(.is-s, .is-list, .is-rows) .tsl-s-tile__pages {
 		padding-inline-end: 0;
 	}
+	/* The lists without a choice of size: one row each, so the words keep their room. */
+	.tsl-s-tiles.is-rows { grid-template-columns: 1fr; gap: 10px; }
+	.tsl-editor .tsl-s-tiles.is-rows .tsl-s-tile > a {
+		display: grid;
+		grid-template-columns: 96px minmax(0, 1fr);
+		grid-template-rows: 1fr;
+		grid-auto-flow: dense;
+		align-items: center;
+		align-content: center;
+		column-gap: 14px;
+		row-gap: 2px;
+		min-height: 88px;
+		padding: 8px 60px 8px 8px;
+	}
+	.tsl-s-tiles.is-rows .tsl-s-tile__cover { grid-column: 1; grid-row: 1 / span 4; align-self: center; margin: 0; border-radius: 8px; }
+	.tsl-s-tiles.is-rows .tsl-s-tile :is(b, small) { grid-column: 2; margin-inline: 0; }
+	.tsl-editor .tsl-s-tiles.is-rows .tsl-s-tile > .tsl-s-menu__more { inset-block: 50% auto; inset-inline-end: 8px; translate: 0 -50%; }
 }
 /* A short list fills the screen: the ground of the page is not seen under it. */
 @media (max-width: 860px) {
@@ -2549,7 +2606,7 @@ body.tsl-theme-dark .tsl-editor {
 	transition: border-color 0.15s, background-color 0.15s;
 }
 .tsl-editor .tsl-s-screens__row:hover { border-color: var(--tsl-faint); }
-.tsl-editor .tsl-s-screens__row.is-here { border-color: var(--tsl-blue); }
+.tsl-editor .tsl-s-screens__row.is-here { border-color: var(--tsl-faint); background: var(--tsl-soft); } /* the screen shown: not a ring, which is for the keyboard */
 .tsl-s-screens__screen { display: flex; align-items: center; gap: 8px; color: var(--tsl-muted); font-size: 13px; font-weight: 600; }
 .tsl-s-screens__row.is-here .tsl-s-screens__screen { color: var(--tsl-text); }
 .tsl-editor .tsl-s-screens__screen svg { width: 18px; height: 18px; flex: none; }
@@ -2558,3 +2615,30 @@ body.tsl-theme-dark .tsl-editor {
 .tsl-s-screens__layout { min-width: 0; font-weight: 700; }
 .tsl-editor .tsl-s-screens__row > svg:last-child { width: 16px; height: 16px; color: var(--tsl-muted); transform: rotate(-90deg); }
 @container (max-width: 330px) { .tsl-editor .tsl-s-screens__row { grid-template-columns: auto 44px 1fr 16px; gap: 8px; } .tsl-s-screens__screen > span { font-size: 12px; } }
+/* The words under the name of a layout: never one word alone on the last line. */
+.tsl-s-layout-now__family { text-wrap: pretty; }
+/* Under a finger: room to press. */
+@media (pointer: coarse) { .tsl-s-seg button { min-height: 40px; } }
+
+/* A guide on the panel (tsl-panel.js: guide): a ring around one thing, the rest a little darker but still in use. */
+.tsl-s-guide__ring { position: fixed; z-index: 100001; border-radius: 12px; box-shadow: 0 0 0 3px var(--tsl-blue), 0 0 0 200vmax rgba(10, 12, 16, 0.34); pointer-events: none; }
+.tsl-s-guide__ring[hidden] { display: none; }
+.tsl-s-guide { position: fixed; z-index: 100002; top: 0; left: 0; display: grid; gap: 6px; width: min(320px, calc(100vw - 32px)); padding: 12px 16px 16px; border: 1px solid var(--tsl-line); border-radius: 16px; background: var(--tsl-card); color: var(--tsl-ink); box-shadow: 0 18px 50px rgba(10, 12, 16, 0.28); }
+.tsl-s-guide__ring.is-moving { transition: left 0.38s cubic-bezier(0.3, 0.7, 0.2, 1), top 0.38s cubic-bezier(0.3, 0.7, 0.2, 1), width 0.38s cubic-bezier(0.3, 0.7, 0.2, 1), height 0.38s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.tsl-s-guide.is-moving { transition: transform 0.38s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.tsl-s-guide__head { display: flex; align-items: center; gap: 8px; min-height: 32px; color: var(--tsl-muted); font-size: 13px; }
+.tsl-s-guide__count { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.tsl-s-guide__title { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.tsl-editor .tsl-s-guide p { margin: 0; color: var(--tsl-ink); font-size: 14px; line-height: 1.5; }
+.tsl-s-guide__foot { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.tsl-s-guide__dots { display: flex; gap: 6px; margin-inline-end: auto; }
+.tsl-s-guide__dots > span { width: 7px; height: 7px; border-radius: 50%; background: var(--tsl-line); transition: background 0.2s; }
+.tsl-s-guide__dots > .is-on { background: var(--tsl-blue); }
+.tsl-s-guide [hidden] { display: none; }
+/* Under the layout in use: how it is filled, and the button that shows it. */
+.tsl-s-how { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; }
+.tsl-s-how[hidden] { display: none; }
+.tsl-editor .tsl-s-how p { flex: 1; min-width: 0; margin: 0; }
+.tsl-s-how .tsl-s-btn { flex: none; }
+@media (prefers-reduced-motion: reduce) { .tsl-s-guide__ring.is-moving, .tsl-s-guide.is-moving, .tsl-s-guide__dots > span { transition: none; } }
+.tsl-editor .tsl-s-guide__off { justify-self: start; margin-top: 6px; font-size: 13px; }

@@ -102,16 +102,12 @@ final class Elementor_Widget extends Widget_Base {
 		);
 		$this->end_controls_section();
 
-		// As Elementor has it: what the gallery shows in Content, how it looks in Style. The same group
-		// can be in both, with the same name.
+		// The groups of the gallery's own panel, whole and in their order: colours, buttons, photo colour and
+		// effects in Style, the others in Content. An option is never away from the ones it is used with.
+		$style  = array_column( array_filter( $plugin->options(), static fn( $c ) => in_array( $c['key'], array( 'bg', 'btn_ink', 'photo_filter', 'hover' ), true ) ), 'panel' );
 		$panels = array( Controls_Manager::TAB_CONTENT => array(), Controls_Manager::TAB_STYLE => array() );
 		foreach ( $plugin->options() as $c ) {
-			$name = $c['panel'];
-			$tab  = self::looks( (string) $c['key'] ) ? Controls_Manager::TAB_STYLE : Controls_Manager::TAB_CONTENT;
-			if ( Controls_Manager::TAB_STYLE === $tab && __( 'Layout options', 'taselo-gallery' ) === $name ) {
-				$name = __( 'Sizes and spacing', 'taselo-gallery' );
-			}
-			$panels[ $tab ][ $name ][] = $c;
+			$panels[ in_array( $c['panel'], $style, true ) ? Controls_Manager::TAB_STYLE : Controls_Manager::TAB_CONTENT ][ $c['panel'] ][] = $c;
 		}
 		$n = 0;
 		foreach ( $panels as $tab => $groups ) {
@@ -126,24 +122,23 @@ final class Elementor_Widget extends Widget_Base {
 						'conditions' => array( 'terms' => array_values( array_filter( array( array( 'name' => 'collection', 'operator' => '!=', 'value' => '' ), $any ) ) ) ),
 					)
 				);
+				$first = true;
 				foreach ( $options as $c ) {
 					$conditions = $editing ? $rules->conditions( $c['show_if'] ) : null;
-					$this->add_control( Elementor::PREFIX . $c['key'], self::control( $c, $from ) + ( $conditions ? array( 'conditions' => $conditions ) : array() ) );
+					$conditions = $conditions ? array( 'conditions' => $conditions ) : array();
+					if ( 'panel' === $c['builder'] && ! $manage ) {
+						continue; // only made in the gallery's own panel, which this person cannot open
+					}
+					if ( '' !== $c['part'] ) {
+						// The name of the group this option opens, as in the gallery's own panel.
+						$this->add_control( Elementor::PREFIX . 'part_' . $c['key'], array( 'type' => Controls_Manager::HEADING, 'label' => $c['part'], 'separator' => $first ? 'none' : 'before' ) + $conditions );
+					}
+					$first = false;
+					$this->add_control( Elementor::PREFIX . $c['key'], self::control( $c, $from ) + $conditions );
 				}
 				$this->end_controls_section();
 			}
 		}
-	}
-
-	/** Whether an option is about how the gallery looks (sizes, spaces, fonts, colours, effects), not what it shows. */
-	private static function looks( string $key ): bool {
-		if ( str_starts_with( $key, 'lightbox_' ) ) {
-			$looks = in_array( $key, array( 'lightbox_ambient', 'lightbox_open', 'lightbox_change' ), true ); // The lightbox: what it does is content.
-		} else {
-			$looks = (bool) preg_match( '/^(columns|row_height|ratio|fit|gap|strips|blind_(height|screen)|bg|ink|radius|border|shadow|inset|btn_|heading_(tag|font|size|align)|caption_(size|align)|photo_filter|filter_(hover|lightbox)|hover|enter|.*_(height|size|gap|place|radius|width))/', $key );
-		}
-		/** An add-on says which of its options are about the look. */
-		return (bool) apply_filters( 'taselo_gallery_option_looks', $looks, $key );
 	}
 
 	/** @param array<string, mixed> $c One of our options, as an Elementor control. */
@@ -151,6 +146,46 @@ final class Elementor_Widget extends Widget_Base {
 		$out = array( 'label' => $c['label'] );
 		if ( '' !== $c['help'] ) {
 			$out['description'] = $c['help'];
+		}
+		switch ( $c['builder'] ) {
+			case 'panel':
+				// Made with the photos in front of one: a button that opens the gallery's own panel.
+				return array(
+					'label'       => $c['label'],
+					'type'        => Controls_Manager::BUTTON,
+					'text'        => __( 'Edit the gallery', 'taselo-gallery' ),
+					'button_type' => 'default',
+					'event'       => 'taselo:gallery:panel',
+				);
+			case 'ticks':
+				return $out + array(
+					'type'        => Controls_Manager::SELECT2,
+					'multiple'    => true,
+					'label_block' => true,
+					'options'     => (array) $c['choices'],
+					'placeholder' => $from,
+					'default'     => array(),
+				);
+			case 'lines':
+				return $out + array(
+					'type'        => Controls_Manager::TEXTAREA,
+					'rows'        => 4,
+					'ai'          => array( 'active' => false ),
+					'placeholder' => $c['placeholder'],
+					'default'     => '',
+				);
+		}
+		if ( 'layout' === $c['key'] ) {
+			// The layouts in their families, as in the gallery's own panel.
+			$groups = array( '' => $from );
+			foreach ( Plugin::families( true ) as $i => [ $name, $keys ] ) {
+				$groups[ 'family' . $i ] = array( 'label' => $name, 'options' => array_intersect_key( (array) $c['choices'], array_flip( $keys ) ) );
+			}
+			return $out + array(
+				'type'    => Controls_Manager::SELECT,
+				'groups'  => $groups,
+				'default' => '',
+			);
 		}
 		switch ( $c['type'] ) {
 			case 'range':

@@ -1,14 +1,14 @@
-=== Taselo Gallery – Photo Gallery, Masonry, Albums & Lightbox ===
+=== Taselo Gallery – Photo Gallery, Masonry, Albums & PDF Flipbook ===
 Contributors: taselo
-Tags: photo gallery, image gallery, masonry gallery, justified gallery, bento grid
+Tags: photo gallery, masonry gallery, justified gallery, bento grid, pdf flipbook
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.4
+Stable tag: 1.2.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Photo gallery with no gaps: masonry, justified, bento, grid and carousel layouts, albums, video gallery and a fast lightbox. Free, no limits.
+Photo gallery with no gaps: masonry, justified, bento and grid layouts, albums, video, a fast lightbox and PDF flipbooks. Free, no limits.
 
 == Description ==
 
@@ -22,10 +22,11 @@ https://www.youtube.com/watch?v=FSyBG_R4BRg
 
 * **No gaps** – whatever the number of photos, every row and column is filled to the edge. The layout is plain CSS, so nothing moves while the page loads.
 * **A panel you understand at once** – the real gallery on one side, clear choices on the other. Everything saves in a draft and can be undone; your site changes when you choose Publish. See it as on a computer, tablet or phone, and drag the photos right in the preview.
-* **Nine layouts** – grid, bento grid, masonry, justified rows (a tiled mosaic of whole photos), showcase, wide first, curtains, carousel, which can move by itself or be a slideshow of one photo at a time, and book, with pages that turn.
+* **Nine layouts** – grid, bento grid, masonry, justified rows (a tiled mosaic of whole photos), showcase, collage, with photos one over the edge of the other, down the page or sideways, curtains, carousel, which can move by itself or be a slideshow of one photo at a time, and book, with pages that turn.
 * **Focus point** – mark the face or the dish in a photo once (the panel calls it the important point), and that part stays visible whenever the photo is cropped.
 * **A size for each photo** – drag a corner or a side of a photo in the preview, up to 3 columns wide and 3 rows high in Grid and Bento (2 wide in Masonry): the others slide to fill the space, with no gaps on any screen.
-* **Lightbox** – zoom by button, double click or pinch, thumbnails, slideshow, swipe and keyboard. Photos grow from the page into the lightbox and go back to their place. Every photo has its own link and a share button, a download button if you want one, and the Back button closes the lightbox.
+* **Lightbox** – zoom by button, double click or pinch, full screen, thumbnails, slideshow, swipe and keyboard. Photos grow from the page into the lightbox and go back to their place. Every photo has its own link and a share button, a download button if you want one, and the Back button closes the lightbox.
+* **Download the whole gallery** – if you want it, a button under the photos gives visitors all of them in one ZIP file, made by your own site.
 * **Fast and lightweight by design** – responsive image sizes, lazy loading and a few kilobytes of code, loaded only where a gallery appears. Nothing jumps while the page loads, which keeps Core Web Vitals green.
 
 https://www.youtube.com/watch?v=NjS1s2uT-0Y
@@ -34,7 +35,7 @@ https://www.youtube.com/watch?v=NjS1s2uT-0Y
 
 **WordPress galleries** – if your pages have galleries of WordPress itself (the Gallery block or the [gallery] shortcode), **Import from WordPress** turns the ones you choose into Taselo galleries, with the same photos, captions, links and columns, in the same place.
 
-Looking for a free, lightweight alternative to NextGEN Gallery, Envira Gallery, Modula, FooGallery or Photo Gallery by 10Web? When one of them has galleries on your site, an **Import** button brings them across, with the other plugin on or off. Nothing is changed in it, and once it is off its shortcodes and blocks show the imported galleries. See [what comes across from each plugin](https://taselo.com/gallery/switch). The importer is part of the free plugin.
+Looking for a free, lightweight alternative to NextGEN Gallery, Envira Gallery, Modula, FooGallery, SimpLy Gallery, Visual Portfolio, Robo Gallery or Photo Gallery by 10Web? When one of them has galleries on your site, an **Import** button brings them across, with the other plugin on or off. Nothing is changed in it, and once it is off its shortcodes and blocks show the imported galleries. See [what comes across from each plugin](https://taselo.com/gallery/switch). The importer is part of the free plugin.
 
 = Design =
 
@@ -54,7 +55,7 @@ Looking for a free, lightweight alternative to NextGEN Gallery, Envira Gallery, 
 
 = Photos and videos =
 
-* **A PDF as a book** – a catalogue, a brochure or a menu becomes a flipbook with pages that turn, up to 200 pages, several PDFs one after the other. Visitors see all the pages, fill the screen, enlarge a page, share the page they read, and download the PDF if you allow it. The pages are made in your browser: nothing goes to another site, and visitors load no PDF reader.
+* **PDF flipbook** – a PDF as a book: a catalogue, a brochure or a menu with pages that turn, up to 200 pages, several PDFs one after the other. Visitors see all the pages, fill the screen, enlarge a page, share the page they read, and download the PDF if you allow it. The pages are made in your browser: nothing goes to another site, and visitors load no PDF reader.
 * **Videos and audio** – your own video and audio files, and YouTube, Vimeo, Dailymotion and TikTok videos, mixed with your photos in any order and played in the lightbox. A video without a cover shows its first picture.
 * **Photos from anywhere** – upload a whole folder, or a .zip, .tar or .tgz file (as Google Takeout makes them), and its folders can become categories. Or add files to a gallery from the media library of WordPress.
 * **Many photos at once** – select, move, remove or put in a category. On a tablet or phone, hold a photo and drag it.
@@ -96,9 +97,9 @@ https://www.youtube.com/watch?v=cor54Xb5kb4
 
 A paid plugin will sit beside the free one, in three yearly plans. It only adds: everything in Taselo Gallery stays free, with no limits, and your galleries stay as they are.
 
-* **Starter** – 12 more layouts at launch (a slider, a timeline, stories, shop scenes and more), then a new one every 3 weeks, more photo colours and hover effects, a player for video and audio in any shape, music that moves the page and a transcript to read, combined filters and infinite scroll, and for your PDF books links that work, a search in their words and a new PDF in the place of the old one.
-* **Plus** – everything in Starter, and galleries filled by your WooCommerce products or your posts, points on a photo that open a card or a product, photos that appear and go away on the days you choose, a search box for your visitors, a button of your own in the lightbox, 360° photos, before-and-after, a shelf of covers for a gallery with several PDFs, and the earlier versions of a gallery to go back to.
-* **Business** – everything in Plus, and an exhibition with rooms and framed works, 3D models your visitors turn and see in their own room, galleries for the TVs in your shop, and galleries on sites that are not WordPress.
+* **Starter** – more layouts (a slider, stories, a moving ribbon, prints on a table, photos in shapes, an endless space), with new ones added over time, more photo colours and hover effects, a player for video and audio in any shape, music that moves the page and a transcript to read, combined filters and infinite scroll, and for your PDF books links that work, a search in their words and a new PDF in the place of the old one.
+* **Plus** – everything in Starter, and a presentation, a timeline and a calendar, galleries filled by your WooCommerce products or your posts, points on a photo that open a card or a product, photos that appear and go away on the days you choose, a search box for your visitors, a button of your own in the lightbox, 360° photos, before-and-after, a shelf of covers for a gallery with several PDFs, and the earlier versions of a gallery to go back to.
+* **Business** – everything in Plus, and two layouts for shops (a whole look to buy, and products on a rail, shelves or a jewellery counter), an exhibition with rooms and framed works, 3D models your visitors turn and see in their own room, and galleries on sites that are not WordPress.
 
 [See what each plan adds, and hear first by email](https://taselo.com/gallery/pro).
 
@@ -112,7 +113,7 @@ A paid plugin will sit beside the free one, in three yearly plans. It only adds:
 
 = More from Taselo =
 
-Taselo makes small plugins for small businesses. Each one does one job well, with the same simple panel, and they work well together. Your site's colours, chosen once in Settings, go to your galleries and your tables alike.
+Taselo makes small plugins for small businesses. Each one does one job well, with the same simple panel, and they work well together. Your site's colours, chosen once in Taselo → Hub, go to your galleries and your tables alike.
 
 * [Taselo Tables](https://wordpress.org/plugins/taselo-tables/) – price lists, opening hours and size charts that read well on a phone.
 
@@ -137,7 +138,7 @@ Two imports fetch files, only when you start them: **Import galleries from a fil
 
 == Frequently Asked Questions ==
 
-= I use NextGEN, Envira, Modula, FooGallery or Photo Gallery by 10Web. Can I move my galleries? =
+= I use NextGEN, Envira, Modula, FooGallery, SimpLy Gallery, Visual Portfolio, Robo Gallery or Photo Gallery by 10Web. Can I move my galleries? =
 
 Yes, for free. When one of them has galleries on your site, an **Import** button appears on the page of your galleries, with the other plugin on or off. Nothing is changed in the other plugin, and once it is off its shortcodes and blocks show the imported galleries. Photos already in your media library are not copied twice, a stopped import goes on from where it was, and at the end you read what did not come. See [what comes across from each plugin](https://taselo.com/gallery/switch).
 
@@ -197,6 +198,10 @@ No. Images are served at the right size for each screen and load only when they 
 
 For each screen the gallery takes the size of the photo that fills its tile, from the sizes WordPress keeps. A photo looks soft only when its original is smaller than its tile: upload a larger file, at least 2000 pixels on the long side for wide galleries. When a photo is too big for your server, the panel makes a lighter copy of 2560 pixels; in **Settings** you can choose a sharper copy of 3840 pixels instead.
 
+= Can I show a PDF as a flipbook? =
+
+Yes, for free. Add the PDF to a gallery and choose the Book layout: its pages turn on your page, up to 200, and visitors can enlarge a page, fill the screen or share the page they read. The pages are made in your browser and kept on your site, so visitors load no PDF reader.
+
 = Can I add videos? =
 
 Yes: your own video and audio files, and YouTube, Vimeo, Dailymotion and TikTok videos, in any order with your photos. They open in the lightbox.
@@ -230,7 +235,7 @@ Administrators and editors.
 1. A photo gallery with no gaps: the showcase layout, with category filters for visitors.
 2. The panel: the real gallery on one side, the layouts and their options on the other.
 3. The lightbox, with zoom, slideshow, thumbnails, a link for each photo and a download button.
-4. Nine gallery layouts: grid, bento, masonry, justified, showcase, wide first, curtains, carousel and book.
+4. Nine gallery layouts: grid, bento, masonry, justified, showcase, collage, curtains, carousel and book.
 5. A photo album on a page: a cover for each gallery, with its name, a line of your own and how many photos it has.
 6. Categories as bands in the panel: drag photos from one to another, and tick the categories of each photo.
 7. A responsive gallery on a phone: the gallery, one category, and the lightbox with swipes.
@@ -238,9 +243,36 @@ Administrators and editors.
 9. A video gallery: your own videos among your photos, with a badge on the page, played in the lightbox.
 10. The focus point, the alt text and the caption of a photo, all in one place.
 11. In the block editor, where you see the same gallery as on your site.
-12. A PDF as a book: the pages of a catalogue turn on your page, with a link to each page.
+12. A PDF flipbook: the pages of a catalogue turn on your page, with a link to each page.
 
 == Changelog ==
+
+= 1.2.6 =
+* A guide for each layout: the first time you choose one, a few steps show on the panel where each thing goes. Under the layout, a line says how it is filled, and Show me how starts the guide again. In Use it you can stop them from starting by themselves.
+* New layout, Collage: photos of different sizes, in their own shape, one over the edge of the other as laid by hand, down the page or sideways. You choose how much they overlap, the shadow, and a light drift while scrolling.
+* Download the whole gallery: a button under the photos, off until you turn it on, gives visitors all of them in one ZIP file. A watermark, a password and hidden photos are respected.
+* Dots under the photos, in Carousel and in Collage sideways: they show where you are and take you to a photo. With more than ten photos, a number.
+* Two more shapes for the photos, 2:3 and 9:16, for portraits and photos taken upright with a phone.
+* Showcase and Wide first are now one layout, Showcase: in its options, the first photo has two beside it or takes the full width. Galleries and pages made with Wide first stay as they are.
+* Many small photos: rows from 60 px on a computer and 40 px on tablets and phones, and up to 10, 8 and 6 columns. Thank you, Dejan.
+* Full screen button in the lightbox, where the browser allows it. You can turn it off.
+* Import from SimpLy Gallery: saved galleries and those made straight in your pages, with their order, links, tags, albums and videos from YouTube, Vimeo and TikTok. The photos stay in your media library.
+* Import from Visual Portfolio and Robo Gallery: photos with their order, links, categories, layout, columns and videos. Robo galleries with others inside become categories or an album.
+* Captions show on narrow photos too, from 56 px, in smaller words.
+* Captions on hover: on phones and tablets, where nothing hovers, they are in the lightbox and no longer cover the photo.
+* The first time: add photos, choose a look, publish, and Create the page makes a draft page with the gallery, ready to check.
+* The colours of your site are chosen once, in Taselo → Hub, for every Taselo plugin. Settings are in clear groups, and closing the window asks before losing a change.
+* Fixed: with the theme OceanWP, photos opened in the lightbox of the theme instead of ours, and the More button and the page numbers were underlined.
+* Fixed: a gallery with as many columns as photos, five or more, could become very narrow.
+* Fixed: from right to left, the arrows of the carousel point the right way, and in Safari a filter brings the carousel back to its start.
+* Fixed: in the panel, the preview of layouts whose items overlap keeps them in their place.
+* Fixed: the address of a gallery that is in the trash opened another gallery. Now it opens the trash, where you can bring it back.
+
+= 1.2.5 =
+* Fixed: in Quick styles only the style in use is marked. With Simple, Your colours could be marked too, and its button colours stayed behind.
+* Panel: an uploaded video without a cover shows its first frame among the photos.
+* Panel: clearer on a phone, and options that do nothing in a layout are no longer shown.
+* The gallery block has its own group, Taselo Gallery, in the list of blocks.
 
 = 1.2.4 =
 * Changed: The review box moved from the options of a gallery to the top of the list of galleries, 3 days after a gallery is first on your site. It asks one thing at a time: a review, then our news by email, then one other free Taselo plugin that may help. Later puts it away for 30 days, the cross for good. Nothing is sent from your site.
@@ -329,6 +361,12 @@ Administrators and editors.
 * First public release.
 
 == Upgrade Notice ==
+
+= 1.2.6 =
+New layout, Collage, a button to download the whole gallery, and imports from SimpLy Gallery, Visual Portfolio and Robo Gallery. Wide first is now a choice of Showcase: galleries made with it stay as they are.
+
+= 1.2.5 =
+The quick style in use is marked by itself, videos show their first frame in the panel, and small fixes.
 
 = 1.2.4 =
 The review box moves to the list of galleries, asks one thing at a time and closes for good.

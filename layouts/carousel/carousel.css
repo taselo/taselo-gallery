@@ -78,3 +78,13 @@
 	position: absolute;
 	inset: 0;
 }
+
+/* From right to left the next photos are on the left: the arrows point there. */
+.tsl-gal--carousel .tsl-gal__nav .tsl-gal__arrow:dir(rtl) svg {
+	transform: scaleX(-1);
+}
+
+/* Tall photos, few in a row: never taller than the screen, so that one is seen whole. */
+.tsl-gal--carousel.tsl-gal--upright .tsl-gal__list {
+	grid-auto-columns: min(calc((100% - (var(--c) - 1) * var(--tsl-gap)) / var(--c)), calc((var(--tsl-screen, 100svh) - 120px) * var(--tsl-ratio)));
+}

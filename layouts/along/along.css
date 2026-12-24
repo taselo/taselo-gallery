@@ -1,0 +1,95 @@
+/* Collage that goes sideways, of Taselo Gallery: its own style, over that of the Carousel, whose strip it is. */
+
+.tsl-gal--along .tsl-gal__view { --high: min(clamp(300px, 46cqi, 520px), 78svh); --over: clamp(-46px, -4cqi, -18px); }
+.tsl-gal--along.tsl-gal--tall-s .tsl-gal__list { --high: min(clamp(230px, 32cqi, 360px), 78svh); }
+.tsl-gal--along.tsl-gal--tall-l .tsl-gal__list { --high: min(clamp(380px, 62cqi, 720px), 86svh); }
+.tsl-gal--along.tsl-gal--over-lot .tsl-gal__list { --over: clamp(-110px, -9cqi, -38px); }
+.tsl-gal--along.tsl-gal--over-none .tsl-gal__list { --over: clamp(12px, 2cqi, 28px); }
+
+/* A strip that scrolls cuts what goes out of it: room for the shadows, taken back outside. */
+.tsl-gal.tsl-gal--along.tsl-gal--carousel .tsl-gal__list {
+	--tsl-list-pad: 12px 0 44px;
+	display: flex;
+	flex-wrap: nowrap;
+	gap: 0;
+	align-items: flex-start;
+	margin: -12px 0 -44px !important;
+	scroll-snap-type: none;
+}
+.tsl-gal.tsl-gal--along .tsl-gal__item {
+	--k: 0.8;
+	--y: 0;
+	position: relative;
+	flex: none;
+	/* Its height among the others, less for a wide photo: it is never cut, and never fills the strip alone. */
+	--h: min(var(--high) * var(--k), min(86cqi, 1.2 * var(--high)) / var(--r, 1));
+	width: calc(var(--h) * var(--r, 1));
+	height: var(--h);
+	margin-top: calc(var(--high) * var(--y)) !important;
+}
+/* Larger and smaller, higher and lower: seven places, so that nothing repeats at a glance. */
+.tsl-gal--along .tsl-gal__item:nth-child(7n + 2) { --k: 0.54; --y: 0.4; z-index: 1; }
+.tsl-gal--along .tsl-gal__item:nth-child(7n + 3) { --k: 0.68; --y: 0.03; }
+.tsl-gal--along .tsl-gal__item:nth-child(7n + 4) { --k: 0.86; --y: 0.14; z-index: 1; }
+.tsl-gal--along .tsl-gal__item:nth-child(7n + 5) { --k: 0.5; --y: 0; }
+.tsl-gal--along .tsl-gal__item:nth-child(7n + 6) { --k: 0.72; --y: 0.26; z-index: 1; }
+.tsl-gal--along .tsl-gal__item:nth-child(7n) { --k: 0.6; --y: 0.08; }
+.tsl-gal--along .tsl-gal__item:nth-child(7n + 1) { --y: 0.06; }
+/* The first one seen, also after a filter, begins at the edge; each of the others over the one before it. */
+.tsl-gal.tsl-gal--along .tsl-gal__item:not([hidden]) ~ .tsl-gal__item { margin-inline-start: var(--over) !important; }
+
+.tsl-gal.tsl-gal--along .tsl-gal__fig,
+.tsl-gal.tsl-gal--along .tsl-gal__link {
+	height: 100%;
+	aspect-ratio: auto;
+}
+.tsl-gal--along.tsl-gal--laid .tsl-gal__fig {
+	box-shadow: 0 1px 3px rgba(11, 15, 25, 0.16), 0 14px 26px -12px rgba(11, 15, 25, 0.45);
+}
+/* The photo looked at comes over the others. */
+.tsl-gal.tsl-gal--along .tsl-gal__item:focus-within { z-index: 3; }
+@media (hover: hover) {
+	.tsl-gal.tsl-gal--along .tsl-gal__item:hover { z-index: 2; }
+}
+
+/* What covers the edge of a photo does not cover its caption. */
+.tsl-gal.tsl-gal--along:not(.tsl-gal--cap-below) .tsl-gal__cap { padding-inline: max(16px, min(8px - var(--over), 20%)); }
+
+/* A text has the width it is read well at, and all the height its words need. */
+.tsl-gal.tsl-gal--along .tsl-gal__item--text {
+	width: min(340px, 78cqi);
+	height: auto;
+	min-height: calc(var(--high) * 0.5);
+}
+.tsl-gal.tsl-gal--along .tsl-gal__item--text .tsl-gal__fig { min-height: inherit; }
+/* Nothing over its words and nothing under them: a text stands beside the photos. */
+.tsl-gal.tsl-gal--along .tsl-gal__item:not([hidden]) ~ .tsl-gal__item--text,
+.tsl-gal.tsl-gal--along .tsl-gal__item--text:not([hidden]) + .tsl-gal__item { margin-inline-start: clamp(16px, 3cqi, 32px) !important; }
+
+/* Each photo, after the first one, goes a little faster or slower than the strip. The browser moves it by itself, without a script. */
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view(inline)) {
+		.tsl-gal--along.tsl-gal--drift .tsl-gal__item:not([hidden]) ~ .tsl-gal__item:not(:last-child, .tsl-gal__item--text) {
+			--drift: 8px;
+			animation: tsl-along-drift linear both;
+			animation-timeline: view(inline);
+		}
+		.tsl-gal--along.tsl-gal--drift .tsl-gal__item:not([hidden]) ~ .tsl-gal__item:nth-child(3n + 2):not(:last-child) { --drift: 16px; }
+		.tsl-gal--along.tsl-gal--drift .tsl-gal__item:not([hidden]) ~ .tsl-gal__item:nth-child(3n):not(:last-child) { --drift: -8px; }
+		/* One beside the other: a small drift, so they never touch. */
+		.tsl-gal--along.tsl-gal--drift.tsl-gal--over-none .tsl-gal__item:not([hidden]) ~ .tsl-gal__item:not(:last-child) { --drift: 0px; }
+		.tsl-gal--along.tsl-gal--drift.tsl-gal--over-none .tsl-gal__item:not([hidden]) ~ .tsl-gal__item:nth-child(even):not(:last-child) { --drift: 4px; }
+	}
+}
+@keyframes tsl-along-drift {
+	from { translate: var(--drift) 0; }
+	to { translate: calc(-1 * var(--drift)) 0; }
+}
+
+/* Captions below the photos: nothing may cover the words, so the photos stand side by side. */
+.tsl-gal--along.tsl-gal--cap-below .tsl-gal__list { --over: clamp(12px, 2cqi, 28px); }
+.tsl-gal.tsl-gal--along.tsl-gal--cap-below .tsl-gal__item:not(.tsl-gal__item--text) { height: auto; }
+.tsl-gal.tsl-gal--along.tsl-gal--cap-below .tsl-gal__item:not(.tsl-gal__item--text) .tsl-gal__fig { display: block; height: auto; }
+.tsl-gal.tsl-gal--along.tsl-gal--cap-below .tsl-gal__item:not(.tsl-gal__item--text) .tsl-gal__link { height: var(--h); }
+.tsl-gal--along.tsl-gal--laid.tsl-gal--cap-below .tsl-gal__item:not(.tsl-gal__item--text) .tsl-gal__fig { box-shadow: none; }
+.tsl-gal--along.tsl-gal--laid.tsl-gal--cap-below .tsl-gal__link { box-shadow: 0 1px 3px rgba(11, 15, 25, 0.16), 0 14px 26px -12px rgba(11, 15, 25, 0.45); }

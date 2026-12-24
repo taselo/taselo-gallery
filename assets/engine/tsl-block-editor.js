@@ -65,6 +65,36 @@
 		const help = control.help; // What is used when nothing is chosen shows in the control itself.
 		const common = { key: control.key, label: control.label, help, __nextHasNoMarginBottom: true, __next40pxDefaultSize: true };
 
+		if ( control.draw ) { // drawn by the product
+			return control.draw( { value: isSet ? value : inherit, isSet, set, common } );
+		}
+		if ( control.builder === 'panel' ) { // made with the photos in front of one: only in the plugin's own panel
+			return el( C.BaseControl, { key: control.key, id: 'tsl-' + control.key, __nextHasNoMarginBottom: true },
+				el( C.BaseControl.VisualLabel, null, control.label ),
+				el( C.Button, { variant: 'secondary', size: 'compact', href: control.manage, target: '_blank', rel: 'noopener', style: { display: 'flex', width: 'fit-content' }, 'aria-label': control.label + ': ' + __( 'Edit the gallery' ) + ' ' + __( '(opens in a new tab)' ) }, __( 'Edit the gallery' ) )
+			);
+		}
+		if ( control.builder === 'ticks' ) {
+			const on = String( current || '' ).split( ',' ).filter( Boolean );
+			return el( C.BaseControl, { key: control.key, id: 'tsl-' + control.key, help, __nextHasNoMarginBottom: true },
+				el( 'fieldset', null,
+					el( C.BaseControl.VisualLabel, { as: 'legend' }, control.label ),
+					el( 'div', { style: { display: 'grid', gap: '8px' } }, control.choices.map( ( o ) => el( C.CheckboxControl, {
+						key: o.value,
+						label: o.label,
+						checked: on.includes( o.value ),
+						disabled: on.length === 1 && on[ 0 ] === o.value, // the last one stays
+						onChange: ( v ) => set( control.choices.map( ( x ) => x.value ).filter( ( x ) => ( x === o.value ? v : on.includes( x ) ) ).join( ',' ) ),
+						__nextHasNoMarginBottom: true,
+					} ) ) )
+				)
+			);
+		}
+		if ( control.builder === 'lines' ) {
+			const lines = ( v ) => String( v || '' ).split( '|' ).join( '\n' );
+			return el( C.TextareaControl, { key: control.key, label: control.label, help, rows: 4, value: isSet ? lines( value ) : '', placeholder: lines( inherit ) || control.placeholder, onChange: ( v ) => set( v === '' ? undefined : v.replace( /\|/g, ' ' ).replace( /\r?\n/g, '|' ) ), __nextHasNoMarginBottom: true } );
+		}
+
 		switch ( control.type ) {
 			case 'range':
 				return el( C.RangeControl, Object.assign( {}, common, {
@@ -78,10 +108,8 @@
 					onChange: ( v ) => set( v === undefined || v === null ? undefined : v ),
 				} ) );
 			case 'toggle':
-				return el( C.ToggleControl, Object.assign( {}, common, {
-					checked: !! current,
-					onChange: ( v ) => set( v ),
-				} ) );
+				// Not the 40px of the others: a switch has one size, and WordPress warns about it.
+				return el( C.ToggleControl, { key: common.key, label: common.label, help, __nextHasNoMarginBottom: true, checked: !! current, onChange: ( v ) => set( v ) } );
 			case 'color':
 				return el(
 					C.BaseControl,
@@ -133,11 +161,15 @@
 				}
 			// falls through
 			default:
+			{
+				const first = { value: '', label: sprintf( __( 'As in the gallery: %s' ), labelOf( control, inherit ) ) };
+				const option = ( o ) => el( 'option', { key: o.value, value: o.value, disabled: !! o.disabled }, o.label );
 				return el( C.SelectControl, Object.assign( {}, common, {
 					value: isSet ? String( value ) : '',
-					options: [ { value: '', label: sprintf( __( 'As in the gallery: %s' ), labelOf( control, inherit ) ) } ].concat( control.choices ),
+					options: control.groups ? undefined : [ first ].concat( control.choices ),
 					onChange: ( v ) => set( v === '' ? undefined : v ),
-				} ) );
+				} ), control.groups ? [ option( first ) ].concat( control.groups.map( ( [ name, keys ] ) => el( 'optgroup', { key: 'g-' + name, label: name }, control.choices.filter( ( o ) => keys.includes( o.value ) ).map( option ) ) ) ) : undefined );
+			}
 		}
 	}
 
@@ -145,7 +177,12 @@
 		const words = data.i18n || {};
 		return function Edit( props ) {
 			STRINGS = words; // this block's words while it draws its sidebar
-			const attributes = props.attributes;
+			let attributes = props.attributes;
+			// A value of before, read as the choices it is now.
+			( data.options || [] ).forEach( ( c ) => {
+				const now = c.becomes && c.becomes[ attributes[ c.key ] ];
+				attributes = now ? Object.assign( {}, now, attributes, { [ c.key ]: now[ c.key ] } ) : attributes;
+			} );
 			const setAttributes = props.setAttributes;
 			const palette = BE.useSettings ? BE.useSettings( 'color.palette' )[ 0 ] : BE.useSetting ? BE.useSetting( 'color.palette' ) : [];
 			window.TaseloBlockEditor.palette = palette || [];
@@ -236,7 +273,11 @@
 				if ( i > 0 && ! showAll ) {
 					return;
 				}
-				const shown = panel.options.filter( visible ).map( ( c ) => ( Object.keys( c.off_if || {} ).length ? Object.assign( {}, c, { choices: c.choices.map( ( o ) => ( c.off_if[ o.value ] && shows( c.off_if[ o.value ] ) ? Object.assign( {}, o, { disabled: true } ) : o ) ) } ) : c ) ).map( ( c ) => ( own ? own( c, { valueOf, facts, data } ) : c ) );
+				const shown = panel.options.filter( visible ).map( ( c ) => ( Object.keys( c.off_if || {} ).length ? Object.assign( {}, c, { choices: c.choices.map( ( o ) => ( c.off_if[ o.value ] && shows( c.off_if[ o.value ] ) ? Object.assign( {}, o, { disabled: true } ) : o ) ) } ) : c ) ).map( ( c ) => {
+					// Its words in this layout, and where its own control is.
+					const words = c.label_by && c.label_by[ valueOf( 'layout' ) ];
+					return words || c.builder === 'panel' ? Object.assign( {}, c, { label: words || c.label, manage: data.manage + '&collection=' + encodeURIComponent( collection ) } ) : c;
+				} ).map( ( c ) => ( own ? own( c, { valueOf, facts, data } ) : c ) );
 				if ( ! shown.length ) {
 					return;
 				}

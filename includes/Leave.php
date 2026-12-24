@@ -75,7 +75,7 @@ final class Leave {
 	/** The photos themselves stay in the media library. */
 	private static function clean_here(): void {
 		global $wpdb;
-		foreach ( array( 'data', 'styles', 'trash', 'home', 'nextgen', 'foogallery', 'modula', 'envira', 'leave', 'everywhere', 'everywhere_lightbox', 'who', 'side', 'words_told', 'watermark', 'watermark_ids' ) as $name ) {
+		foreach ( array( 'data', 'styles', 'trash', 'home', 'nextgen', 'foogallery', 'modula', 'envira', 'tenweb', 'simply', 'visualportfolio', 'robo', 'wordpress', 'leave', 'everywhere', 'everywhere_lightbox', 'who', 'side', 'words_told', 'watermark', 'watermark_ids' ) as $name ) {
 			delete_option( 'taselo_gallery_' . $name );
 		}
 		delete_transient( 'taselo_gallery_uses' );

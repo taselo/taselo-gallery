@@ -2314,3 +2314,7 @@ body.tsl-s-carrying * {
 		grid-auto-rows: 44px;
 	}
 }
+
+/* The layout in use: the family is a word or two, so Change stands in the middle of the card. */
+.tsl-editor .tsl-s-layout-now > .tsl-s-btn { grid-row: 1 / span 2; }
+.tsl-editor .tsl-s-layout-now__family { grid-column: 2; }

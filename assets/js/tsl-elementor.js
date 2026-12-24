@@ -35,6 +35,21 @@
 		return name && ! /^Elementor #/.test( name ) ? name : t( 'New gallery' );
 	}
 
+	/* A widget saved with a value of before (the layout Wide first): its controls show the choices it is now. The page is the same. */
+	window.elementor.hooks.addAction( 'panel/open_editor/widget/taselo-gallery', ( panel, model ) => {
+		const settings = model.get( 'settings' );
+		const own = ( key ) => settings.get( 'g_' + key );
+		const next = {};
+		Object.entries( D.becomes || {} ).forEach( ( [ key, by ] ) => Object.entries( by[ own( key ) ] || {} ).forEach( ( [ k, v ] ) => {
+			if ( k === key || ! own( k ) ) {
+				next[ 'g_' + k ] = v;
+			}
+		} ) );
+		if ( Object.keys( next ).length ) {
+			settings.set( next );
+		}
+	} );
+
 	function on( name, fn ) {
 		window.elementor.channels.editor.on( 'taselo:gallery:' + name, ( view ) => {
 			const container = view && ( view.container || ( view.options && view.options.container ) );

@@ -30,4 +30,12 @@ return array(
 		array( 49, 40, 19, 14 ),
 		array( 71, 40, 19, 14 ),
 	),
+	// How it is filled, and its guide in the panel. at: where each step is (tsl-editor.js: guidePlace).
+	'fill'  => __( 'Large and small tiles that fit together, with no empty places.', 'taselo-gallery' ),
+	'guide' => array(
+		array( 'at' => 'items', 'title' => __( 'The first photo is large', 'taselo-gallery' ), 'text' => __( 'The sizes take turns by themselves. Put your best photo first: drag it there.', 'taselo-gallery' ) ),
+		array( 'at' => 'control:columns', 'title' => __( 'How many side by side', 'taselo-gallery' ), 'text' => __( 'With more columns, the large ones stand out more.', 'taselo-gallery' ) ),
+		array( 'at' => 'preview', 'title' => __( 'You choose the sizes too', 'taselo-gallery' ), 'text' => __( 'Drag a corner of a photo here to make it larger or smaller: the others make room.', 'taselo-gallery' ) ),
+	),
+	// End of the guide.
 );

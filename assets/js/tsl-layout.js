@@ -13,7 +13,12 @@
 	const LETTERS = [ 2, 1.7, 1.45, 1.25, 1.1, 1, 0.92 ];
 	const PAD = 40;
 	const READ = 620;
+	const FREE = {
+		s: [ [ 1, 0, 0.8 ], [ 0, 0, 0.54 ], [ 1, 0.05, 0.6 ], [ 0, 0.06, 0.8 ] ],
+		m: [ [ 1, 0.05, 0.5 ], [ 0, 0, 0.46 ], [ 1, 0, 0.36 ], [ 0, 0.12, 0.44 ], [ 1, 0.12, 0.42 ] ],
+	};
 	const MAX_ROW = 12;
+	const LOW_ROW = { s: 80, m: 80, l: 120, xl: 138 };
 	const add = ( ...l ) => [ l.reduce( ( n, x ) => n + x[ 0 ], 0 ), l.reduce( ( n, x ) => n + x[ 1 ], 0 ) ];
 	const times = ( l, by ) => [ l[ 0 ] * by, l[ 1 ] * by ];
 	const tile = ( x, y, w, h ) => ( { x, y, w, h } );
@@ -25,7 +30,7 @@
 		return isSet( own ) ? Number( own ) : Number( o.row_height ) * { s: 0.68, m: 0.85, l: 1, xl: 1.15 }[ size ];
 	};
 
-	/* recipe: the layout's own (its layout.php): { place: grid | columns | rows, lead: { three, one }, pattern }. */
+	/* recipe: the layout's own (its layout.php): { place: grid | columns | rows | free, lead: { three, one }, pattern, overlap }. */
 	function build( plan, ratios, o, asked, words ) {
 		plan = Object.assign( { place: 'rows', lead: {}, pattern: [] }, plan );
 		asked = asked || [];
@@ -65,7 +70,8 @@
 		const least = LETTERS[ LETTERS.length - 1 ];
 		const gap = gapOf( o, size );
 		const row = rowOf( o, size ) * low / width;
-		const free = plan.place === 'columns' || ( plan.place === 'grid' && o.ratio === 'original' );
+		columns = plan.place === 'free' ? 2 : columns;
+		const free = plan.place === 'free' || plan.place === 'columns' || ( plan.place === 'grid' && o.ratio === 'original' );
 		const cell = ( low - gap * ( columns - 1 ) ) / columns;
 		const band = {};
 		const tries = {};
@@ -162,6 +168,9 @@
 		if ( ! count ) {
 			return { height: [ 0, 0 ], tiles: [] };
 		}
+		if ( plan.place === 'free' ) {
+			return freely( ratios, size, o[ plan.overlap ] || 'little' );
+		}
 		if ( plan.place === 'columns' || ( plan.place === 'grid' && o.ratio === 'original' ) ) {
 			const wide = ratios.map( ( r, i ) => asked[ i ] === 'wide' || asked[ i ] === 'big' );
 			return ( columns > 1 && count > 1 && wide.includes( true ) && lanes( ratios, wide, columns, width, gap ) ) || masonry( ratios, columns, width, gap );
@@ -200,18 +209,66 @@
 		return { height: y, tiles };
 	}
 
+	/* Photos laid by hand, as Layout::free(). */
+	function freely( ratios, size, overlap ) {
+		const places = FREE[ size === 's' ? 's' : 'm' ];
+		const cover = { none: -0.03, lot: 0.24 }[ overlap ] || 0.12;
+		const space = overlap === 'none' ? 0.025 : 0;
+		const boxes = [];
+		let tall = 0;
+		const high = ( x, w, h ) => boxes.slice( -6 ).reduce( ( y, [ bx, by, bw, bh ] ) => {
+			const both = Math.min( x + w, bx + bw ) - Math.max( x, bx );
+			if ( both <= -space ) {
+				return Math.max( y, by + 0.18 * bh );
+			}
+			return Math.max( y, overlap !== 'none' && both < 0.3 * Math.min( w, bw ) ? by + ( overlap === 'lot' ? 0.42 : 0.55 ) * bh : by + bh - cover * Math.min( h, bh ) );
+		}, 0 );
+		ratios.forEach( ( r, i ) => {
+			const [ side, from, part ] = places[ i % places.length ];
+			const end = Math.floor( i / places.length ) % 2 ? 1 - side : side;
+			const alone = ratios.length === 1;
+			let w = alone ? Math.min( 0.8, 0.62 * Math.sqrt( r ) ) : Math.min( 1 - from, part * Math.max( 0.76, Math.min( 1.24, Math.sqrt( r / 1.2 ) ) ) );
+			let x = alone ? ( 1 - w ) / 2 : end ? 1 - from - w : from;
+			let h = w / r;
+			let y = high( x, w, h );
+			if ( ! alone && high( 1 - x - w, w, h ) < y - 0.12 ) {
+				x = 1 - x - w;
+				y = high( x, w, h );
+			}
+			( overlap === 'none' ? [] : boxes.slice( -6 ) ).forEach( ( [ bx, by, bw, bh ] ) => {
+				const both = Math.min( x + w, bx + bw ) - Math.max( x, bx );
+				if ( Math.abs( both ) < 0.025 && y < by + bh && y + h > by ) {
+					x += bx < x ? 0.025 + both : 0;
+					w -= 0.025 + both;
+					h = w / r;
+				}
+			} );
+			( overlap === 'none' ? [] : boxes.slice( -6 ) ).forEach( ( [ bx, by, bw, bh ] ) => {
+				if ( Math.min( x + w, bx + bw ) > Math.max( x, bx ) && Math.abs( y - by - bh ) < 0.02 ) {
+					y = by + bh + 0.025;
+				}
+			} );
+			boxes.push( [ x, y, w, h ] );
+			tall = Math.max( tall, y + h );
+		} );
+		return { height: [ tall, 0 ], tiles: boxes.map( ( b ) => tile( [ b[ 0 ], 0 ], [ b[ 1 ], 0 ], [ b[ 2 ], 0 ], [ b[ 3 ], 0 ] ) ) };
+	}
+
 	function rows( ratios, width, gap, target, y, tiles ) {
 		const count = ratios.length;
 		const sum = [ 0 ];
 		ratios.forEach( ( r, i ) => ( sum[ i + 1 ] = sum[ i ] + r ) );
+		const small = target / LOW_ROW[ Object.keys( SIZES ).find( ( k ) => SIZES[ k ] === width ) ];
+		const most = small < 1 ? 40 : MAX_ROW;
+		const narrow = small < 1 ? Math.max( 0, 80 * ( 1.4 * small - 0.4 ) ) : 80;
 		const cost = [ 0 ];
 		const from = [ 0 ];
 		for ( let j = 1; j <= count; j++ ) {
 			cost[ j ] = Infinity;
-			for ( let i = Math.max( 0, j - MAX_ROW ); i < j; i++ ) {
+			for ( let i = Math.max( 0, j - most ); i < j; i++ ) {
 				const h = Math.max( 1, ( width - gap * ( j - i - 1 ) ) / ( sum[ j ] - sum[ i ] ) );
 				// A photo narrower than a finger is not a photo any more (80 here is about 60 on a phone, inside a frame): such a row is the last choice.
-				const c = cost[ i ] + Math.log( h / target ) ** 2 + ( h * Math.min( ...ratios.slice( i, j ) ) < 80 ? 4 : 0 );
+				const c = cost[ i ] + Math.log( h / target ) ** 2 + ( h * Math.min( ...ratios.slice( i, j ) ) < narrow ? 4 : 0 );
 				if ( c < cost[ j ] - 1e-9 ) {
 					cost[ j ] = c;
 					from[ j ] = i;

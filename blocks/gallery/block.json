@@ -3,7 +3,7 @@
 	"apiVersion": 3,
 	"name": "taselo/gallery",
 	"title": "Taselo Gallery",
-	"category": "taselo",
+	"category": "taselo-gallery",
 	"description": "Your galleries, with no gaps: many layouts, a design all your own and a lightbox for the photos.",
 	"keywords": [
 		"taselo",

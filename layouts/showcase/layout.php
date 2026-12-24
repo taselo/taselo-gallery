@@ -14,6 +14,13 @@ return array(
 	'order' => 4, // its place, among the layouts of add-ons too
 	'is'    => array( 'placed', 'rows', 'lead' ),
 	'devices' => array( 'computer', 'tablet', 'phone' ), // where it can be chosen
+	'style'  => 'showcase_first', // the option that chooses the style: this one, or layouts/wide
+	'options' => static fn( array $is ): array => array(
+		array(
+			'layout', // the first of its options
+			array( 'key' => 'showcase_first', 'type' => 'select', 'ui' => 'styles', 'label' => __( 'The first photo', 'taselo-gallery' ), 'panel' => $is['size'], 'choices' => array( 'showcase' => __( 'Two beside it', 'taselo-gallery' ), 'wide' => __( 'Full width', 'taselo-gallery' ) ), 'default' => 'showcase', 'show_if' => array( 'layout', array( 'showcase', 'wide' ) ) ),
+		),
+	),
 	'recipe' => array(
 		'place' => 'rows',
 		// One large photo with two beside it, or on phones (and alone) one across the full width: its height, by screen.
@@ -31,4 +38,12 @@ return array(
 		array( 6, 39, 40, 15 ),
 		array( 49, 39, 41, 15 ),
 	),
+	// How it is filled, and its guide in the panel. at: where each step is (tsl-editor.js: guidePlace).
+	'fill'  => __( 'One large photo first, then the others.', 'taselo-gallery' ),
+	'guide' => array(
+		array( 'at' => 'items', 'title' => __( 'Choose the first one', 'taselo-gallery' ), 'text' => __( 'The first photo is the large one. Drag your best photo to the first place.', 'taselo-gallery' ) ),
+		array( 'at' => 'control:showcase_first', 'title' => __( 'How it shows', 'taselo-gallery' ), 'text' => __( 'With two photos beside it, or as wide as the gallery.', 'taselo-gallery' ) ),
+		array( 'at' => 'preview', 'title' => __( 'See it', 'taselo-gallery' ), 'text' => __( 'This is how visitors see it. The buttons at the top show it on a tablet and on a phone.', 'taselo-gallery' ) ),
+	),
+	// End of the guide.
 );

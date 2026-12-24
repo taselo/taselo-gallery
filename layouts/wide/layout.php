@@ -1,6 +1,7 @@
 <?php
 /**
- * The Wide first layout of Taselo Gallery: what it is for the panel and the rest of the plugin. It is always on.
+ * Showcase with its first photo across the full width: a style of it, once a layout by itself (Wide first). Pages and
+ * galleries that still name it, layout="wide", show the same.
  * Its script and style, if it has them, are wide.js and wide.css in this folder.
  *
  * @package Taselo\Gallery
@@ -9,8 +10,9 @@
 defined( 'ABSPATH' ) || exit;
 
 return array(
-	'label' => __( 'Wide first', 'taselo-gallery' ),
-	'family' => 'classic', // its group in the panel
+	'label' => __( 'Showcase', 'taselo-gallery' ),
+	'of'    => 'showcase', // its options are there (layouts/showcase/layout.php)
+	'family' => 'classic',
 	'order' => 5, // its place, among the layouts of add-ons too
 	'is'    => array( 'placed', 'rows', 'lead' ),
 	'devices' => array( 'computer', 'tablet', 'phone' ), // where it can be chosen

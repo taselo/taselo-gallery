@@ -96,7 +96,7 @@ class Store {
 		$raw = $this->raw();
 		$out = array();
 		foreach ( $raw['order'] as $id ) {
-			$out[ $id ] = (string) $raw['collections'][ $id ]['name'];
+			$out[ $id ] = (string) ( $raw['collections'][ $id ]['name'] ?? '' );
 		}
 		return $out;
 	}

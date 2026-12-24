@@ -160,21 +160,22 @@ final class Handover {
 		if ( ! $blocks || ! str_contains( $content, '<!-- wp:' ) ) {
 			return $content;
 		}
-		return preg_replace_callback(
-			'~<!-- wp:(' . implode( '|', array_map( static fn( $name ) => preg_quote( $name, '~' ), array_keys( $blocks ) ) ) . ')\s+(\{.*?\})\s+/-->~s',
-			static function ( array $m ) use ( $blocks ): string {
-				$source = $blocks[ $m[1] ];
-				$atts   = (array) json_decode( $m[2], true );
-				$asked  = $source->asks( $m[1], array_change_key_case( $atts ) );
-				$shown  = array_intersect_key( $atts, array( 'align' => '' ) );
-				if ( 'p' === $asked['kind'] ) {
-					return self::native_block( $shown + array( 'photos' => $asked['ids'] ), $m[0] );
-				}
-				$ours = $source->ours( $asked );
-				return $ours ? self::native_block( $shown + array( 'collection' => $ours[0] ), $m[0] ) : $m[0];
-			},
-			$content
-		) ?? $content;
+		$name_of = static fn( array $names ) => implode( '|', array_map( static fn( $name ) => preg_quote( $name, '~' ), $names ) );
+		$around  = array_filter( array_keys( $blocks ), static fn( $name ) => in_array( $name, $blocks[ $name ]->around(), true ) );
+		$native  = static function ( array $m ) use ( $blocks ): string {
+			$source = $blocks[ $m[1] ];
+			$atts   = (array) json_decode( $m[2], true );
+			$asked  = $source->asks( $m[1], array_change_key_case( $atts ) );
+			$shown  = array_intersect_key( $atts, array( 'align' => '' ) );
+			if ( 'p' === $asked['kind'] ) {
+				return self::native_block( $shown + array( 'photos' => $asked['ids'] ), $m[0] );
+			}
+			$ours = $source->ours( $asked );
+			return $ours ? self::native_block( $shown + array( 'collection' => $ours[0], 'more' => array_slice( $ours, 1 ) ), $m[0] ) : $m[0];
+		};
+		$content = preg_replace_callback( '~<!-- wp:(' . $name_of( array_keys( $blocks ) ) . ')\s+(\{.*?\})\s+/-->~s', $native, $content ) ?? $content;
+		// One of these is never inside another.
+		return $around ? ( preg_replace_callback( '~<!-- wp:(' . $name_of( $around ) . ')\s+(\{(?:(?!-->).)*\})\s+-->.*?<!-- /wp:\1 -->~s', $native, $content ) ?? $content ) : $content;
 	}
 
 	/**
@@ -440,6 +441,9 @@ final class Handover {
 				'whole'   => Plugin::whole( $opts ),
 				'data'    => $plugin->export( $data ),
 			);
+		}
+		foreach ( (array) ( $attrs['more'] ?? array() ) as $one ) { // What showed more than one of them.
+			$out = array_merge( $out, self::galleries( array( 'collection' => $one ) ) );
 		}
 		return $out;
 	}

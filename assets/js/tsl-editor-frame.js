@@ -575,8 +575,8 @@
 	document.addEventListener(
 		'click',
 		( e ) => {
-			if ( e.target.closest && e.target.closest( '.tsl-gal__pages a' ) ) {
-				e.preventDefault(); // the gallery changes part by itself
+			if ( e.target.closest && e.target.closest( '.tsl-gal__pages a, .tsl-gal__zip' ) ) {
+				e.preventDefault(); // the gallery changes part by itself; the ZIP is of the published one
 			}
 			if ( e.target.closest && e.target.closest( '.tsl-lightbox' ) ) {
 				return; // the lightbox works as for a visitor
@@ -707,7 +707,7 @@
 		for ( const g of gals ) {
 			const bg = getComputedStyle( g ).backgroundColor;
 			const own = bg && ! /^(transparent|rgba\(0, 0, 0, 0\))$/.test( bg );
-			const views = own ? [] : g.querySelectorAll( '.tsl-gal__view' );
+			const views = own ? [] : g.querySelectorAll( '.tsl-gal__view, .tsl-space' ); // .tsl-space: a layout of Pro that draws itself, over its hidden photos
 			if ( ! views.length ) {
 				add( g );
 				continue;

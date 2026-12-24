@@ -56,6 +56,7 @@ final class Watermark {
 			add_filter( 'wp_get_attachment_image_src', array( self::class, 'src' ), 20, 2 );
 			add_filter( 'wp_calculate_image_srcset', array( self::class, 'srcset' ), 20, 5 );
 			add_filter( 'wp_get_attachment_url', array( self::class, 'url' ), 20, 2 );
+			add_filter( 'wp_get_original_image_url', array( self::class, 'original' ), 20, 2 );
 		}
 	}
 
@@ -419,8 +420,23 @@ final class Watermark {
 		return $sources;
 	}
 
+	/** The copy of a photo at its largest size, on the server, made now if it is missing. Nothing for a photo without the mark. */
+	public static function file( int $id ): string {
+		if ( ! self::marked( $id ) ) {
+			return '';
+		}
+		[ $dir, $files ] = self::files( $id );
+		$copy            = $files ? self::copy_path( self::settings()['sign'], $dir . $files[0] ) : '';
+		return '' !== $copy && ( file_exists( $copy ) || ( self::make( $id ) && file_exists( $copy ) ) ) ? $copy : '';
+	}
+
 	public static function url( $url, $id ) {
 		return is_string( $url ) ? self::swap( (int) $id, $url ) : $url;
+	}
+
+	/** The file as it was uploaded, before WordPress made it smaller, has no copy: the largest copy stands for it (360° photos). */
+	public static function original( $url, $id ) {
+		return self::marked( (int) $id ) && ! self::media_api() ? (string) wp_get_attachment_url( (int) $id ) : $url;
 	}
 
 	/* Tidying ----------------------------------------------------------------------------------------- */

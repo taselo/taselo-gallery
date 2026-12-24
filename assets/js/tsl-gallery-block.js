@@ -66,7 +66,37 @@
 					help = t( numbers ? 'With 0, each page has 60 photos.' : 'With 0, the photos are loaded 60 at a time.' );
 				}
 			}
-			return Object.assign( {}, c, { help } );
+			const more = { help };
+			if ( c.key === 'layout' && ( data.extra || {} ).families ) {
+				more.groups = data.extra.families;
+			} else if ( c.ui === 'sides' ) {
+				// Four boxes, for a computer; what tablets and phones have ("computer / tablet / phone") stays.
+				more.draw = ( { value, set, common } ) => {
+					const screens = String( value || '' ).split( '/' );
+					const has = screens[ 0 ].trim().split( /[\s,]+/ ).filter( Boolean ).map( Number );
+					const now = [ 0, 1, 2, 3 ].map( ( i ) => ( has.length ? has[ Math.min( i, has.length - 1 ) ] || 0 : 0 ) );
+					return el( C.BaseControl, { key: c.key, id: 'tsl-' + c.key, help: common.help, __nextHasNoMarginBottom: true },
+						el( 'fieldset', null,
+							el( C.BaseControl.VisualLabel, { as: 'legend' }, c.label ),
+							el( 'div', { style: { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '8px' } }, [ 'Top', 'Right', 'Bottom', 'Left' ].map( ( side, i ) => el( C.TextControl, {
+								key: side,
+								type: 'number',
+								label: t( side ),
+								value: String( now[ i ] ),
+								min: -200,
+								max: 400,
+								onChange: ( v ) => {
+									const next = now.map( ( x, k ) => ( k === i ? Math.max( -200, Math.min( 400, Math.round( Number( v ) || 0 ) ) ) : x ) ).join( ' ' );
+									set( [ next ].concat( screens.slice( 1 ).map( ( s ) => s.trim() ) ).join( ' / ' ) );
+								},
+								__nextHasNoMarginBottom: true,
+								__next40pxDefaultSize: true,
+							} ) ) )
+						)
+					);
+				};
+			}
+			return Object.assign( {}, c, more );
 		},
 
 		edit( { props, data, collection, attributes, setAttributes } ) {

@@ -411,29 +411,31 @@
 		};
 		const main = swatch( now.main || theme.main || '#10b981', t( 'Main colour' ) );
 		const ink = swatch( now.ink || theme.ink || '#1c1f24', t( 'Text' ) );
-		const bg = swatch( now.bg || '#ffffff', t( 'Background' ) );
-		const own = make( 'input', { type: 'checkbox', checked: !! now.bg } );
-		const ownLabel = make( 'label', { className: 'tsl-colours__own' }, own, make( 'span', { textContent: t( 'A background of their own' ) } ) );
+		const bg = swatch( now.bg || '#f5f5f4', t( 'Background' ) );
+		bg.node.lastChild.className = 'screen-reader-text'; // said by the switch beside it
+		// The background is there only when it is wanted: its switch shows the colour.
+		const own = make( 'input', { type: 'checkbox', className: 'tsl-switch', checked: !! now.bg } );
+		own.setAttribute( 'role', 'switch' );
+		const ownLabel = make( 'label', { className: 'tsl-colours__own' }, own, make( 'span', { textContent: t( 'Background' ) } ) );
 		const from = make( 'p', { className: 'tsl-s-help tsl-colours__from' } );
-		const back = make( 'button', { type: 'button', className: 'tsl-s-link tsl-colours__back', textContent: t( 'Use those of the theme' ) } );
+		const back = make( 'button', { type: 'button', className: 'tsl-s-link tsl-colours__back', textContent: t( 'Use the colours of the theme' ) } );
 		const art = make( 'span', { className: 'tsl-colours__art', ariaHidden: 'true' },
-			make( 'b', { textContent: t( 'Name' ) } ), make( 'b', { textContent: t( 'Price' ) } ),
-			make( 'i', { textContent: 'Lorem' } ), make( 'i', { textContent: '£24' } ), make( 'i', { textContent: 'Ipsum' } ), make( 'i', { textContent: '£38' } ) );
+			make( 'b', { textContent: 'Aa' } ), make( 'i' ), make( 'i' ), make( 'span', { textContent: 'Aa' } ) );
 		const paint = () => {
-			bg.input.disabled = ! own.checked;
+			bg.node.hidden = ! own.checked;
 			art.style.setProperty( '--hc-main', main.input.value );
 			art.style.setProperty( '--hc-on', onOf( main.input.value ) );
 			art.style.setProperty( '--hc-ink', ink.input.value );
 			art.style.setProperty( '--hc-bg', own.checked ? bg.input.value : '#ffffff' );
 			const themed = toTheme || ( ! touched && now.from !== 'mine' );
-			from.textContent = themed && ( theme.main || now.from === 'theme' ) ? t( 'Now they are those of your theme.' ) : '';
+			from.textContent = themed && ( theme.main || now.from === 'theme' ) ? t( 'Now they are your theme’s colours.' ) : '';
 			from.hidden = ! from.textContent;
 			back.hidden = themed || ! theme.main;
 		};
 		const node = make( 'fieldset', { className: 'tsl-s-field tsl-s-set tsl-colours' },
 			make( 'legend', { className: 'tsl-s-label', textContent: t( 'Colours of your site' ) } ),
-			make( 'p', { className: 'tsl-s-help', textContent: t( 'For every Taselo plugin: galleries and tables offer them as a quick style, Your colours.' ) } ),
-			make( 'div', { className: 'tsl-colours__row' }, make( 'div', { className: 'tsl-colours__swatches' }, main.node, ink.node, bg.node, ownLabel ), art ),
+			make( 'p', { className: 'tsl-s-help', textContent: t( 'Choose them once: every Taselo plugin has them among its quick styles, as Your colours.' ) } ),
+			make( 'div', { className: 'tsl-colours__row' }, make( 'div', { className: 'tsl-colours__swatches' }, main.node, ink.node, ownLabel, bg.node ), art ),
 			from,
 			back
 		);

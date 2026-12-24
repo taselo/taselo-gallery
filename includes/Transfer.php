@@ -261,7 +261,7 @@ final class Transfer {
 			if ( 'p' === $next[0] ) {
 				$old   = (int) substr( $next, 1 );
 				$photo = $state['photos'][ $old ];
-				$id    = $same && wp_attachment_is_image( $old ) ? $old : $this->copy( $photo['url'], $photo['name'], $photo, $why );
+				$id    = $same && ( wp_attachment_is_image( $old ) || wp_attachment_is( 'video', $old ) || wp_attachment_is( 'audio', $old ) ) ? $old : $this->copy( $photo['url'], $photo['name'], $photo, $why );
 				if ( $id ) {
 					$state['map'][ $old ] = $id;
 				} else {

@@ -25,7 +25,7 @@ final class Import {
 	/** @return array<string, Source> */
 	public static function sources( Plugin $plugin ): array {
 		if ( ! self::$sources ) {
-			foreach ( array( new NextGEN( $plugin ), new FooGallery( $plugin ), new Modula( $plugin ), new Envira( $plugin ), new TenWeb( $plugin ), new Native( $plugin ) ) as $source ) {
+			foreach ( array( new NextGEN( $plugin ), new FooGallery( $plugin ), new Modula( $plugin ), new Envira( $plugin ), new TenWeb( $plugin ), new Simply( $plugin ), new VisualPortfolio( $plugin ), new Robo( $plugin ), new Native( $plugin ) ) as $source ) {
 				self::$sources[ $source->key() ] = $source;
 			}
 		}
@@ -247,9 +247,9 @@ final class Import {
 	/** @param array<string, mixed> $block */
 	public function block( string $html, array $block ): string {
 		$name = (string) ( $block['blockName'] ?? '' );
-		foreach ( '' === trim( $html ) && ! \WP_Block_Type_Registry::get_instance()->is_registered( $name ) ? self::sources( $this->plugin ) : array() as $source ) {
-			if ( in_array( $name, $source->blocks(), true ) ) {
-				return $this->show( $source, $name, array_change_key_case( (array) ( $block['attrs'] ?? array() ) ), '', (string) ( $block['attrs']['align'] ?? '' ) );
+		foreach ( ! \WP_Block_Type_Registry::get_instance()->is_registered( $name ) ? self::sources( $this->plugin ) : array() as $source ) {
+			if ( in_array( $name, $source->blocks(), true ) && ( '' === trim( $html ) || $source->leaves() ) ) {
+				return $this->show( $source, $name, array_change_key_case( (array) ( $block['attrs'] ?? array() ) ), '', (string) ( $block['attrs']['align'] ?? '' ) ) ?: $html;
 			}
 		}
 		return $html;

@@ -357,16 +357,36 @@
 				},
 			}, props ) ) );
 		}
+		/** Whether the last thing used was the keyboard. */
+		let byKey = false;
+		document.addEventListener( 'keydown', () => ( byKey = true ), true );
+		document.addEventListener( 'pointerdown', () => ( byKey = false ), true );
 		/**
 		 * A window for one thing: title, what is inside, and what Save does (or nothing to save).
 		 * wait: Save sends something, and the window stays until it is saved; if that fails it says why, and nothing written is lost.
+		 * unsaved: whether something was changed. Then Escape, the cross and a click outside ask before they close; Cancel does not.
 		 */
-		function ask( title, content, save, label, wait ) {
+		function ask( title, content, save, label, wait, unsaved ) {
 			const id = 'tsl-s-ask-' + ++uid;
 			const back = document.activeElement;
 			const tool = back && back.dataset ? back.dataset.tool : '';
 			const wrong = h( 'p', { class: 'tsl-s-help tsl-s-ask__wrong', role: 'alert', hidden: true } );
 			let busy = false;
+			let asking = false;
+			/** Whether it may close: at once when nothing was changed, else as answered. */
+			const mayClose = async () => {
+				if ( ! unsaved || ! unsaved() ) {
+					return true;
+				}
+				if ( asking ) {
+					return false;
+				}
+				asking = true;
+				const yes = await window.TaseloAsk( { title: t( 'Close without saving?' ), text: t( 'Your changes will be lost.' ), yes: t( 'Close without saving' ), no: t( 'Keep editing' ), danger: true } );
+				asking = false;
+				return yes;
+			};
+			const leave = async () => await mayClose() && box.close();
 			const box = h( 'dialog', { class: 'tsl-s-ask', 'aria-labelledby': id }, h( 'form', { method: 'dialog', onsubmit: async ( e ) => {
 				e.preventDefault();
 				if ( wait ) {
@@ -389,7 +409,7 @@
 				if ( save ) {
 					save();
 				}
-			} }, h( 'div', { class: 'tsl-s-ask__head' }, h( 'h2', { id, text: title } ), iconBtn( t( 'Close' ), 'close', { onclick: () => box.close() } ) ),
+			} }, h( 'div', { class: 'tsl-s-ask__head' }, h( 'h2', { id, text: title } ), iconBtn( t( 'Close' ), 'close', { onclick: leave } ) ),
 				h( 'div', { class: 'tsl-s-ask__in' }, content, wait ? wrong : null ),
 				// Only Close: the choice is in the box, not this button, which is a plain one.
 				h( 'div', { class: 'tsl-s-ask__foot' }, save ? btn( t( 'Cancel' ), { onclick: () => box.close() } ) : null, h( 'button', { type: 'submit', class: save || label ? 'tsl-s-btn tsl-s-btn--main' : 'tsl-s-btn', text: label || ( save ? t( 'Save' ) : t( 'Close' ) ) } ) )
@@ -403,10 +423,118 @@
 					again.focus( { preventScroll: true } );
 				}
 			} );
-			box.addEventListener( 'keydown', ( e ) => e.stopPropagation() );
-			box.addEventListener( 'click', ( e ) => e.target === box && box.close() );
+			box.mayClose = mayClose;
+			box.addEventListener( 'keydown', ( e ) => {
+				e.stopPropagation();
+				if ( e.key === 'Escape' && unsaved && unsaved() ) {
+					e.preventDefault();
+					leave();
+				}
+			} );
+			box.addEventListener( 'cancel', ( e ) => { // Escape said in another way: the back gesture of a phone
+				if ( e.target === box && unsaved && unsaved() ) {
+					e.preventDefault();
+					leave();
+				}
+			} );
+			box.addEventListener( 'click', ( e ) => e.target === box && leave() );
 			root.append( box );
 			box.showModal();
+			if ( ! byKey ) { // opened with the mouse or a finger: the window has the focus, no button is ringed
+				box.tabIndex = -1;
+				box.classList.add( 'is-byhand' );
+				box.addEventListener( 'keydown', () => box.classList.remove( 'is-byhand' ), { capture: true, once: true } );
+				box.focus( { preventScroll: true } );
+			}
+			return box;
+		}
+		/** A setting that is on or off, with its switch: { node, input, on() }. */
+		function switchField( label, help, on ) {
+			const id = 'tsl-s-sw-' + ++uid;
+			const input = h( 'input', { type: 'checkbox', role: 'switch', class: 'tsl-switch', id, checked: !! on, 'aria-describedby': help ? id + 'h' : null } );
+			return {
+				node: h( 'div', { class: 'tsl-s-field tsl-s-field--switch' }, h( 'label', { class: 'tsl-s-label', for: id, text: label } ), input, help ? h( 'p', { class: 'tsl-s-help', id: id + 'h', text: help } ) : null ),
+				input,
+				on: () => input.checked,
+			};
+		}
+		/** One choice of a few, each with a line that says what it does. */
+		function choices( name, list, on ) {
+			return list.map( ( [ value, label, more ] ) => h( 'label', { class: 'tsl-s-choice' }, h( 'input', { type: 'radio', name, value, checked: on === value } ), h( 'span', {}, h( 'b', { text: label } ), h( 'small', { text: more } ) ) ) );
+		}
+		/** The colours of the site, as they are now: they are of every Taselo plugin, so they are chosen once, in the Hub. */
+		function coloursLine( now, may ) {
+			const c = now || {};
+			const dots = [ c.main, c.ink, c.bg ].filter( Boolean );
+			const url = 'admin.php?page=taselo#tsl-colours';
+			return h( 'fieldset', { class: 'tsl-s-field tsl-s-set' },
+				h( 'legend', { class: 'tsl-s-label', text: t( 'Colours of your site' ) } ),
+				h( 'p', { class: 'tsl-s-help', text: t( 'The same for all your Taselo plugins.' ) } ),
+				h( 'div', { class: 'tsl-s-sitecolours' },
+					dots.length ? h( 'span', { class: 'tsl-s-sitecolours__dots', 'aria-hidden': 'true' }, dots.map( ( hex ) => {
+						const dot = h( 'i' );
+						dot.style.background = hex;
+						return dot;
+					} ) ) : null,
+					h( 'a', { class: 'tsl-s-btn', href: url, text: t( 'Choose them in the Hub' ), onclick: async ( e ) => {
+						if ( may && ! e.metaKey && ! e.ctrlKey ) {
+							e.preventDefault();
+							if ( await may() ) {
+								location.href = url;
+							}
+						}
+					} } )
+				)
+			);
+		}
+		/**
+		 * The Settings of a plugin (the gear of its list), in the same order everywhere: what is its own, who can use it, the
+		 * colours of the site, and what happens if it is deleted.
+		 * o.now    the settings now: who, leave, colours
+		 * o.first  the parts of this plugin; o.read(), what they say; o.state(), the same without checking it (optional)
+		 * o.who    { title, authors }: the question, and what authors could do
+		 * o.leave  { title, keep, gone, warn }: the question, the words of the two answers, and the warning
+		 * o.save   sends the new settings; if it fails the window stays open, with everything as it was written
+		 * o.group  each part in a group that opens, for a plugin with many (Gallery): fn( part )
+		 */
+		function askSettings( o ) {
+			const id = 'tsl-s-set-' + ++uid;
+			const who = h( 'fieldset', { class: 'tsl-s-field tsl-s-set' },
+				h( 'legend', { class: 'tsl-s-label', text: o.who.title } ),
+				...choices( id + 'w', [
+					[ 'manage_options', t( 'Administrators' ), t( 'Only people who manage the site.' ) ],
+					[ 'edit_pages', t( 'Editors and administrators' ), t( 'Anyone who can edit every page.' ) ],
+					[ 'publish_posts', t( 'Authors too' ), o.who.authors ],
+				], o.now.who || 'edit_pages' )
+			);
+			const warn = h( 'p', { class: 'tsl-s-help tsl-s-warn', hidden: ! o.now.leave, text: o.leave.warn } );
+			const leave = h( 'fieldset', { class: 'tsl-s-field tsl-s-set', onchange: ( e ) => ( warn.hidden = e.target.value !== '1' ) },
+				h( 'legend', { class: 'tsl-s-label', text: o.leave.title } ),
+				...choices( id + 'l', [
+					[ '0', o.leave.keep, t( 'They come back if you install it again.' ) ],
+					[ '1', t( 'Delete them too' ), o.leave.gone ],
+				], o.now.leave ? '1' : '0' ),
+				warn
+			);
+			const read = () => Object.assign( {
+				who: who.querySelector( 'input:checked' ).value,
+				leave: leave.querySelector( 'input:checked' ).value === '1',
+			}, o.read ? o.read() : {} );
+			// What is chosen now, to know whether something was changed: o.state() for a plugin whose read() does more than read.
+			const state = () => JSON.stringify( [ who.querySelector( 'input:checked' ).value, leave.querySelector( 'input:checked' ).value, o.state ? o.state() : read() ] );
+			const before = state();
+			const unsaved = () => state() !== before;
+			let box = null;
+			const colours = coloursLine( o.now.colours, () => box.mayClose() );
+			const parts = [ ...( o.first || [] ), who, colours, leave ].filter( Boolean );
+			box = ask( t( 'Settings' ), o.group ? parts.map( o.group ) : parts, async () => {
+				await o.save( read() );
+				toast( o.saved ? o.saved() : t( 'Saved' ) );
+			}, '', true, unsaved );
+			const start = box.querySelector( '.tsl-s-ask__in :is(summary, input:checked, input)' );
+			if ( start && byKey ) {
+				start.focus();
+			}
 			return box;
 		}
 		function askText( title, value, max, done ) {
@@ -583,8 +711,8 @@
 		function screens( o ) {
 			const NAMES = { computer: t( 'Computer' ), tablet: t( 'Tablet' ), phone: t( 'Phone' ) };
 			const id = 'tsl-s-each-' + ++uid;
-			const box = h( 'input', { type: 'checkbox', role: 'switch', class: 'tsl-switch', id, onchange: ( e ) => o.turn( e.target.checked ) } );
-			const help = h( 'p', { class: 'tsl-s-help' } );
+			const box = h( 'input', { type: 'checkbox', role: 'switch', class: 'tsl-switch', id, 'aria-describedby': id + '-help', onchange: ( e ) => o.turn( e.target.checked ) } );
+			const help = h( 'p', { class: 'tsl-s-help', id: id + '-help' } );
 			const rows = h( 'div', { class: 'tsl-s-screens', role: 'group', 'aria-label': t( 'The layout of each screen' ) }, Object.keys( NAMES ).map( ( key ) => {
 				const art = h( 'span', { class: 'tsl-s-screens__art' } );
 				const name = h( 'span', { class: 'tsl-s-screens__layout' } );
@@ -639,11 +767,218 @@
 		 * key: what it is remembered by (its title, when the same title cannot be in two places).
 		 */
 		function groupBox( title, nodes, open, key = title, cls = '' ) {
-			const box = h( 'details', { class: ( 'tsl-s-group ' + cls ).trim(), open: key in openGroups ? !! openGroups[ key ] : !! open }, h( 'summary', {}, h( 'span', { text: title } ), icon( 'down' ) ), h( 'div', { class: 'tsl-s-group__in' }, ...nameOnce( title, nodes.flat().filter( Boolean ) ) ) );
+			const inner = h( 'div', { class: 'tsl-s-group__in' }, ...nameOnce( title, nodes.flat().filter( Boolean ) ) );
+			const box = h( 'details', { class: ( 'tsl-s-group ' + cls ).trim(), open: key in openGroups ? !! openGroups[ key ] : !! open }, h( 'summary', {}, h( 'span', { text: title } ), icon( 'down' ) ), inner );
 			box.addEventListener( 'toggle', () => ( openGroups[ key ] = box.open ) );
+			// A group whose options are all hidden for this layout is hidden too: never a heading that opens on nothing.
+			const empty = () => ( box.hidden = inner.children.length > 0 && [ ...inner.children ].every( ( n ) => n.hidden ) );
+			new MutationObserver( empty ).observe( inner, { childList: true, attributes: true, attributeFilter: [ 'hidden' ], subtree: true } );
+			empty();
 			return box;
 		}
 
+
+		/* A guide on the panel: a ring around one thing at a time, and a small window that says what it is for. The
+		   panel stays free: who follows it can write and choose while it is open.
+		   o.name     what it is the guide of, above the title
+		   o.steps    [ { title, text, at() } ]: at() opens what is needed and gives { nodes, within }: what to ring, and
+		              the box it scrolls in, if any
+		   o.words    { step: '%1$d of %2$d', next, back, done, close }, in the words of the product
+		   o.off      when it started by itself: a link that stops them all
+		   o.back     gives where the focus goes when it closes */
+		let guiding = null;
+		function guide( o ) {
+			if ( guiding ) {
+				guiding();
+			}
+			const id = 'tsl-s-guide-' + ++uid;
+			const still = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+			let at = 0;
+			let spot = null;
+			let seen = '';
+			let frame = 0;
+			let moving = 0;
+			const ring = h( 'div', { class: 'tsl-s-guide__ring', 'aria-hidden': 'true' } );
+			const count = h( 'span', { class: 'tsl-s-guide__count' } );
+			const title = h( 'strong', { class: 'tsl-s-guide__title', id } );
+			const text = h( 'p', { id: id + '-t' } );
+			const dots = h( 'span', { class: 'tsl-s-guide__dots', 'aria-hidden': 'true' }, o.steps.map( () => h( 'span' ) ) );
+			const back = btn( o.words.back, { onclick: () => go( at - 1 ) } );
+			const next = btn( '', { class: 'tsl-s-btn tsl-s-btn--main', onclick: () => ( at === o.steps.length - 1 ? close() : go( at + 1 ) ) } );
+			const box = h( 'div', { class: 'tsl-s-guide', role: 'dialog', 'aria-labelledby': id, 'aria-describedby': id + '-t' },
+				h( 'div', { class: 'tsl-s-guide__head' }, h( 'span', { text: o.name } ), count, iconBtn( o.words.close, 'close', { class: 'tsl-s-icon tsl-s-icon--sm', onclick: close } ) ),
+				title, text, h( 'div', { class: 'tsl-s-guide__foot' }, dots, back, next ),
+				o.off ? h( 'button', { type: 'button', class: 'tsl-s-link tsl-s-guide__off', text: o.words.off, onclick: () => {
+					close();
+					o.off();
+				} } ) : null );
+			const onKey = ( e ) => {
+				if ( e.key === 'Escape' && ( box.contains( e.target ) || e.target === document.body ) && ! document.querySelector( 'dialog[open]' ) ) {
+					e.preventDefault();
+					close();
+				}
+			};
+			/** The place of what is ringed, as much of it as is in sight. */
+			function area() {
+				const all = ( ( spot && spot.nodes ) || [] ).filter( ( n ) => n && n.isConnected ).map( ( n ) => n.getBoundingClientRect() ).filter( ( r ) => r.width && r.height );
+				if ( ! all.length ) {
+					return null;
+				}
+				const b = spot.within ? spot.within.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+				const r = {
+					left: Math.max( 4, b.left, Math.min( ...all.map( ( x ) => x.left ) ) - 5 ), top: Math.max( 4, b.top, Math.min( ...all.map( ( x ) => x.top ) ) - 5 ),
+					right: Math.min( innerWidth - 4, b.right, Math.max( ...all.map( ( x ) => x.right ) ) + 5 ), bottom: Math.min( innerHeight - 4, b.bottom, Math.max( ...all.map( ( x ) => x.bottom ) ) + 5 ),
+				};
+				return r.right - r.left > 8 && r.bottom - r.top > 8 ? r : null;
+			}
+			/** Beside what is ringed, never over it unless it takes the whole screen. */
+			function place() {
+				frame = requestAnimationFrame( place );
+				const r = area();
+				const w = box.offsetWidth;
+				const tall = box.offsetHeight;
+				const sign = [ r && Object.values( r ).map( Math.round ), w, tall, innerWidth, innerHeight ].join();
+				if ( sign === seen ) {
+					return;
+				}
+				seen = sign;
+				ring.hidden = ! r;
+				const low = innerHeight - tall - 16;
+				const keep = ( x, y ) => [ Math.max( 16, Math.min( innerWidth - w - 16, x ) ), Math.max( 16, Math.min( low, y ) ) ];
+				let to = keep( ( innerWidth - w ) / 2, low );
+				if ( r ) {
+					ring.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + ( r.right - r.left ) + 'px;height:' + ( r.bottom - r.top ) + 'px';
+					const mid = ( r.left + r.right - w ) / 2;
+					to = r.left - w - 30 > 0 && r.right > innerWidth * 0.72 ? keep( r.left - w - 14, r.top )
+						: r.right + w + 30 < innerWidth * 0.72 ? keep( r.right + 14, r.top )
+						: r.bottom + tall + 30 < innerHeight ? keep( mid, r.bottom + 14 )
+							: r.right + w + 30 < innerWidth ? keep( r.right + 14, r.top )
+								: r.left - w - 30 > 0 ? keep( r.left - w - 14, r.top )
+									: r.top - tall - 30 > 0 ? keep( mid, r.top - tall - 14 )
+										: keep( mid, r.bottom - tall - 20 );
+				}
+				box.style.transform = 'translate(' + Math.round( to[ 0 ] ) + 'px,' + Math.round( to[ 1 ] ) + 'px)';
+			}
+			function go( to ) {
+				at = to;
+				const step = o.steps[ at ];
+				clearTimeout( moving );
+				if ( ! still && box.isConnected ) { // it glides from a step to the next; while the panel scrolls it stays with its thing
+					[ ring, box ].forEach( ( x ) => x.classList.add( 'is-moving' ) );
+					moving = setTimeout( () => [ ring, box ].forEach( ( x ) => x.classList.remove( 'is-moving' ) ), 420 );
+				}
+				spot = step.at();
+				const seenAt = area();
+				const first = spot && ( spot.nodes || [] ).find( ( n ) => n && n.isConnected );
+				if ( first && ( ! seenAt || seenAt.bottom - seenAt.top < Math.min( 40, first.offsetHeight ) ) ) { // on a phone the whole page scrolls
+					first.scrollIntoView( { block: first.offsetHeight > innerHeight * 0.4 ? 'start' : 'center' } );
+				}
+				const now = area();
+				if ( now && innerWidth < 900 && now.top > 60 && now.bottom + 260 > innerHeight && now.top < 260 ) {
+					window.scrollBy( 0, now.top - 60 ); // room under it for these words
+				}
+				seen = '';
+				title.textContent = step.title;
+				text.textContent = step.text;
+				count.textContent = fillIn( o.words.step, at + 1, o.steps.length );
+				[ ...dots.children ].forEach( ( d, i ) => d.classList.toggle( 'is-on', i <= at ) );
+				back.hidden = at === 0;
+				next.textContent = at === o.steps.length - 1 ? o.words.done : o.words.next;
+				next.focus( { preventScroll: true } );
+				speak( step.title + '. ' + step.text );
+			}
+			function close() {
+				cancelAnimationFrame( frame );
+				clearTimeout( moving );
+				document.removeEventListener( 'keydown', onKey );
+				const had = box.contains( document.activeElement ) || document.activeElement === document.body; // Safari gives a clicked button no focus
+				ring.remove();
+				box.remove();
+				guiding = null;
+				const to = had && o.back && o.back();
+				if ( to ) {
+					to.focus( { preventScroll: true } );
+				}
+			}
+			const fillIn = ( words, a, b ) => words.replace( '%1$d', a ).replace( '%2$d', b );
+			guiding = close;
+			root.append( ring, box );
+			document.addEventListener( 'keydown', onKey );
+			go( 0 );
+			place();
+		}
+
+		/* The guide of each layout: under the layout in use, how it is filled and a button that shows it step by step. It
+		   also starts by itself the first time a layout is chosen, until that is turned off.
+		   o.key      where the panel keeps what was seen, in this browser
+		   o.now()    the layout in use: { key, label, fill, guide: [ { at, title, text } ] } (its layout.php: fill, guide)
+		   o.find( at )  opens the place a step names and gives { nodes, within }; null when it is not there now
+		   o.before() if there is something to make ready first (an example, where there is nothing yet)
+		   o.button() the button that chooses the layout, for the focus
+		   o.words    { how, step, next, back, done, close, off, offSay, name, help }, in the words of the product */
+		function guides( o ) {
+			const kept = store.object( o.key );
+			const keep = () => store.set( o.key, JSON.stringify( kept ) );
+			let waiting = 0;
+			const fill = h( 'p', { class: 'tsl-s-help' } );
+			const how = btn( o.words.how, { onclick: () => start() }, 'play' );
+			const node = h( 'div', { class: 'tsl-s-how' }, fill, how );
+			function update() {
+				const l = o.now();
+				fill.textContent = l.fill || '';
+				how.hidden = ! ( l.guide || [] ).length;
+				how.setAttribute( 'aria-label', o.words.how + ': ' + l.label );
+				node.hidden = ! l.fill && how.hidden;
+			}
+			function start( alone ) {
+				clearTimeout( waiting );
+				if ( o.before ) {
+					o.before();
+				}
+				const l = o.now();
+				if ( ! ( l.guide || [] ).length ) {
+					return;
+				}
+				kept[ l.key ] = 1;
+				keep();
+				guide( {
+					name: l.label,
+					words: o.words,
+					steps: l.guide.map( ( s ) => ( { title: s.title, text: s.text, at: () => o.find( s.at ) } ) ),
+					off: alone ? () => {
+						kept.off = 1;
+						keep();
+						toast( o.words.offSay );
+					} : null,
+					back: o.button,
+				} );
+			}
+			return {
+				node,
+				update,
+				start,
+				/** A layout was just chosen: its guide, if it was never seen. */
+				chosen() {
+					clearTimeout( waiting );
+					if ( ! kept.off && ! kept[ o.now().key ] ) {
+						waiting = setTimeout( () => document.querySelector( 'dialog[open]' ) || start( true ), 450 );
+					}
+				},
+				/** For Use it, Help: whether they start by themselves. */
+				choice() {
+					const id = 'tsl-s-guides-' + ++uid;
+					return h( 'div', { class: 'tsl-s-field tsl-s-field--switch' }, h( 'label', { class: 'tsl-s-label', for: id, text: o.words.name } ),
+						h( 'input', { type: 'checkbox', class: 'tsl-switch', role: 'switch', id, checked: ! kept.off, onchange: ( e ) => {
+							if ( e.target.checked ) {
+								Object.keys( kept ).forEach( ( k ) => delete kept[ k ] ); // on again: all of them, from the start
+							} else {
+								kept.off = 1;
+							}
+							keep();
+						} } ), h( 'p', { class: 'tsl-s-help', text: o.words.help } ) );
+				},
+			};
+		}
 
 		const { askCard, askLine, askTell } = window.TaseloAsks( { h, icon, btn, iconBtn, speak } );
 
@@ -651,10 +986,10 @@
 			D, root, api, t, speak, speakSoon, clone, plain, wordsOf, hasWords,
 			h, SVG, icon, btn, iconBtn, store, uid: () => ++uid,
 			messages, work, toasts, toast, fail, failText, notSaved, job, later, earlier, leaveOnChange, changed,
-			finder, ask, askText, askTicks,
+			finder, ask, askText, askTicks, askSettings, switchField, coloursLine,
 			closeActions, menuOf, menuToggle,
 			page, wideBtn, backBtn, themeBtn, expand, drawExpanded, height, railBtn, showRail, railAsLeft,
-			folded, keepFolds, fold, screens, openGroups, nameOnce, groupBox, askCard, askLine, askTell,
+			folded, keepFolds, fold, screens, openGroups, nameOnce, groupBox, askCard, askLine, askTell, guide, guides,
 		};
 		// What changes is always asked for anew.
 		Object.defineProperty( P, 'acting', { get: () => acting } );

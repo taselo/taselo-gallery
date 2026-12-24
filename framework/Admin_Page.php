@@ -42,6 +42,12 @@ final class Admin_Page {
 			add_filter( 'admin_body_class', array( self::class, 'body_class' ) );
 			add_action( 'wp_ajax_taselo_admin_theme', array( self::class, 'save_theme' ) );
 		}
+		// Apart from the hooks above: an older plugin may have set those first, without these.
+		if ( empty( $GLOBALS['taselo_hub_hooks'] ) ) {
+			$GLOBALS['taselo_hub_hooks'] = true;
+			add_action( 'wp_ajax_taselo_colours', static fn() => Hub::call( 'save_colours' ) );
+			add_action( 'admin_notices', static fn() => Hub::call( 'hello' ) );
+		}
 		add_action( 'admin_enqueue_scripts', array( $this, 'assets' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( (string) $this->plugin->get( 'file' ) ), array( $this, 'links' ) );
 	}
@@ -55,11 +61,23 @@ final class Admin_Page {
 
 		if ( empty( $admin_page_hooks[ self::MENU ] ) ) {
 			add_menu_page( 'Taselo', 'Taselo', 'manage_options', self::MENU, array( self::class, 'overview' ), self::icon(), 58 );
-			add_submenu_page( self::MENU, 'Taselo', 'Hub', 'manage_options', self::MENU, array( self::class, 'overview' ) );
+			// An empty tile keeps "Hub" in line with the product names under it.
+			add_submenu_page( self::MENU, 'Taselo', self::menu_label( '', 'Hub' ), 'manage_options', self::MENU, array( self::class, 'overview' ) );
 		}
+		// A small tile in the product colour, then the plain name in WordPress's own menu colour,
+		// so it reads on every admin colour scheme (19 Dec 2026, TAS-87).
 		$color = sanitize_hex_color( (string) $this->plugin->get( 'color' ) ) ?: '#3B82F6';
-		$title = 'taselo<span class="tsl-menu-name" style="color:color-mix(in srgb, ' . esc_attr( $color ) . ' 78%, #fff)">.' . esc_html( (string) $this->plugin->get( 'short' ) ) . '</span>';
+		$title = self::menu_label( $color, ucfirst( (string) $this->plugin->get( 'short' ) ) );
 		add_submenu_page( self::MENU, (string) $this->plugin->get( 'name' ), $title, $this->plugin->capability(), $this->page(), array( $this, 'render' ) );
+	}
+
+	/**
+	 * One submenu label: the tile, then the name. Styled inline, because the menu shows on every admin
+	 * screen and tsl-admin.css loads only on Taselo's. An empty colour gives an empty tile (Hub).
+	 */
+	private static function menu_label( string $color, string $name ): string {
+		$tile = 'display:inline-block;flex:none;width:9px;height:9px;border-radius:2px' . ( '' !== $color ? ';background:' . $color : '' );
+		return '<span class="tsl-menu-name" style="display:inline-flex;align-items:center;gap:8px;white-space:nowrap"><i class="tsl-menu-tile" style="' . esc_attr( $tile ) . '" aria-hidden="true"></i>' . esc_html( $name ) . '</span>';
 	}
 
 	/** @param array<string, string> $links */

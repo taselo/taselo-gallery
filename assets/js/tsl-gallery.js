@@ -606,7 +606,7 @@
 					x.li.classList.toggle( 'is-new', n >= 0 && was );
 				} );
 				shown += here.filter( ( x ) => ! x.words ).length;
-				list.ul.scrollLeft = 0;
+				list.ul.scrollTo( { left: 0, behavior: 'instant' } ); // at once: Safari may leave a smooth one half way, when the strip becomes shorter
 			} );
 			// A tile that is now larger asks for a larger picture.
 			gal.querySelectorAll( '.tsl-gal__item:not([hidden]) img.tsl-gal__img' ).forEach( ( img ) => {

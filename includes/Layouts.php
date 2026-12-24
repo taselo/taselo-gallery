@@ -33,7 +33,7 @@ final class Layouts {
 			uasort( $found, static fn( $a, $b ) => $a['order'] <=> $b['order'] );
 			$set = array();
 			foreach ( $found as $key => $def ) {
-				$set[ $key ] = array( 'label' => $def['label'], 'family' => $def['family'] ?? 'more', 'order' => $def['order'] ) + array_fill_keys( (array) $def['is'], true ) + array_filter( array( 'off' => $def['off'] ?? array(), 'recipe' => $def['recipe'] ?? array(), 'art' => $def['art'] ?? array(), 'spin' => $def['spin'] ?? 0, 'looks' => $def['looks'] ?? array() ) );
+				$set[ $key ] = array( 'label' => $def['label'], 'family' => $def['family'] ?? 'more', 'order' => $def['order'] ) + array_fill_keys( (array) $def['is'], true ) + array_filter( array( 'off' => $def['off'] ?? array(), 'recipe' => $def['recipe'] ?? array(), 'art' => $def['art'] ?? array(), 'spin' => $def['spin'] ?? 0, 'looks' => $def['looks'] ?? array(), 'fill' => $def['fill'] ?? '', 'guide' => $def['guide'] ?? array(), 'of' => $def['of'] ?? '', 'style' => $def['style'] ?? '' ) );
 			}
 			self::$all = $set;
 		}

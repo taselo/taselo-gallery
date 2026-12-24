@@ -34,7 +34,7 @@ return array(
 		$size = $is['size'];
 		return array(
 			array(
-				'rest',
+				'pause_place',
 				array( 'key' => 'book_read', 'type' => 'segmented', 'label' => __( 'Reading', 'taselo-gallery' ), 'help' => __( 'Right to left for Arabic, Hebrew, Persian or a manga: the first page is on the right.', 'taselo-gallery' ), 'panel' => $size, 'choices' => array( 'site' => __( 'As the site', 'taselo-gallery' ), 'ltr' => __( 'Left to right', 'taselo-gallery' ), 'rtl' => __( 'Right to left', 'taselo-gallery' ) ), 'default' => 'site', 'show_if' => array( 'layout', array( 'book' ) ) ),
 				array( 'key' => 'book_screen', 'type' => 'segmented', 'label' => __( 'Height', 'taselo-gallery' ), 'panel' => $size, 'choices' => array( 'screen' => __( 'The whole screen', 'taselo-gallery' ), 'set' => __( 'Set it', 'taselo-gallery' ) ), 'default' => 'screen', 'show_if' => array( 'layout', array( 'book' ) ) ),
 				array( 'key' => 'book_height', 'type' => 'range', 'label' => __( 'Height in pixels', 'taselo-gallery' ), 'panel' => $size, 'min' => 320, 'max' => 900, 'step' => 20, 'unit' => 'px', 'default' => 560, 'show_if' => array( 'all', array( array( 'layout', array( 'book' ) ), array( 'book_screen', array( 'set' ) ) ) ) ),
@@ -47,4 +47,13 @@ return array(
 		array( 12, 8, 35, 44, -6 ),
 		array( 49, 8, 35, 44 ),
 	),
+	// How it is filled, and its guide in the panel. at: where each step is (tsl-editor.js: guidePlace).
+	'fill'  => __( 'A book whose pages turn: photos, or the pages of a PDF.', 'taselo-gallery' ),
+	'guide' => array(
+		array( 'at' => 'add', 'title' => __( 'Photos or a PDF', 'taselo-gallery' ), 'text' => __( 'Add your photos, one for each page, or a PDF: its pages come in by themselves.', 'taselo-gallery' ) ),
+		array( 'at' => 'items', 'title' => __( 'The pages in order', 'taselo-gallery' ), 'text' => __( 'The first one is the cover. Drag a page to move it.', 'taselo-gallery' ) ),
+		array( 'at' => 'control:book_read', 'title' => __( 'Which way it opens', 'taselo-gallery' ), 'text' => __( 'From left to right, or from right to left, as in Arabic or in a manga.', 'taselo-gallery' ) ),
+		array( 'at' => 'preview', 'title' => __( 'Turn a page', 'taselo-gallery' ), 'text' => __( 'Drag a corner, or use the arrows: this is what visitors do.', 'taselo-gallery' ) ),
+	),
+	// End of the guide.
 );

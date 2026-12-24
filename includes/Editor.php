@@ -178,7 +178,7 @@ final class Editor {
 		if ( ! is_array( $saved ) ) {
 			return array();
 		}
-		return array_values( $saved );
+		return array_values( array_map( fn( $s ) => is_array( $s ) ? array_replace( $s, array( 'values' => $this->plugin->become( (array) ( $s['values'] ?? array() ) ) ) ) : $s, $saved ) );
 	}
 
 	public function save_styles( WP_REST_Request $request ): WP_REST_Response {
@@ -305,6 +305,19 @@ final class Editor {
 	}
 
 	/** @return array<int, array{id: string, name: string, label: string, count: int}> */
+	/** The gallery the address asks for, when it is not there any more: its key in the trash, or its id if it is gone for good. */
+	private function lost( string $open ): string {
+		$asked = isset( $_GET['collection'] ) ? sanitize_key( wp_unslash( $_GET['collection'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation only.
+		if ( '' === $asked || $asked === $open ) {
+			return '';
+		}
+		$key = $asked;
+		foreach ( (array) get_option( self::TRASH, array() ) as $k => $t ) {
+			$key = (string) ( $t['id'] ?? $k ) === $asked ? (string) $k : $key; // the last one deleted
+		}
+		return $key;
+	}
+
 	private function trashed(): array {
 		$out = array();
 		foreach ( (array) get_option( self::TRASH, array() ) as $id => $t ) {
@@ -810,7 +823,7 @@ final class Editor {
 					'state' => 'on',
 					'items' => array(
 						__( 'Galleries and photos without limits', 'taselo-gallery' ),
-						__( 'Eight layouts, with no gaps', 'taselo-gallery' ),
+						__( 'Nine layouts, with no gaps', 'taselo-gallery' ),
 						__( 'Heights that fit the screen and the words over the photos', 'taselo-gallery' ),
 						__( 'All your photos in one large space: add, search, order', 'taselo-gallery' ),
 						__( 'Upload folders, .zip and .tar files; add photos from the media library', 'taselo-gallery' ),
@@ -1102,12 +1115,14 @@ final class Editor {
 			'galleries'  => $galleries,
 			// The review, the news and one other Taselo plugin, at the top of the list once a gallery is on the site (Asks.php).
 			'ask'        => Framework\Asks::data( $this->plugin, (bool) array_filter( array_column( $galleries, 'live' ) ) ),
+			'lost'       => $this->lost( $collection ),
 			// The page of the galleries comes first, unless there is nothing to see there yet.
-			'home'       => ! isset( $_GET['collection'] ) && ( count( $galleries ) > 1 || ! $galleries[0]['blank'] || $this->trashed() || $import || isset( $_GET['settings'] ) ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation only.
+			'home'       => '' !== $this->lost( $collection ) || ( ! isset( $_GET['collection'] ) && ( count( $galleries ) > 1 || ! $galleries[0]['blank'] || $this->trashed() || $import || isset( $_GET['settings'] ) ) ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation only.
 			'options'    => Framework\Options::for_editor( $this->plugin->options(), array() ),
 			'families'   => Plugin::families(), // the layouts in their groups (layout.php: family, order)
-			'yours'      => self::yours(), // the colours of the site, chosen in Settings, as a quick style
+			'yours'      => self::yours(), // the colours of the site, chosen in the Hub, as a quick style
 			'kinds'      => (object) Plugin::kinds(), // how each is placed, and what it is
+			'guides'     => (object) Plugin::guides(), // how each is filled, step by step (layout.php: fill, guide)
 			'styleKeys'  => $this->plugin->style_keys(),
 			'layoutKeys' => Plugin::layout_keys(),
 			'noHover'    => Plugin::which( 'no_hover' ),
@@ -1122,6 +1137,9 @@ final class Editor {
 			'live'       => array_filter( Items::of( $saved ), static fn( $item ) => 'text' !== $item['kind'] ) || (bool) ( $saved['albums'] ?? array() ),
 			'shortcode'  => '[taselo_gallery collection="' . $collection . '"]',
 			'block'      => '<!-- wp:taselo/gallery {"collection":"' . $collection . '"} /-->',
+			// In a new page the gallery is as wide as the theme lets it be: the columns are those of the preview.
+			'pageBlock'  => '<!-- wp:taselo/gallery {"collection":"' . $collection . '"' . ( wp_is_block_theme() || current_theme_supports( 'align-wide' ) ? ',"align":"wide"' : '' ) . '} /-->',
+			'firstName'  => __( 'Main', 'taselo-gallery' ),
 			'frame'      => add_query_arg( self::PAGE, wp_create_nonce( self::PAGE ), home_url( '/' ) ),
 			'path'       => '/taselo/v1/gallery',
 			'convertScript' => $this->plugin->url( 'assets/js/tsl-convert.js' ) . '?ver=' . $this->plugin->get( 'version' ),
@@ -1199,7 +1217,7 @@ final class Editor {
 		wp_enqueue_script( 'taselo-gallery-frame', $this->plugin->url( 'assets/js/tsl-editor-frame.js' ), array(), (string) $this->plugin->get( 'version' ), true );
 		// The page is the gallery only: no margins of the theme, and how a photo looks when it is picked or moved.
 		wp_register_style( 'taselo-gallery-frame', false, array(), (string) $this->plugin->get( 'version' ) );
-		wp_add_inline_style( 'taselo-gallery-frame', 'html{margin:0!important}body{margin:0!important;padding:0!important;min-height:0}body::before,body::after{display:none!important}#tsl-frame{box-sizing:border-box;padding:0;max-width:none;margin:0}#tsl-frame>*{margin-block:0!important}.tsl-frame-edit .tsl-gal__item{cursor:pointer}.tsl-frame-edit .tsl-gal__item[data-key]{cursor:grab}.tsl-frame-edit .tsl-gal__item.is-picked{z-index:3}.tsl-frame-edit .tsl-gal__item.is-picked::after,.tsl-frame-edit .tsl-gal__item.is-over::after{content:"";position:absolute;inset:0;border-radius:var(--tsl-radius);box-shadow:inset 0 0 0 4px #2563eb,inset 0 0 0 6px #fff;pointer-events:none;z-index:4}.tsl-frame-edit .tsl-gal__item.is-over::after{background:#2563eb55}.tsl-frame-edit .tsl-gal__item.is-moving{opacity:.4}.tsl-frame-edit .tsl-gal--flow .tsl-gal__item{position:relative}' );
+		wp_add_inline_style( 'taselo-gallery-frame', 'html{margin:0!important}body{margin:0!important;padding:0!important;min-height:0}body::before,body::after{display:none!important}#tsl-frame{box-sizing:border-box;padding:0;max-width:none;margin:0}#tsl-frame>*{margin-block:0!important}.tsl-frame-edit .tsl-gal__item{cursor:pointer}.tsl-frame-edit .tsl-gal__item[data-key]{cursor:grab}.tsl-frame-edit .tsl-gal__item.is-picked{z-index:3}.tsl-frame-edit .tsl-gal__item.is-picked::after,.tsl-frame-edit .tsl-gal__item.is-over::after{content:"";position:absolute;inset:0;border-radius:var(--tsl-radius);box-shadow:inset 0 0 0 4px #2563eb,inset 0 0 0 6px #fff;pointer-events:none;z-index:4}.tsl-frame-edit .tsl-gal__item.is-over::after{background:#2563eb55}.tsl-frame-edit .tsl-gal__item.is-moving{opacity:.4}:where(.tsl-frame-edit .tsl-gal--flow) .tsl-gal__item{position:relative}' );
 		wp_enqueue_style( 'taselo-gallery-frame' );
 		?>
 		<!doctype html>
@@ -1221,13 +1239,29 @@ final class Editor {
 	/** @return array<string, string> */
 	private function texts(): array {
 		return array(
+			'Close without saving?' => __( 'Close without saving?', 'taselo-gallery' ),
+			'Your changes will be lost.' => __( 'Your changes will be lost.', 'taselo-gallery' ),
+			'Close without saving' => __( 'Close without saving', 'taselo-gallery' ),
+			'Keep editing' => __( 'Keep editing', 'taselo-gallery' ),
+			'The same for all your Taselo plugins.' => __( 'The same for all your Taselo plugins.', 'taselo-gallery' ),
+			'Choose them in the Hub' => __( 'Choose them in the Hub', 'taselo-gallery' ),
+			'Only people who manage the site.' => __( 'Only people who manage the site.', 'taselo-gallery' ),
+			'Anyone who can edit every page.' => __( 'Anyone who can edit every page.', 'taselo-gallery' ),
+			'Authors can see and change every gallery.' => __( 'Authors can see and change every gallery.', 'taselo-gallery' ),
+			'Large photos' => __( 'Large photos', 'taselo-gallery' ),
+			'Use a watermark' => __( 'Use a watermark', 'taselo-gallery' ),
+			'Saved. Now turn the watermark on in a gallery: Lightbox, Protection.' => __( 'Saved. Now turn the watermark on in a gallery: Lightbox, Protection.', 'taselo-gallery' ),
+			'Keep this look' => __( 'Keep this look', 'taselo-gallery' ),
+			'Create the page' => __( 'Create the page', 'taselo-gallery' ),
+			'Visitors read it at the top. You can change it later.' => __( 'Visitors read it at the top. You can change it later.', 'taselo-gallery' ),
+			'Title of the page' => __( 'Title of the page', 'taselo-gallery' ),
+			'Ready, not in a page yet' => __( 'Ready, not in a page yet', 'taselo-gallery' ),
+			'We make a draft page with it, for you to check.' => __( 'We make a draft page with it, for you to check.', 'taselo-gallery' ),
+			'Done: this gallery is in a page.' => __( 'Done: this gallery is in a page.', 'taselo-gallery' ),
 			'Who can make galleries' => __( 'Who can make galleries', 'taselo-gallery' ),
 			'Administrators' => __( 'Administrators', 'taselo-gallery' ),
-			'Only who looks after the site.' => __( 'Only who looks after the site.', 'taselo-gallery' ),
 			'Editors and administrators' => __( 'Editors and administrators', 'taselo-gallery' ),
-			'Who can change every page of the site.' => __( 'Who can change every page of the site.', 'taselo-gallery' ),
 			'Authors too' => __( 'Authors too', 'taselo-gallery' ),
-			'Who writes and publishes posts. They see and change every gallery.' => __( 'Who writes and publishes posts. They see and change every gallery.', 'taselo-gallery' ),
 			'Write the link of a YouTube, Vimeo, Dailymotion or TikTok video, or of a video or audio file.' => __( 'Write the link of a YouTube, Vimeo, Dailymotion or TikTok video, or of a video or audio file.', 'taselo-gallery' ),
 			'Published'                    => __( 'Published', 'taselo-gallery' ),
 			'Draft saved'                  => __( 'Draft saved', 'taselo-gallery' ),
@@ -1292,7 +1326,7 @@ final class Editor {
 			'The tile grows with its text. A long text goes from side to side.' => __( 'The tile grows with its text. A long text goes from side to side.', 'taselo-gallery' ),
 			'The layout in use does not show texts.' => __( 'The layout in use does not show texts.', 'taselo-gallery' ),
 			'With only one cover, texts are not shown.' => __( 'With only one cover, texts are not shown.', 'taselo-gallery' ),
-			'In any order, a text stays after the same number of photos. When visitors choose a category, it is hidden unless it is in that category.' => __( 'In any order, a text stays after the same number of photos. When visitors choose a category, it is hidden unless it is in that category.', 'taselo-gallery' ),
+			'A text stays after the same number of photos. With a filter, it shows only in its own category.' => __( 'A text stays after the same number of photos. With a filter, it shows only in its own category.', 'taselo-gallery' ),
 			'Photo colour'                 => __( 'Photo colour', 'taselo-gallery' ),
 			'As the gallery'               => __( 'As the gallery', 'taselo-gallery' ),
 			'The file does not change.'    => __( 'The file does not change.', 'taselo-gallery' ),
@@ -1326,9 +1360,18 @@ final class Editor {
 			'2 wide, 3 high' => __( '2 wide, 3 high', 'taselo-gallery' ),
 			'3 wide, 3 high' => __( '3 wide, 3 high', 'taselo-gallery' ),
 			'This layout sizes every photo itself. To make one larger, choose Grid, Bento or Masonry.' => __( 'This layout sizes every photo itself. To make one larger, choose Grid, Bento or Masonry.', 'taselo-gallery' ),
-			'With Captions set to Below, every photo has the same size. To make one larger, choose another place for the captions.' => __( 'With Captions set to Below, every photo has the same size. To make one larger, choose another place for the captions.', 'taselo-gallery' ),
-			'Or drag a side of the photo in the preview: here its height comes from the photo, so only the width changes, up to 2 columns.' => __( 'Or drag a side of the photo in the preview: here its height comes from the photo, so only the width changes, up to 2 columns.', 'taselo-gallery' ),
-			'Or drag a corner or a side of the photo in the preview, up to 3 columns wide and 3 rows high. The photos around it fill the space; on a phone it is never wider than the screen.' => __( 'Or drag a corner or a side of the photo in the preview, up to 3 columns wide and 3 rows high. The photos around it fill the space; on a phone it is never wider than the screen.', 'taselo-gallery' ),
+			'With Captions set to Below, every photo has the same size. Choose another place to make one larger.' => __( 'With Captions set to Below, every photo has the same size. Choose another place to make one larger.', 'taselo-gallery' ),
+			'Or drag a side of the photo in the preview. Only the width changes, up to 2 columns.' => __( 'Or drag a side of the photo in the preview. Only the width changes, up to 2 columns.', 'taselo-gallery' ),
+			'Show me how' => __( 'Show me how', 'taselo-gallery' ),
+			'Next' => __( 'Next', 'taselo-gallery' ),
+			'Back' => __( 'Back', 'taselo-gallery' ),
+			'Got it' => __( 'Got it', 'taselo-gallery' ),
+			'Close the guide' => __( 'Close the guide', 'taselo-gallery' ),
+			'Do not start guides by themselves' => __( 'Do not start guides by themselves', 'taselo-gallery' ),
+			'Show me how, under the layout, starts them when you want.' => __( 'Show me how, under the layout, starts them when you want.', 'taselo-gallery' ),
+			'Guides start by themselves' => __( 'Guides start by themselves', 'taselo-gallery' ),
+			'The first time you choose a layout, a few steps show how it is filled.' => __( 'The first time you choose a layout, a few steps show how it is filled.', 'taselo-gallery' ),
+			'Or drag a corner or a side of the photo in the preview, up to 3 columns and 3 rows.' => __( 'Or drag a corner or a side of the photo in the preview, up to 3 columns and 3 rows.', 'taselo-gallery' ),
 			'Previous item' => __( 'Previous item', 'taselo-gallery' ),
 			'Next item' => __( 'Next item', 'taselo-gallery' ),
 			'Replace' => __( 'Replace', 'taselo-gallery' ),
@@ -1354,7 +1397,7 @@ final class Editor {
 			/* translators: %s: name of the original file. */
 			'Made by your browser: the original, %s, was too big for the server and stays in your media library.' => __( 'Made by your browser: the original, %s, was too big for the server and stays in your media library.', 'taselo-gallery' ),
 			'Photos too big for your server' => __( 'Photos too big for your server', 'taselo-gallery' ),
-			'When the server cannot open a photo, your browser makes a lighter copy for the gallery. The original stays in your media library.' => __( 'When the server cannot open a photo, your browser makes a lighter copy for the gallery. The original stays in your media library.', 'taselo-gallery' ),
+			'When the server cannot open a photo, your browser makes a lighter copy. The original stays.' => __( 'When the server cannot open a photo, your browser makes a lighter copy. The original stays.', 'taselo-gallery' ),
 			'Lighter copy: 2560 pixels' => __( 'Lighter copy: 2560 pixels', 'taselo-gallery' ),
 			'As WordPress does with large photos. Fast pages.' => __( 'As WordPress does with large photos. Fast pages.', 'taselo-gallery' ),
 			'Sharper copy: 3840 pixels' => __( 'Sharper copy: 3840 pixels', 'taselo-gallery' ),
@@ -1383,7 +1426,7 @@ final class Editor {
 			/* translators: %d: number of photos. */
 			'%d selected'                  => __( '%d selected', 'taselo-gallery' ),
 			'Lightbox for every image of the site' => __( 'Lightbox for every image of the site', 'taselo-gallery' ),
-			'The photos in your posts and pages open in the lightbox with a click, as in a gallery. Your posts do not change.' => __( 'The photos in your posts and pages open in the lightbox with a click, as in a gallery. Your posts do not change.', 'taselo-gallery' ),
+			'A click on a photo of a post or page opens it in the lightbox. Your posts do not change.' => __( 'A click on a photo of a post or page opens it in the lightbox. Your posts do not change.', 'taselo-gallery' ),
 			'If Taselo Gallery is deleted' => __( 'If Taselo Gallery is deleted', 'taselo-gallery' ),
 			'Keep the galleries' => __( 'Keep the galleries', 'taselo-gallery' ),
 			'Delete them too' => __( 'Delete them too', 'taselo-gallery' ),
@@ -1409,10 +1452,6 @@ final class Editor {
 			'Address'                      => __( 'Address', 'taselo-gallery' ),
 			'Saved'                        => __( 'Saved', 'taselo-gallery' ),
 			'Colours of your site'         => __( 'Colours of your site', 'taselo-gallery' ),
-			'For every Taselo plugin: galleries and tables offer them as a quick style, Your colours.' => __( 'For every Taselo plugin: galleries and tables offer them as a quick style, Your colours.', 'taselo-gallery' ),
-			'Now they are those of your theme.' => __( 'Now they are those of your theme.', 'taselo-gallery' ),
-			'Use those of the theme'       => __( 'Use those of the theme', 'taselo-gallery' ),
-			'A background of their own'    => __( 'A background of their own', 'taselo-gallery' ),
 			'Main colour'                  => __( 'Main colour', 'taselo-gallery' ),
 			'Price'                        => __( 'Price', 'taselo-gallery' ),
 			'Saving…'                      => __( 'Saving…', 'taselo-gallery' ),
@@ -1451,13 +1490,14 @@ final class Editor {
 			'Link and button' => __( 'Link and button', 'taselo-gallery' ),
 			'Look' => __( 'Look', 'taselo-gallery' ),
 			'Sharing' => __( 'Sharing', 'taselo-gallery' ),
+			'Download' => __( 'Download', 'taselo-gallery' ),
 			'Protection' => __( 'Protection', 'taselo-gallery' ),
 			'Other gallery plugins have galleries on this site.' => __( 'Other gallery plugins have galleries on this site.', 'taselo-gallery' ),
 			/* translators: %s: name of another gallery plugin */
 			'%s has galleries on this site.' => __( '%s has galleries on this site.', 'taselo-gallery' ),
-			'This choice does not suit this layout, so the page shows the first one. Your choice is kept for the other layouts.' => __( 'This choice does not suit this layout, so the page shows the first one. Your choice is kept for the other layouts.', 'taselo-gallery' ),
+			'This choice does not suit this layout: the page shows the first one. Yours is kept for the others.' => __( 'This choice does not suit this layout: the page shows the first one. Yours is kept for the others.', 'taselo-gallery' ),
 			'This effect does not suit this layout, so it shows none here. Your choice is kept for the other layouts.' => __( 'This effect does not suit this layout, so it shows none here. Your choice is kept for the other layouts.', 'taselo-gallery' ),
-			'This layout has no tiles to hover over, so it shows no effect. Your choice is kept for the other layouts.' => __( 'This layout has no tiles to hover over, so it shows no effect. Your choice is kept for the other layouts.', 'taselo-gallery' ),
+			'This layout has no tiles, so no effect shows. Your choice is kept for the others.' => __( 'This layout has no tiles, so no effect shows. Your choice is kept for the others.', 'taselo-gallery' ),
 			'Every layout remembers its own options.' => __( 'Every layout remembers its own options.', 'taselo-gallery' ),
 			/* translators: %s: file name. */
 			'Uploading %s' => __( 'Uploading %s', 'taselo-gallery' ),
@@ -1508,7 +1548,7 @@ final class Editor {
 			'Photos go in a gallery. Open one of this album, or create a new one.' => __( 'Photos go in a gallery. Open one of this album, or create a new one.', 'taselo-gallery' ),
 			'Brings galleries together' => __( 'Brings galleries together', 'taselo-gallery' ),
 			'Photos, videos and audio' => __( 'Photos, videos and audio', 'taselo-gallery' ),
-			'An album brings several galleries together: add them, or create a new one here. To show just a few photos, one gallery is enough.' => __( 'An album brings several galleries together: add them, or create a new one here. To show just a few photos, one gallery is enough.', 'taselo-gallery' ),
+			'An album brings several galleries together: add them, or create a new one here.' => __( 'An album brings several galleries together: add them, or create a new one here.', 'taselo-gallery' ),
 			'Select something first.' => __( 'Select something first.', 'taselo-gallery' ),
 			'Select none' => __( 'Select none', 'taselo-gallery' ),
 			'Add to an album' => __( 'Add to an album', 'taselo-gallery' ),
@@ -1552,10 +1592,10 @@ final class Editor {
 			'This is not a file of Taselo Gallery. Export it again from the other site.' => __( 'This is not a file of Taselo Gallery. Export it again from the other site.', 'taselo-gallery' ),
 			/* translators: %d: number of galleries and albums. */
 			'Exported: %d. On the other site, choose Import galleries from a file on the page of the galleries.' => __( 'Exported: %d. On the other site, choose Import galleries from a file on the page of the galleries.', 'taselo-gallery' ),
-			'The photos are copied to your media library from the other site, which must be online. A photo that is here already is not copied again.' => __( 'The photos are copied to your media library from the other site, which must be online. A photo that is here already is not copied again.', 'taselo-gallery' ),
+			'The photos are copied here: the other site must be online. Photos already here are not copied again.' => __( 'The photos are copied here: the other site must be online. Photos already here are not copied again.', 'taselo-gallery' ),
 			'Copying the photos…'          => __( 'Copying the photos…', 'taselo-gallery' ),
 			'Making the galleries…'        => __( 'Making the galleries…', 'taselo-gallery' ),
-			'The photos that have arrived stay in your media library. Import the file again to go on: they are not copied twice.' => __( 'The photos that have arrived stay in your media library. Import the file again to go on: they are not copied twice.', 'taselo-gallery' ),
+			'The photos that have arrived stay here. Import the file again to go on: none is copied twice.' => __( 'The photos that have arrived stay here. Import the file again to go on: none is copied twice.', 'taselo-gallery' ),
 			'The galleries are published. Put them in your pages with the block or the shortcode.' => __( 'The galleries are published. Put them in your pages with the block or the shortcode.', 'taselo-gallery' ),
 			/* translators: %d: number of photos. */
 			'Hidden photos, kept hidden: %d' => __( 'Hidden photos, kept hidden: %d', 'taselo-gallery' ),
@@ -1598,7 +1638,7 @@ final class Editor {
 			'Photo %1$d: %2$s'             => __( 'Photo %1$d: %2$s', 'taselo-gallery' ),
 			'Choose an item to edit it. Drag to change the order. Click it twice to see it in the lightbox.' => __( 'Choose an item to edit it. Drag to change the order. Click it twice to see it in the lightbox.', 'taselo-gallery' ),
 			'Important point'              => __( 'Important point', 'taselo-gallery' ),
-			'Click the face or the dish: that part is never cut off. Near the middle, a side or a corner it snaps there; hold Alt to place it freely.' => __( 'Click the face or the dish: that part is never cut off. Near the middle, a side or a corner it snaps there; hold Alt to place it freely.', 'taselo-gallery' ),
+			'Click the face or the dish: that part is never cut off. Hold Alt to place it freely.' => __( 'Click the face or the dish: that part is never cut off. Hold Alt to place it freely.', 'taselo-gallery' ),
 			'Left to right'                => __( 'Left to right', 'taselo-gallery' ),
 			'Top to bottom'                => __( 'Top to bottom', 'taselo-gallery' ),
 			'Description (alt text)'       => __( 'Description (alt text)', 'taselo-gallery' ),
@@ -1797,7 +1837,7 @@ final class Editor {
 			'Size of the mark' => __( 'Size of the mark', 'taselo-gallery' ),
 			'Opacity' => __( 'Opacity', 'taselo-gallery' ),
 			'Watermark' => __( 'Watermark', 'taselo-gallery' ),
-			'Your mark on the photos of the galleries where you turn it on: Lightbox, Protection. The files in your media library do not change.' => __( 'Your mark on the photos of the galleries where you turn it on: Lightbox, Protection. The files in your media library do not change.', 'taselo-gallery' ),
+			'Turn it on in each gallery: Lightbox, Protection. The files in your media library do not change.' => __( 'Turn it on in each gallery: Lightbox, Protection. The files in your media library do not change.', 'taselo-gallery' ),
 			'Choose a logo for the watermark.' => __( 'Choose a logo for the watermark.', 'taselo-gallery' ),
 			'Write the text of the watermark.' => __( 'Write the text of the watermark.', 'taselo-gallery' ),
 			'This logo cannot be read here. Upload it to your media library and choose it again.' => __( 'This logo cannot be read here. Upload it to your media library and choose it again.', 'taselo-gallery' ),
@@ -1847,7 +1887,6 @@ final class Editor {
 			'In Design, choose a layout and the options you like.' => __( 'In Design, choose a layout and the options you like.', 'taselo-gallery' ),
 			'Your site changes when you choose Publish.' => __( 'Your site changes when you choose Publish.', 'taselo-gallery' ),
 			'Put it in a page' => __( 'Put it in a page', 'taselo-gallery' ),
-			'In Use it, create a page with this gallery, or add the block to a page you have.' => __( 'In Use it, create a page with this gallery, or add the block to a page you have.', 'taselo-gallery' ),
 			'All the steps' => __( 'All the steps', 'taselo-gallery' ),
 			'First steps' => __( 'First steps', 'taselo-gallery' ),
 			'Hide the first steps' => __( 'Hide the first steps', 'taselo-gallery' ),
@@ -1860,7 +1899,6 @@ final class Editor {
 			'Start: add photos' => __( 'Start: add photos', 'taselo-gallery' ),
 			'Help' => __( 'Help', 'taselo-gallery' ),
 			'Show the first steps' => __( 'Show the first steps', 'taselo-gallery' ),
-			'Done: this gallery is on your site.' => __( 'Done: this gallery is on your site.', 'taselo-gallery' ),
 		);
 	}
 
@@ -1886,7 +1924,7 @@ final class Editor {
 		return array(
 			'key'    => 'yours',
 			'label'  => __( 'Your colours', 'taselo-gallery' ),
-			'title'  => __( 'The colours of your site, chosen in Settings', 'taselo-gallery' ),
+			'title'  => __( 'The colours of your site, chosen in the Hub', 'taselo-gallery' ),
 			'values' => (object) $values,
 		);
 	}

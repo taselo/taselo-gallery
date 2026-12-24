@@ -1,0 +1,56 @@
+/* The collage layout of Taselo Gallery: its own style, printed before its gallery only where one is shown. */
+
+.tsl-gal--laid .tsl-gal__fig {
+	box-shadow: 0 1px 3px rgba(11, 15, 25, 0.16), 0 18px 40px -14px rgba(11, 15, 25, 0.42);
+}
+/* The photo looked at comes over the others. */
+.tsl-gal--collage .tsl-gal__item:focus-within {
+	z-index: 3;
+}
+@media (hover: hover) {
+	.tsl-gal--collage .tsl-gal__item:hover {
+		z-index: 2;
+	}
+}
+
+/* Each photo goes a little faster or slower than the page. The browser moves it by itself, without a script. */
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view()) {
+		.tsl-gal--drift.tsl-gal--placed .tsl-gal__item {
+			--drift: 14px;
+			animation: tsl-collage-drift linear both;
+			animation-timeline: view();
+		}
+		.tsl-gal--drift.tsl-gal--placed .tsl-gal__item:nth-child(3n + 2) { --drift: 34px; }
+		.tsl-gal--drift.tsl-gal--placed .tsl-gal__item:nth-child(3n) { --drift: -18px; }
+		/* One beside the other: a small drift, so they never touch. */
+		.tsl-gal--apart.tsl-gal--drift.tsl-gal--placed .tsl-gal__item { --drift: 0px; }
+		.tsl-gal--apart.tsl-gal--drift.tsl-gal--placed .tsl-gal__item:nth-child(even) { --drift: 4px; }
+	}
+}
+@keyframes tsl-collage-drift {
+	from { translate: 0 var(--drift); }
+	to { translate: 0 calc(-1 * var(--drift)); }
+}
+
+/* Captions below the photos: nothing may cover the words, so the photos stand side by side, one lower than the other. */
+.tsl-gal--flow.tsl-gal--collage .tsl-gal__list {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: clamp(20px, 5cqi, 64px) clamp(12px, 4cqi, 56px);
+	align-items: start;
+}
+.tsl-gal--flow.tsl-gal--collage .tsl-gal__link {
+	aspect-ratio: var(--r, 1);
+}
+.tsl-gal--flow.tsl-gal--collage .tsl-gal__item:nth-child(even) {
+	margin-top: clamp(20px, 9cqi, 110px) !important;
+}
+.tsl-gal--flow.tsl-gal--collage .tsl-gal__item:nth-child(4n + 1) { padding-inline-start: 12% !important; }
+.tsl-gal--flow.tsl-gal--collage .tsl-gal__item:nth-child(4n) { padding-inline-end: 16% !important; }
+.tsl-gal--flow.tsl-gal--collage .tsl-gal__item:only-child {
+	grid-column: 1 / -1;
+	padding-inline: 15% !important;
+}
+.tsl-gal--laid.tsl-gal--cap-below .tsl-gal__fig { box-shadow: none; }
+.tsl-gal--laid.tsl-gal--cap-below .tsl-gal__link { box-shadow: 0 1px 3px rgba(11, 15, 25, 0.16), 0 18px 40px -14px rgba(11, 15, 25, 0.42); }

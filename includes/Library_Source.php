@@ -23,7 +23,7 @@ abstract class Library_Source extends Source {
 
 	/**
 	 * What a gallery holds, in its order. Each item has a kind (photo, text or left) and, for photos: id, name,
-	 * caption, title, alt, link, new, focus.
+	 * caption, title, alt, link, new, focus, video (its address: the photo is the cover), tags (names).
 	 *
 	 * @return array{items: array<int, array<string, mixed>>, hidden: int, first: array<string, mixed>, left: string[], other: string}
 	 */
@@ -172,7 +172,7 @@ abstract class Library_Source extends Source {
 	}
 
 	/** A title that somebody wrote: not the name of the file, nor the title of the photo in the media library. */
-	private static function written( array $item ): string {
+	protected static function written( array $item ): string {
 		$title = self::plain( $item['title'] ?? '' );
 		$id    = (int) $item['id'];
 		$file  = pathinfo( (string) get_attached_file( $id ), PATHINFO_FILENAME );
@@ -243,14 +243,14 @@ abstract class Library_Source extends Source {
 			if ( '' !== self::trouble( $one ) || in_array( $one, Items::photos( $out ), true ) ) {
 				continue;
 			}
-			if ( self::clip( $one ) ) {
-				$url             = (string) wp_get_attachment_url( $one );
+			if ( ! empty( $item['video'] ) || self::clip( $one ) ) {
+				$url             = (string) ( $item['video'] ?? '' ) ?: (string) wp_get_attachment_url( $one );
 				$out['items'][]  = array(
 					'kind'    => Items::file_kind( $url ),
 					'id'      => 'lib' . $one,
 					'url'     => $url,
 					'caption' => self::plain( $item['caption'] ?? '' ) ?: self::plain( get_post_field( 'post_excerpt', $one, 'raw' ) ),
-					'poster'  => (int) get_post_thumbnail_id( $one ),
+					'poster'  => empty( $item['video'] ) ? (int) get_post_thumbnail_id( $one ) : $one,
 				);
 				if ( ! empty( $item['hidden'] ) ) {
 					$out['hidden'][] = 'vlib' . $one;
@@ -266,7 +266,51 @@ abstract class Library_Source extends Source {
 				$out['links'][ $one ] = array( 'url' => $link, 'new' => ! empty( $item['new'] ) );
 			}
 		}
+		$rows = self::photos_in( $in['items'] );
+		if ( array_filter( array_column( $rows, 'tags' ) ) ) {
+			$out['tags'] = static fn( array $added ) => self::photo_tags( $added, $out['items'], $rows );
+		}
 		return $out;
+	}
+
+	/**
+	 * The tags of the photos become categories.
+	 *
+	 * @param int[]                            $added Photos that are new here.
+	 * @param array<int, array<string, mixed>> $items All that comes: videos have their tags too.
+	 * @param array<int, array<string, mixed>> $rows  The photos as they were there, with their tags.
+	 * @return array<string, mixed>
+	 */
+	private static function photo_tags( array $added, array $items, array $rows ): array {
+		$keys = array_fill_keys( array_map( static fn( $one ) => 'i' . $one, $added ), true );
+		foreach ( array_filter( $items, array( Items::class, 'is_file' ) ) as $item ) {
+			$keys[ Items::key( $item ) ] = true;
+		}
+		$categories = array();
+		$tagged     = array();
+		foreach ( $rows as $row ) {
+			$key = isset( $keys[ 'i' . $row['id'] ] ) ? 'i' . $row['id'] : 'vlib' . $row['id'];
+			foreach ( isset( $keys[ $key ] ) ? (array) ( $row['tags'] ?? array() ) : array() as $tag ) {
+				$name                = 't' . substr( md5( mb_strtolower( $tag ) ), 0, 8 );
+				$categories[ $name ] ??= array( 'id' => $name, 'name' => $tag );
+				$tagged[ $key ]      = array_values( array_unique( array_merge( $tagged[ $key ] ?? array(), array( $name ) ) ) );
+			}
+		}
+		return $categories ? array( 'categories' => array_values( $categories ), 'tagged' => $tagged ) : array();
+	}
+
+	/** Captions that were the titles of the media library, and not names of files: ours read them there. */
+	protected static function titled( array $items, array $first ): array {
+		$found = false;
+		foreach ( 'none' === ( $first['captions'] ?? 'none' ) ? array() : $items as $item ) {
+			$id = (int) ( $item['id'] ?? 0 );
+			if ( '' !== self::plain( $item['caption'] ?? '' ) || '' !== self::written( $item ) || '' !== self::plain( get_post_field( 'post_excerpt', $id, 'raw' ) ) ) {
+				return $first;
+			}
+			$title = sanitize_title( self::plain( get_post_field( 'post_title', $id, 'raw' ) ) );
+			$found = $found || ! in_array( $title, array( '', sanitize_title( pathinfo( (string) get_attached_file( $id ), PATHINFO_FILENAME ) ) ), true );
+		}
+		return $found ? $first + array( 'caption_source' => 'title' ) : $first;
 	}
 
 	/* For the options ------------------------------------------------------------------------ */
@@ -280,7 +324,7 @@ abstract class Library_Source extends Source {
 		}
 		$best = '';
 		$far  = INF;
-		foreach ( array( '1' => 1, '4/3' => 4 / 3, '3/2' => 1.5, '16/9' => 16 / 9, '4/5' => 0.8 ) as $name => $value ) {
+		foreach ( array( '1' => 1, '4/3' => 4 / 3, '3/2' => 1.5, '16/9' => 16 / 9, '4/5' => 0.8, '2/3' => 2 / 3, '9/16' => 9 / 16 ) as $name => $value ) {
 			$off = abs( log( $width / $height / $value ) );
 			if ( $off < $far ) {
 				$far  = $off;
@@ -292,7 +336,7 @@ abstract class Library_Source extends Source {
 
 	/** Options with a value, within our limits. */
 	protected static function options( array $options ): array {
-		$limits = array( 'columns' => array( 1, 8 ), 'columns_tablet' => array( 1, 6 ), 'columns_mobile' => array( 1, 4 ), 'gap' => array( 0, 48 ), 'row_height' => array( 120, 480 ) );
+		$limits = array( 'columns' => array( 1, 10 ), 'columns_tablet' => array( 1, 8 ), 'columns_mobile' => array( 1, 6 ), 'gap' => array( 0, 48 ), 'row_height' => array( 60, 480 ) );
 		foreach ( $limits as $key => $limit ) {
 			if ( isset( $options[ $key ] ) ) {
 				$options[ $key ] = is_numeric( $options[ $key ] ) && ( 'gap' === $key || (int) $options[ $key ] > 0 ) ? max( $limit[0], min( $limit[1], (int) $options[ $key ] ) ) : null;

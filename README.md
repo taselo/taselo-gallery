@@ -10,7 +10,7 @@ Fast, beautiful galleries for WordPress with no gaps: nine layouts, full control
 |---|---|
 | ![A gallery on a site: the showcase layout, with categories and no gaps.](.github/screenshot-1.jpg) | ![The panel: the real gallery on one side, the layouts and their options on the other.](.github/screenshot-2.jpg) |
 | A gallery on a site, with categories and no gaps. | The panel: the real gallery on one side, its options on the other. |
-| ![The lightbox, with zoom, slideshow, thumbnails and a link for each photo.](.github/screenshot-3.jpg) | ![Nine layouts: grid, bento, masonry, justified, showcase, wide first, curtains, carousel and book.](.github/screenshot-4.jpg) |
+| ![The lightbox, with zoom, slideshow, thumbnails and a link for each photo.](.github/screenshot-3.jpg) | ![Nine layouts: grid, bento, masonry, justified, showcase, collage, curtains, carousel and book.](.github/screenshot-4.jpg) |
 | The lightbox, with zoom, slideshow and thumbnails. | Nine layouts. |
 
 This is the source code of the free plugin [Taselo Gallery](https://wordpress.org/plugins/taselo-gallery/), with its JavaScript and CSS as we write them (on WordPress.org the same files are minified), plus the `tokens/` folder (see below) and the pictures of this page (`.github/`). Guide: [taselo.com/docs/gallery](https://taselo.com/docs/gallery).

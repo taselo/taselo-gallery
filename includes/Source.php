@@ -38,6 +38,16 @@ abstract class Source {
 		return array();
 	}
 
+	/** Whether its blocks, with the plugin off, leave something bare in the page, that our gallery takes the place of. */
+	public function leaves(): bool {
+		return false;
+	}
+
+	/** @return string[] Its blocks that have others inside, and show nothing when the plugin is off. */
+	public function around(): array {
+		return array();
+	}
+
 	/**
 	 * What is brought and what is not, for the owner.
 	 *
@@ -175,7 +185,7 @@ abstract class Source {
 	public static function layout( string $display ): string {
 		foreach ( static::LAYOUTS as $word => $layout ) {
 			if ( '' !== $display && str_contains( $display, (string) $word ) ) {
-				return isset( Plugin::layouts()[ $layout ] ) ? $layout : '';
+				return isset( Plugin::kinds()[ $layout ] ) ? $layout : '';
 			}
 		}
 		return '';

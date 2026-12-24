@@ -49,4 +49,12 @@ return array(
 		array( 71, 6, 8, 48, 0, 0.6 ),
 		array( 82, 6, 8, 48, 0, 0.6 ),
 	),
+	// How it is filled, and its guide in the panel. at: where each step is (tsl-editor.js: guidePlace).
+	'fill'  => __( 'Narrow strips of photo: the one that is touched opens.', 'taselo-gallery' ),
+	'guide' => array(
+		array( 'at' => 'items', 'title' => __( 'Your photos', 'taselo-gallery' ), 'text' => __( 'Upright photos, or with the subject in the middle, read best in a strip. Drag them in order.', 'taselo-gallery' ) ),
+		array( 'at' => 'control:strips', 'title' => __( 'How many in a row', 'taselo-gallery' ), 'text' => __( 'Fewer strips are wider: easier to understand before they open.', 'taselo-gallery' ) ),
+		array( 'at' => 'preview', 'title' => __( 'Try it', 'taselo-gallery' ), 'text' => __( 'Go over a strip with the mouse: it opens, and the others make room.', 'taselo-gallery' ) ),
+	),
+	// End of the guide.
 );

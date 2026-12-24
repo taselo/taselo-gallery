@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Hub {
 
-	/** The colours of the site, chosen once in the Settings of any Taselo plugin (Hub::site_colours). */
+	/** The colours of the site, chosen once in the Hub (Hub::site_colours). */
 	public const COLOURS = 'taselo_colours';
 
 	/**
@@ -112,7 +112,7 @@ final class Hub {
 	public static function assets(): void {
 		[ $build, $base ] = Assets::newest();
 		wp_enqueue_style( 'taselo-hub', $base . 'css/tsl-hub.css', array( 'taselo-admin' ), (string) $build );
-		wp_enqueue_script( 'taselo-hub', $base . 'engine/tsl-hub.js', array(), (string) $build, true );
+		wp_enqueue_script( 'taselo-hub', $base . 'engine/tsl-hub.js', array( 'taselo-admin' ), (string) $build, true );
 		if ( self::missing() ) {
 			// The window of WordPress with the page of a plugin and its Install Now button.
 			add_thickbox();
@@ -126,6 +126,23 @@ final class Hub {
 				'start'      => __( 'Start the animation', 'taselo-gallery' ),
 				'stop'       => __( 'Stop the animation', 'taselo-gallery' ),
 				'again'      => __( 'Play the animation again', 'taselo-gallery' ),
+				'colours'    => self::may_colour() ? array(
+					'now'   => self::colours_now(),
+					'ajax'  => admin_url( 'admin-ajax.php' ),
+					'nonce' => wp_create_nonce( 'taselo_colours' ),
+					'words' => array(
+						'Colours of your site' => __( 'Colours of your site', 'taselo-gallery' ),
+						'Choose them once: every Taselo plugin has them among its quick styles, as Your colours.' => __( 'Choose them once: every Taselo plugin has them among its quick styles, as Your colours.', 'taselo-gallery' ),
+						'Main colour'          => __( 'Main colour', 'taselo-gallery' ),
+						'Text'                 => __( 'Text', 'taselo-gallery' ),
+						'Background'           => __( 'Background', 'taselo-gallery' ),
+						'Now they are your theme’s colours.' => __( 'Now they are your theme’s colours.', 'taselo-gallery' ),
+						'Use the colours of the theme' => __( 'Use the colours of the theme', 'taselo-gallery' ),
+						'Save the colours'     => __( 'Save the colours', 'taselo-gallery' ),
+						'Saved'                => __( 'Saved', 'taselo-gallery' ),
+						'It did not work. Try again.' => __( 'It did not work. Try again.', 'taselo-gallery' ),
+					),
+				) : null,
 			)
 		);
 	}
@@ -157,6 +174,9 @@ final class Hub {
 			</ul>
 			<?php
 			self::more();
+			if ( $here && self::may_colour() ) {
+				echo '<section class="tsl-hub__colours" id="tsl-colours"></section>'; // drawn by tsl-hub.js
+			}
 			self::news();
 			do_action( 'taselo_hub_foot' );
 			self::help( $here );
@@ -463,7 +483,7 @@ final class Hub {
 
 	/**
 	 * The colours of the site, for every Taselo plugin: the main colour and the text, and a background when one was
-	 * chosen. Those chosen in the Settings of a plugin; else the main colour and the text of the theme, when its palette names them.
+	 * chosen. Those chosen in the Hub; else the main colour and the text of the theme, when its palette names them.
 	 * Each plugin offers them as a quick style, Your colours.
 	 *
 	 * @return array{main: string, ink: string, bg: string, from: string} from: mine, theme, or '' when there is none.
@@ -482,9 +502,70 @@ final class Hub {
 		return $theme + array( 'bg' => '', 'from' => '' !== $theme['main'] ? 'theme' : '' );
 	}
 
-	/** The colours of the site and those of the theme, for the Settings of a plugin. */
+	/** The colours of the site and those of the theme, for the Hub and the Settings of a plugin. */
 	public static function colours_now(): array {
 		return self::site_colours() + array( 'theme' => self::theme_colours() );
+	}
+
+	private static function may_colour(): bool {
+		return current_user_can( 'manage_options' );
+	}
+
+	/** The colours chosen in the Hub (wp_ajax_taselo_colours). */
+	public static function save_colours(): void {
+		check_ajax_referer( 'taselo_colours', 'nonce' );
+		if ( ! self::may_colour() ) {
+			wp_send_json_error( null, 403 );
+		}
+		$sent = isset( $_POST['colours'] ) ? json_decode( sanitize_text_field( wp_unslash( $_POST['colours'] ) ), true ) : null;
+		if ( ! is_array( $sent ) ) {
+			wp_send_json_error( null, 400 );
+		}
+		self::set_colours( $sent ); // Each colour is cleaned there.
+		wp_send_json_success( self::colours_now() );
+	}
+
+	/**
+	 * Once, on the first page seen after a plugin is activated: where to start. Only for a plugin with nothing made yet, on the
+	 * pages where one lands after installing, and never again. With several at once, one line for all of them.
+	 */
+	public static function hello(): void {
+		$screen = get_current_screen();
+		if ( ! $screen || ! in_array( $screen->id, array( 'plugins', 'plugin-install', 'dashboard' ), true ) || ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+		$met  = (array) get_option( 'taselo_met', array() );
+		$new  = array_diff_key( (array) ( $GLOBALS['taselo_products'] ?? array() ), array_flip( $met ) );
+		if ( ! $new ) {
+			return;
+		}
+		update_option( 'taselo_met', array_values( array_unique( array_merge( $met, array_map( 'strval', array_keys( $new ) ) ) ) ), false );
+		$start = array();
+		foreach ( $new as $slug => $product ) {
+			$tell = isset( $product['hub'] ) && is_callable( $product['hub'] ) ? (array) $product['hub']() : array();
+			if ( empty( $tell['facts'] ) && current_user_can( (string) ( $product['capability'] ?? 'manage_options' ) ) ) {
+				$start[ $slug ] = array( (string) $product['name'], (string) ( $tell['open'] ?? __( 'Open', 'taselo-gallery' ) ) );
+			}
+		}
+		if ( ! $start ) {
+			return;
+		}
+		if ( 1 === count( $start ) ) {
+			[ $name, $label ] = reset( $start );
+			/* translators: %s: the name of a plugin. */
+			$text = sprintf( __( '%s is ready.', 'taselo-gallery' ), $name );
+			$url  = admin_url( 'admin.php?page=' . key( $start ) );
+		} else {
+			$text  = __( 'Your Taselo plugins are ready.', 'taselo-gallery' );
+			$label = __( 'See where to start', 'taselo-gallery' );
+			$url   = admin_url( 'admin.php?page=taselo' );
+		}
+		printf(
+			'<div class="notice notice-success is-dismissible"><p><strong>%1$s</strong> &nbsp;<a class="button button-primary" href="%2$s">%3$s</a></p></div>',
+			esc_html( $text ),
+			esc_url( $url ),
+			esc_html( $label )
+		);
 	}
 
 	/** The main colour and the text of the theme, from the names most themes give them in their palette. */

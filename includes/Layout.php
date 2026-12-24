@@ -40,13 +40,31 @@ final class Layout {
 	private const PAD     = 40;
 	private const READ    = 620;
 
+	/**
+	 * Free places, for a recipe that asks for them (free), on phones and on wider screens: each photo's side (1 the end,
+	 * 0 the start), how far from it and how wide, in parts of the width. They come again from the first, the other way round.
+	 */
+	private const FREE = array(
+		's' => array( array( 1, 0.0, 0.8 ), array( 0, 0.0, 0.54 ), array( 1, 0.05, 0.6 ), array( 0, 0.06, 0.8 ) ),
+		'm' => array( array( 1, 0.05, 0.5 ), array( 0, 0.0, 0.46 ), array( 1, 0.0, 0.36 ), array( 0, 0.12, 0.44 ), array( 1, 0.12, 0.42 ) ),
+	);
+
 	/** Longest row considered, so long galleries stay quick to lay out. */
 	private const MAX_ROW = 12;
+
+	/** Rows lower than these are for many small photos: they hold more of them, and narrower ones. */
+	private const LOW_ROW = array(
+		's'  => 80,
+		'm'  => 80,
+		'l'  => 120,
+		'xl' => 138,
+	);
 
 	/**
 	 * Tiles for every screen size.
 	 *
-	 * @param array<string,mixed> $plan   The layout's recipe (its layout.php: recipe): place grid, columns or rows; lead,
+	 * @param array<string,mixed> $plan   The layout's recipe (its layout.php: recipe): place grid, columns, rows or free
+	 *                                    (overlap: the option that says how much its photos cover one another); lead,
 	 *                                    the first photos larger (three: one large and two beside it; one: across the
 	 *                                    full width), by screen size; pattern, sizes the photos take in turn in a grid.
 	 * @param float[]             $ratios Width divided by height, one per photo.
@@ -178,6 +196,10 @@ final class Layout {
 		$gap   = self::gap_of( $opts, $size );
 		$row   = self::row_of( $opts, $size ) * $low / $width;
 		$free  = 'columns' === $plan['place'] || ( 'grid' === $plan['place'] && 'original' === $opts['ratio'] );
+		if ( 'free' === $plan['place'] ) {
+			$free    = true;
+			$columns = 2;
+		}
 		$cell  = ( $low - $gap * ( $columns - 1 ) ) / $columns;
 		$band  = array();
 		$tries = array();
@@ -305,6 +327,9 @@ final class Layout {
 		if ( ! $count ) {
 			return array( 'height' => array( 0, 0 ), 'tiles' => array() );
 		}
+		if ( 'free' === $plan['place'] ) {
+			return self::free( $ratios, $size, (string) ( $opts[ $plan['overlap'] ?? '' ] ?? 'little' ) );
+		}
 		if ( 'columns' === $plan['place'] || ( 'grid' === $plan['place'] && 'original' === $opts['ratio'] ) ) {
 			$wide = array();
 			foreach ( $ratios as $i => $r ) {
@@ -362,6 +387,71 @@ final class Layout {
 	}
 
 	/**
+	 * Photos in their own shape, of different sizes, laid by hand: each goes to its place across, and as high as the
+	 * photos already there let it. One that stands beside another begins part of the way down it; one under another
+	 * covers its edge a little (overlap: none, little, lot).
+	 *
+	 * @param float[] $ratios
+	 * @return array{height: float[], tiles: array<int, array<string, float[]>>}
+	 */
+	private static function free( array $ratios, string $size, string $overlap ): array {
+		$places = self::FREE[ 's' === $size ? 's' : 'm' ];
+		$cover  = array( 'none' => -0.03, 'lot' => 0.24 )[ $overlap ] ?? 0.12;
+		$space  = 'none' === $overlap ? 0.025 : 0.0;
+		$count  = count( $ratios );
+		$boxes  = array();
+		$tall   = 0.0;
+		$high   = static function ( float $x, float $w, float $h, array $boxes ) use ( $overlap, $cover, $space ): float {
+			$y = 0.0;
+			foreach ( array_slice( $boxes, -6 ) as [ $bx, $by, $bw, $bh ] ) {
+				$both = min( $x + $w, $bx + $bw ) - max( $x, $bx );
+				if ( $both <= -$space ) {
+					$y = max( $y, $by + 0.18 * $bh ); // beside it: never above it
+				} elseif ( 'none' !== $overlap && $both < 0.3 * min( $w, $bw ) ) {
+					$y = max( $y, $by + ( 'lot' === $overlap ? 0.42 : 0.55 ) * $bh ); // over its corner
+				} else {
+					$y = max( $y, $by + $bh - $cover * min( $h, $bh ) );
+				}
+			}
+			return $y;
+		};
+		foreach ( array_values( $ratios ) as $i => $r ) {
+			[ $end, $from, $w ] = $places[ $i % count( $places ) ];
+			$end = (int) floor( $i / count( $places ) ) % 2 ? 1 - $end : $end;
+			// A tall photo is narrower and a wide one wider, so none is much larger than the others.
+			$w = 1 === $count ? min( 0.8, 0.62 * sqrt( $r ) ) : min( 1 - $from, $w * max( 0.76, min( 1.24, sqrt( $r / 1.2 ) ) ) );
+			$x = 1 === $count ? ( 1 - $w ) / 2 : ( $end ? 1 - $from - $w : $from );
+			$h = $w / $r;
+			$y = $high( $x, $w, $h, $boxes );
+			// The other side is much emptier: there, so no side stays empty for long.
+			if ( $count > 1 && $high( 1 - $x - $w, $w, $h, $boxes ) < $y - 0.12 ) {
+				$x = 1 - $x - $w;
+				$y = $high( $x, $w, $h, $boxes );
+			}
+			// Two photos cover one another or stand clearly apart: never a thin line between them.
+			foreach ( 'none' === $overlap ? array() : array_slice( $boxes, -6 ) as [ $bx, $by, $bw, $bh ] ) {
+				$both = min( $x + $w, $bx + $bw ) - max( $x, $bx );
+				if ( abs( $both ) < 0.025 && $y < $by + $bh && $y + $h > $by ) {
+					$x += $bx < $x ? 0.025 + $both : 0;
+					$w -= 0.025 + $both;
+					$h  = $w / $r;
+				}
+			}
+			foreach ( 'none' === $overlap ? array() : array_slice( $boxes, -6 ) as [ $bx, $by, $bw, $bh ] ) {
+				if ( min( $x + $w, $bx + $bw ) > max( $x, $bx ) && abs( $y - $by - $bh ) < 0.02 ) {
+					$y = $by + $bh + 0.025;
+				}
+			}
+			$boxes[] = array( $x, $y, $w, $h );
+			$tall    = max( $tall, $y + $h );
+		}
+		return array(
+			'height' => array( $tall, 0.0 ),
+			'tiles'  => array_map( static fn( $b ) => self::tile( array( $b[0], 0.0 ), array( $b[1], 0.0 ), array( $b[2], 0.0 ), array( $b[3], 0.0 ) ), $boxes ),
+		);
+	}
+
+	/**
 	 * Rows filled edge to edge, split where their heights come out most even.
 	 *
 	 * @return float[] Where the last row ends.
@@ -372,14 +462,17 @@ final class Layout {
 		foreach ( $ratios as $i => $r ) {
 			$sum[ $i + 1 ] = $sum[ $i ] + $r;
 		}
-		$cost = array( 0.0 );
-		$from = array( 0 );
+		$small  = $target / self::LOW_ROW[ (string) array_search( $width, self::SIZES, true ) ];
+		$most   = $small < 1 ? 40 : self::MAX_ROW;
+		$narrow = $small < 1 ? max( 0.0, 80 * ( 1.4 * $small - 0.4 ) ) : 80;
+		$cost   = array( 0.0 );
+		$from   = array( 0 );
 		for ( $j = 1; $j <= $count; $j++ ) {
 			$cost[ $j ] = INF;
-			for ( $i = max( 0, $j - self::MAX_ROW ); $i < $j; $i++ ) {
+			for ( $i = max( 0, $j - $most ); $i < $j; $i++ ) {
 				$h = max( 1.0, ( $width - $gap * ( $j - $i - 1 ) ) / ( $sum[ $j ] - $sum[ $i ] ) );
 				// A photo narrower than a finger is not a photo any more (80 here is about 60 on a phone, inside a frame): such a row is the last choice.
-				$c = $cost[ $i ] + log( $h / $target ) ** 2 + ( $h * min( array_slice( $ratios, $i, $j - $i ) ) < 80 ? 4 : 0 );
+				$c = $cost[ $i ] + log( $h / $target ) ** 2 + ( $h * min( array_slice( $ratios, $i, $j - $i ) ) < $narrow ? 4 : 0 );
 				if ( $c < $cost[ $j ] - 1e-9 ) { // A tie is a tie in every language.
 					$cost[ $j ] = $c;
 					$from[ $j ] = $i;

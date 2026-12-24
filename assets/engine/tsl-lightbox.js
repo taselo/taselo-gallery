@@ -4,7 +4,7 @@
  *
  *   TaseloLightbox.open( items, index, opener, options? )
  *   options.more = async () => more items, [] when there are none; options.total = how many in all.
- *   options = { thumbs, zoom, slideshow, share, download, captions, info, ambient, seconds }
+ *   options = { thumbs, zoom, full, slideshow, share, download, captions, info, ambient, seconds }
  *   options.download = a button that saves the file of the photo (not of a YouTube or Vimeo video).
  *   options.protect = no menu to save the photo and no dragging it away (the Download button, when on, still saves it).
  *   options.open = how it opens: grow (from options.from, a picture on the page), fade, rise or none.
@@ -44,7 +44,7 @@
 	}
 
 	const MAX_ZOOM = 4;
-	const DEFAULTS = { thumbs: true, zoom: true, slideshow: true, share: true, download: false, protect: false, captions: true, info: false, ambient: true, seconds: 4, open: 'grow', change: 'fade', networks: [] };
+	const DEFAULTS = { thumbs: true, zoom: true, full: false, slideshow: true, share: true, download: false, protect: false, captions: true, info: false, ambient: true, seconds: 4, open: 'grow', change: 'fade', networks: [] };
 
 	/** Seconds from "90", "90s", "1m30s" or "1h2m3s" (a start time in a link): 0 when there is none. */
 	function seconds( text ) {
@@ -86,6 +86,7 @@
 
 	const ICONS = {
 		zoom: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6"/><path class="is-plus" d="M11 8v6"/>',
+		full: '<path class="is-plus" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="is-pause" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
 		play: '<path class="is-play" d="M8 5v14l11-7z"/><path class="is-pause" d="M8 5v14M16 5v14"/>',
 		share: '<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
 		sheet: '<path d="M12 15V4M8 8l4-4 4 4M7 12H5.5v8h13v-8H17"/>',
@@ -196,6 +197,7 @@
 		const count = el( 'p', 'tsl-lightbox__count' );
 		const tools = el( 'div', 'tsl-lightbox__tools' );
 		const zoomBtn = button( 'zoom', t( 'Zoom in' ) );
+		const fullBtn = button( 'full', t( 'Full screen' ) );
 		const playBtn = button( 'play', t( 'Play slideshow' ) );
 		// On a phone or a tablet, the system's own share menu. It can copy the link too.
 		const sheet = !! navigator.share && window.matchMedia( '(pointer: coarse)' ).matches;
@@ -218,7 +220,7 @@
 			return index;
 		} };
 
-		tools.append( ...( o.zoom ? [ zoomBtn ] : [] ), ...( many && o.slideshow ? [ playBtn ] : [] ), ...( o.share ? [ shareBtn ] : [] ), ...( o.share && menu ? [ menu ] : [] ), ...( o.download ? [ saveBtn ] : [] ), ...adds.flatMap( ( x ) => ( x.tools ? x.tools( v ) : [] ) ), closeBtn );
+		tools.append( ...( o.zoom ? [ zoomBtn ] : [] ), ...( many && o.slideshow ? [ playBtn ] : [] ), ...( o.share ? [ shareBtn ] : [] ), ...( o.share && menu ? [ menu ] : [] ), ...( o.download ? [ saveBtn ] : [] ), ...adds.flatMap( ( x ) => ( x.tools ? x.tools( v ) : [] ) ), ...( o.full && document.fullscreenEnabled ? [ fullBtn ] : [] ), closeBtn );
 		bar.append( count, tools );
 		adds.forEach( ( x ) => x.start && x.start( v ) );
 		dialog.append( ...( o.ambient ? [ ambient ] : [] ), bar, stage, ...( many ? [ prevBtn, nextBtn ] : [] ), caption, ...( many && o.thumbs ? [ strip ] : [] ), toast, status );
@@ -847,6 +849,37 @@
 		prevBtn.addEventListener( 'click', () => go( -1 ) );
 		nextBtn.addEventListener( 'click', () => go( 1 ) );
 		zoomBtn.addEventListener( 'click', () => toggleZoom() );
+		// The page goes full screen, with the lightbox over it (a dialog cannot by itself). Escape leaves it; the next one closes.
+		let filled = false; // full screen by this button: closing leaves it
+		const unfill = () => ( document.fullscreenElement ? document.exitFullscreen().catch( () => {} ) : Promise.resolve() );
+		const onFull = () => {
+			const on = !! document.fullscreenElement;
+			filled = filled && on;
+			fullBtn.classList.toggle( 'is-on', on );
+			fullBtn.setAttribute( 'aria-label', on ? t( 'Exit full screen' ) : t( 'Full screen' ) );
+			fullBtn.title = fullBtn.getAttribute( 'aria-label' );
+			// Safari puts the full screen page over the dialog: opened again at once, the dialog is on top.
+			const top = on && document.elementFromPoint( innerWidth / 2, innerHeight / 2 );
+			if ( top && dialog.open && ! dialog.contains( top ) ) {
+				const focused = stage.contains( document.activeElement ) ? document.activeElement : fullBtn;
+				const { scrollLeft, scrollTop } = stage;
+				dialog.style.animation = 'none';
+				dialog.close();
+				dialog.showModal();
+				stage.scrollTo( { left: scrollLeft, top: scrollTop, behavior: 'instant' } );
+				focused.focus( { preventScroll: true } );
+			}
+		};
+		onFull();
+		document.addEventListener( 'fullscreenchange', onFull );
+		fullBtn.addEventListener( 'click', () => {
+			if ( document.fullscreenElement ) {
+				unfill();
+				return;
+			}
+			filled = true;
+			document.documentElement.requestFullscreen().catch( () => ( filled = false ) );
+		} );
 		playBtn.addEventListener( 'click', () => ( timer ? stop() : play() ) );
 		// A link pressed for the visitor: it saves the file, or opens it in a new tab.
 		const follow = ( props ) => {
@@ -1012,7 +1045,14 @@
 			if ( closed ) {
 				return;
 			}
+			if ( filled ) {
+				// The page as it was first, then the photo goes back to its place in it.
+				filled = false;
+				unfill().then( () => requestAnimationFrame( () => requestAnimationFrame( close ) ) );
+				return;
+			}
 			closed = true;
+			document.removeEventListener( 'fullscreenchange', onFull );
 			// The gallery behind may want to be where the last photo seen is.
 			if ( items[ index ] && typeof items[ index ].back === 'function' ) {
 				items[ index ].back();
@@ -1068,7 +1108,7 @@
 				close();
 			}
 		} );
-		dialog.addEventListener( 'close', close ); // closed by the browser itself
+		dialog.addEventListener( 'close', () => ! dialog.open && close() ); // closed by the browser itself
 		// Some browsers close it without saying so (a gesture, a script): the page must scroll again all the same.
 		new MutationObserver( () => ! dialog.open && dialog.isConnected && close() ).observe( dialog, { attributes: true, attributeFilter: [ 'open' ] } );
 		const onResize = () => {

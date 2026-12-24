@@ -101,7 +101,7 @@ final class With_Tables {
 			'icon'    => 'picture',
 			'title'   => __( 'A gallery of Taselo Gallery', 'taselo-gallery' ),
 			'choices' => $choices,
-			'help'    => __( 'The cell shows its first photo; a click opens them all in the lightbox. Change the gallery and the table follows.', 'taselo-gallery' ),
+			'help'    => __( 'The cell shows the first photo; a click opens them all. Change the gallery and the table follows.', 'taselo-gallery' ),
 			'empty'   => __( 'First make a gallery with some photos, in Taselo Gallery.', 'taselo-gallery' ),
 		);
 		return $data;

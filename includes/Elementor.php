@@ -72,6 +72,7 @@ final class Elementor {
 				array(
 					'galleries' => $this->plugin->block_data()['galleries'],
 					'panel'     => admin_url( 'admin.php?page=taselo-gallery&collection=' ),
+					'becomes'   => (object) array_filter( array_column( $this->plugin->options(), 'becomes', 'key' ) ),
 					'text'      => array(
 						'Choose the photos'               => __( 'Choose the photos', 'taselo-gallery' ),
 						'Create the gallery'              => __( 'Create the gallery', 'taselo-gallery' ),
@@ -113,6 +114,11 @@ final class Elementor {
 			$value = $settings[ self::PREFIX . $c['key'] ] ?? '';
 			if ( 'range' === $c['type'] ) {
 				$value = is_array( $value ) ? ( $value['size'] ?? '' ) : $value;
+			}
+			if ( 'ticks' === $c['builder'] && is_array( $value ) ) {
+				$value = implode( ',', array_intersect( array_keys( (array) $c['choices'] ), $value ) );
+			} elseif ( 'lines' === $c['builder'] ) {
+				$value = implode( '|', array_map( 'trim', preg_split( '/\r?\n/', str_replace( '|', ' ', (string) $value ) ) ) );
 			}
 			if ( null !== $value && '' !== $value && ! is_array( $value ) ) {
 				$out[ $c['key'] ] = 'toggle' === $c['type'] ? 'yes' === $value : $value;

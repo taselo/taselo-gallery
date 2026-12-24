@@ -4,7 +4,7 @@
  *
  * Several galleries (collections), each with images and its design. Every block
  * can override it: the layout (grid, masonry, justified, showcase,
- * wide first, carousel), columns per device, spacing, shape, corners, hover effect,
+ * collage, carousel), columns per device, spacing, shape, corners, hover effect,
  * captions, lightbox, "show more". Positions come from Layout, so there are no gaps.
  *
  * An add-on joins in through the filters and actions called taselo_gallery_…: layouts,
@@ -72,7 +72,71 @@ final class Plugin extends Framework\Plugin {
 
 	/** @return array<string, string> */
 	public static function layouts(): array {
-		return array_map( static fn( $l ) => (string) $l['label'], self::layout_set() );
+		return array_map( static fn( $l ) => (string) $l['label'], array_filter( self::layout_set(), static fn( $l ) => empty( $l['of'] ) ) );
+	}
+
+	/**
+	 * A layout may have styles, each laid out in a way of its own: its layout says which option chooses them (style),
+	 * and each style, a layout that is not in the list by itself, whose it is (of). A layout with a recipe of its own is
+	 * its own first style. Here, those styles by layout.
+	 *
+	 * @return array<string, array{0: string, 1: string[]}> Layout => the option that chooses, and its styles.
+	 */
+	private static function styled_layouts(): array {
+		$set = self::layout_set();
+		$out = array();
+		foreach ( $set as $key => $l ) {
+			if ( ! empty( $l['style'] ) ) {
+				$out[ (string) $key ] = array( (string) $l['style'], array_merge( empty( $l['recipe'] ) ? array() : array( (string) $key ), array_map( 'strval', array_keys( array_filter( $set, static fn( $x ) => ( $x['of'] ?? '' ) === $key ) ) ) ) );
+			}
+		}
+		return $out;
+	}
+
+	/** The options as they are laid out: a layout with styles becomes the style chosen in it. */
+	public static function styled( array $opts ): array {
+		$of = self::styled_layouts()[ (string) ( $opts['layout'] ?? '' ) ] ?? null;
+		if ( $of && $of[1] ) {
+			$style          = (string) ( $opts[ $of[0] ] ?? '' );
+			$opts['layout'] = in_array( $style, $of[1], true ) ? $style : $of[1][0];
+		}
+		return $opts;
+	}
+
+	/**
+	 * A rule of an option (Options: show_if) that names styles, written with the layout they are of and the option that
+	 * chooses them: the panel, the block and Elementor know only those.
+	 */
+	private static function rule_by_style( ?array $rule, array $styled ): ?array {
+		if ( null === $rule ) {
+			return null;
+		}
+		if ( 'all' === $rule[0] || 'any' === $rule[0] ) {
+			return array( $rule[0], array_map( static fn( $r ) => self::rule_by_style( $r, $styled ), $rule[1] ) );
+		}
+		if ( 'layout' !== $rule[0] || ! $rule[1] ) {
+			return $rule;
+		}
+		$not   = '!' === ( $rule[1][0][0] ?? '' );
+		$sign  = $not ? '!' : '';
+		$names = array_map( static fn( $v ) => ltrim( (string) $v, '!' ), $rule[1] );
+		$parts = array();
+		foreach ( $styled as $layout => [ $option, $styles ] ) {
+			$some = array_values( array_intersect( $styles, $names ) );
+			if ( ! $some ) {
+				continue;
+			}
+			$names = array_values( array_diff( $names, $styles ) );
+			if ( count( $some ) === count( $styles ) ) {
+				$names[] = $layout; // every style: the layout itself
+			} else {
+				$parts[] = array( $not ? 'any' : 'all', array( array( 'layout', array( $sign . $layout ) ), array( $option, array_map( static fn( $v ) => $sign . $v, $some ) ) ) );
+			}
+		}
+		if ( $names ) {
+			array_unshift( $parts, array( 'layout', array_map( static fn( $v ) => $sign . $v, array_values( array_unique( $names ) ) ) ) );
+		}
+		return 1 === count( $parts ) ? $parts[0] : array( $not ? 'all' : 'any', $parts );
 	}
 
 	/**
@@ -81,15 +145,27 @@ final class Plugin extends Framework\Plugin {
 	 *
 	 * @return array<int, array{0: string, 1: string[]}>
 	 */
-	public static function families(): array {
+	public static function families( bool $named = false ): array {
 		$set = self::layout_set();
 		uasort( $set, static fn( $a, $b ) => ( $a['order'] ?? 1000 ) <=> ( $b['order'] ?? 1000 ) );
 		$out = array();
 		foreach ( $set as $key => $l ) {
+			if ( ! empty( $l['of'] ) ) {
+				continue; // a style, chosen inside its layout
+			}
 			$out[ ucfirst( (string) ( $l['family'] ?? 'more' ) ) ][] = (string) $key;
 		}
 		$more = $out['More'] ?? array();
 		unset( $out['More'] );
+		if ( $named ) { // for the block and Elementor: with the names people read
+			$names = (array) apply_filters( 'taselo_gallery_family_names', array(
+				'Classic' => __( 'Classic', 'taselo-gallery' ),
+				'Moving'  => __( 'Moving', 'taselo-gallery' ),
+				'More'    => __( 'More', 'taselo-gallery' ),
+			) );
+			$out   = array_filter( $out + array( 'More' => $more ) );
+			return array_map( static fn( string $name, array $keys ): array => array( (string) ( $names[ $name ] ?? $name ), $keys ), array_keys( $out ), $out );
+		}
 		return array_merge( array_map( null, array_keys( $out ), array_values( $out ) ), $more ? array( array( 'More', $more ) ) : array() );
 	}
 
@@ -108,9 +184,21 @@ final class Plugin extends Framework\Plugin {
 				'art'   => (array) ( $l['art'] ?? array() ), // its small drawing (layout.php: art, spin)
 				'spin'  => (float) ( $l['spin'] ?? 0 ),
 				'looks' => self::looks_of( $l ), // its quick styles (layout.php: looks)
-			);
+			) + array_filter( array( 'of' => (string) ( $l['of'] ?? '' ), 'style' => (string) ( $l['style'] ?? '' ) ) ); // see styled_layouts()
+		}
+		// A layout with styles is what all of them are.
+		foreach ( self::styled_layouts() as $key => [ , $styles ] ) {
+			$out[ $key ]['is'] = $styles ? array_values( array_intersect( ...array_map( static fn( $x ) => $out[ $x ]['is'], $styles ) ) ) : array();
 		}
 		return $out;
+	}
+
+	/** How each layout is filled, for the panel: a line, and the steps of its guide (its layout.php: fill, guide). */
+	public static function guides(): array {
+		return array_map(
+			static fn( $l ) => array( 'fill' => (string) ( $l['fill'] ?? '' ), 'guide' => array_values( (array) ( $l['guide'] ?? array() ) ) ),
+			array_filter( self::layout_set(), static fn( $l ) => ! empty( $l['guide'] ) )
+		);
 	}
 
 	/** How the engine places the photos of a layout (its layout.php: recipe); rows when it says nothing. */
@@ -166,6 +254,15 @@ final class Plugin extends Framework\Plugin {
 				$out[ (string) $key ][ (string) $layout ] = array_values( (array) $values );
 			}
 		}
+		// In a layout with styles, what suits none of them.
+		foreach ( self::styled_layouts() as $layout => [ , $styles ] ) {
+			foreach ( $styles ? $out : array() as $key => $by ) {
+				$none = array_values( array_intersect( ...array_map( static fn( $x ) => $by[ $x ] ?? array(), $styles ) ) );
+				if ( $none ) {
+					$out[ $key ][ $layout ] = $none;
+				}
+			}
+		}
 		return $out;
 	}
 
@@ -180,7 +277,9 @@ final class Plugin extends Framework\Plugin {
 			'4/3'      => __( '4:3', 'taselo-gallery' ),
 			'3/2'      => __( '3:2', 'taselo-gallery' ),
 			'16/9'     => __( '16:9', 'taselo-gallery' ),
-			'4/5'      => __( 'Portrait', 'taselo-gallery' ),
+			'4/5'      => __( 'Portrait, 4:5', 'taselo-gallery' ),
+			'2/3'      => __( 'Portrait, 2:3', 'taselo-gallery' ),
+			'9/16'     => __( 'Portrait, 9:16, as on a phone', 'taselo-gallery' ),
 			'original' => __( 'Original', 'taselo-gallery' ),
 		);
 	}
@@ -302,6 +401,7 @@ final class Plugin extends Framework\Plugin {
 		$lightbox = array(
 			'thumbs'    => (bool) ( $opts['lightbox_thumbs'] ?? true ),
 			'zoom'      => (bool) ( $opts['lightbox_zoom'] ?? true ),
+			'full'      => (bool) ( $opts['lightbox_full'] ?? true ),
 			'slideshow' => (bool) ( $opts['lightbox_slideshow'] ?? true ),
 			'seconds'   => (int) ( $opts['lightbox_seconds'] ?? 4 ),
 			'share'     => (bool) ( $opts['lightbox_share'] ?? false ),
@@ -454,12 +554,12 @@ final class Plugin extends Framework\Plugin {
 		$list = array(
 			array( 'key' => 'layout', 'type' => 'segmented', 'ui' => 'layouts', 'label' => __( 'Layout', 'taselo-gallery' ), 'panel' => $look, 'choices' => self::layouts(), 'default' => 'grid' ),
 
-			array( 'key' => 'columns', 'type' => 'range', 'label' => __( 'Columns (computer)', 'taselo-gallery' ), 'panel' => $size, 'min' => 1, 'max' => 8, 'default' => 3, 'show_if' => $columns ),
-			array( 'key' => 'columns_tablet', 'type' => 'range', 'label' => __( 'Columns (tablet)', 'taselo-gallery' ), 'panel' => $size, 'min' => 1, 'max' => 6, 'default' => 2, 'show_if' => $columns ),
-			array( 'key' => 'columns_mobile', 'type' => 'range', 'label' => __( 'Columns (phone)', 'taselo-gallery' ), 'panel' => $size, 'min' => 1, 'max' => 4, 'default' => 2, 'show_if' => $columns ),
-			array( 'key' => 'row_height', 'type' => 'range', 'label' => __( 'Row height', 'taselo-gallery' ), 'panel' => $size, 'min' => 120, 'max' => 480, 'step' => 10, 'unit' => 'px', 'default' => 240, 'show_if' => $rows ),
-			array( 'key' => 'row_height_tablet', 'type' => 'range', 'nullable' => true, 'label' => __( 'Row height (tablet)', 'taselo-gallery' ), 'panel' => $size, 'min' => 80, 'max' => 480, 'step' => 10, 'unit' => 'px', 'default' => null, 'show_if' => $rows ),
-			array( 'key' => 'row_height_mobile', 'type' => 'range', 'nullable' => true, 'label' => __( 'Row height (phone)', 'taselo-gallery' ), 'panel' => $size, 'min' => 80, 'max' => 360, 'step' => 10, 'unit' => 'px', 'default' => null, 'show_if' => $rows ),
+			array( 'key' => 'columns', 'type' => 'range', 'label' => __( 'Columns (computer)', 'taselo-gallery' ), 'panel' => $size, 'min' => 1, 'max' => 10, 'default' => 3, 'show_if' => $columns ),
+			array( 'key' => 'columns_tablet', 'type' => 'range', 'label' => __( 'Columns (tablet)', 'taselo-gallery' ), 'panel' => $size, 'min' => 1, 'max' => 8, 'default' => 2, 'show_if' => $columns ),
+			array( 'key' => 'columns_mobile', 'type' => 'range', 'label' => __( 'Columns (phone)', 'taselo-gallery' ), 'panel' => $size, 'min' => 1, 'max' => 6, 'default' => 2, 'show_if' => $columns ),
+			array( 'key' => 'row_height', 'type' => 'range', 'label' => __( 'Row height', 'taselo-gallery' ), 'panel' => $size, 'min' => 60, 'max' => 480, 'step' => 10, 'unit' => 'px', 'default' => 240, 'show_if' => $rows ),
+			array( 'key' => 'row_height_tablet', 'type' => 'range', 'nullable' => true, 'label' => __( 'Row height (tablet)', 'taselo-gallery' ), 'panel' => $size, 'min' => 40, 'max' => 480, 'step' => 10, 'unit' => 'px', 'default' => null, 'show_if' => $rows ),
+			array( 'key' => 'row_height_mobile', 'type' => 'range', 'nullable' => true, 'label' => __( 'Row height (phone)', 'taselo-gallery' ), 'panel' => $size, 'min' => 40, 'max' => 360, 'step' => 10, 'unit' => 'px', 'default' => null, 'show_if' => $rows ),
 			array( 'key' => 'ratio', 'type' => 'select', 'label' => __( 'Image shape', 'taselo-gallery' ), 'panel' => $size, 'choices' => self::ratios(), 'default' => '1', 'show_if' => $shape ),
 			array( 'key' => 'fit', 'type' => 'segmented', 'label' => __( 'Photos in the tiles', 'taselo-gallery' ), 'panel' => $size, 'choices' => array( 'cover' => __( 'Cut to fill the tile', 'taselo-gallery' ), 'contain' => __( 'Show the whole photo', 'taselo-gallery' ) ), 'default' => 'cover', 'help' => __( 'With the whole photo, the important point does nothing.', 'taselo-gallery' ), 'show_if' => $all( $shape, array( 'ratio', array( '!original' ) ) ) ),
 			array( 'key' => 'gap', 'type' => 'range', 'label' => __( 'Space between the items', 'taselo-gallery' ), 'panel' => $size, 'min' => 0, 'max' => 48, 'unit' => 'px', 'default' => 12, 'show_if' => $not( 'no_gap' ) ),
@@ -509,11 +609,11 @@ final class Plugin extends Framework\Plugin {
 
 			array( 'key' => 'heading', 'type' => 'text', 'label' => __( 'Title', 'taselo-gallery' ), 'panel' => $text, 'default' => '', 'help' => __( 'Optional, shown above the photos.', 'taselo-gallery' ) ),
 			array( 'key' => 'intro', 'type' => 'text', 'label' => __( 'Short text', 'taselo-gallery' ), 'panel' => $text, 'default' => '', 'help' => __( 'Optional, shown under the title.', 'taselo-gallery' ) ),
-			array( 'key' => 'heading_tag', 'type' => 'select', 'label' => __( 'Title level', 'taselo-gallery' ), 'panel' => $text, 'choices' => array( 'h2' => __( 'Heading 2', 'taselo-gallery' ), 'h3' => __( 'Heading 3', 'taselo-gallery' ), 'h4' => __( 'Heading 4', 'taselo-gallery' ), 'p' => __( 'Plain text', 'taselo-gallery' ) ), 'default' => 'h2', 'show_if' => $titled ),
+			array( 'key' => 'heading_tag', 'type' => 'select', 'label' => __( 'Title level', 'taselo-gallery' ), 'help' => __( 'For search engines and screen readers. Title size changes the look.', 'taselo-gallery' ), 'panel' => $text, 'choices' => array( 'h2' => __( 'Heading 2', 'taselo-gallery' ), 'h3' => __( 'Heading 3', 'taselo-gallery' ), 'h4' => __( 'Heading 4', 'taselo-gallery' ), 'p' => __( 'Plain text', 'taselo-gallery' ) ), 'default' => 'h2', 'show_if' => $titled ),
 			array( 'key' => 'heading_font', 'type' => 'select', 'label' => __( 'Title font', 'taselo-gallery' ), 'panel' => $text, 'choices' => array( 'theme' => __( 'From your theme', 'taselo-gallery' ), 'serif' => __( 'Classic', 'taselo-gallery' ), 'sans' => __( 'Modern', 'taselo-gallery' ), 'mono' => __( 'Typewriter', 'taselo-gallery' ) ), 'default' => 'theme', 'show_if' => $titled ),
 			array( 'key' => 'heading_size', 'type' => 'segmented', 'label' => __( 'Title size', 'taselo-gallery' ), 'panel' => $text, 'choices' => $sizes, 'default' => 'm', 'show_if' => $titled ),
 			array( 'key' => 'heading_align', 'type' => 'segmented', 'label' => __( 'Title position', 'taselo-gallery' ), 'panel' => $text, 'choices' => $sides, 'default' => 'start', 'show_if' => array( 'any', array( $titled, array( 'intro', array( '!' ) ) ) ) ),
-			array( 'key' => 'captions', 'type' => 'select', 'label' => __( 'Captions', 'taselo-gallery' ), 'panel' => $text, 'choices' => self::captions(), 'default' => 'none', 'show_if' => $all( array( '_kind', array( 'photos' ) ), $own ? array( 'layout', array_map( static fn( $l ) => '!' . $l, $own ) ) : null ) ),
+			array( 'key' => 'captions', 'type' => 'select', 'label' => __( 'Captions', 'taselo-gallery' ), 'panel' => $text, 'choices' => self::captions(), 'default' => 'none', 'help' => __( 'With On hover, phones and tablets show the caption in the lightbox.', 'taselo-gallery' ), 'show_if' => $all( array( '_kind', array( 'photos' ) ), $own ? array( 'layout', array_map( static fn( $l ) => '!' . $l, $own ) ) : null ) ),
 			array( 'key' => 'caption_source', 'type' => 'select', 'label' => __( 'Text of the captions', 'taselo-gallery' ), 'panel' => $text, 'choices' => array( 'caption' => __( 'Caption', 'taselo-gallery' ), 'title' => __( 'Image title', 'taselo-gallery' ), 'alt' => __( 'Alt text', 'taselo-gallery' ) ), 'default' => 'caption', 'show_if' => $all( array( '_kind', array( 'photos' ) ), $named ) ),
 			array( 'key' => 'caption_size', 'type' => 'segmented', 'label' => __( 'Caption size', 'taselo-gallery' ), 'panel' => $text, 'choices' => $sizes, 'default' => 'm', 'show_if' => $named ),
 			array( 'key' => 'caption_align', 'type' => 'segmented', 'label' => __( 'Caption position', 'taselo-gallery' ), 'panel' => $text, 'choices' => $sides, 'default' => 'start', 'show_if' => $all( $named, $not( 'no_align' ) ) ),
@@ -531,6 +631,7 @@ final class Plugin extends Framework\Plugin {
 			array( 'key' => 'lightbox', 'type' => 'toggle', 'label' => __( 'Open photos in the lightbox', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => true ),
 			array( 'key' => 'lightbox_thumbs', 'type' => 'toggle', 'label' => __( 'Thumbnails', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => true, 'show_if' => $open ),
 			array( 'key' => 'lightbox_zoom', 'type' => 'toggle', 'label' => __( 'Zoom', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => true, 'show_if' => $open ),
+			array( 'key' => 'lightbox_full', 'type' => 'toggle', 'label' => __( 'Full screen button', 'taselo-gallery' ), 'help' => __( 'Not shown on an iPhone, which does not allow it.', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => true, 'show_if' => $open ),
 			array( 'key' => 'lightbox_slideshow', 'type' => 'toggle', 'label' => __( 'Slideshow', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => true, 'show_if' => $open ),
 			array( 'key' => 'lightbox_seconds', 'type' => 'range', 'label' => __( 'Seconds per photo', 'taselo-gallery' ), 'panel' => $lightbox, 'min' => 2, 'max' => 12, 'unit' => 's', 'default' => 4, 'show_if' => $all( $open, array( 'lightbox_slideshow', array( 'true' ) ) ) ),
 			array( 'key' => 'lightbox_share', 'type' => 'toggle', 'label' => __( 'Link to each photo', 'taselo-gallery' ), 'help' => __( 'A button copies the link. On a phone or a tablet it opens the share menu of the device.', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => true, 'show_if' => $open ),
@@ -549,6 +650,7 @@ final class Plugin extends Framework\Plugin {
 				self::networks()
 			),
 			array( 'key' => 'lightbox_download', 'type' => 'toggle', 'label' => __( 'Download button', 'taselo-gallery' ), 'help' => __( 'Visitors save the photo, at its largest size.', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => false, 'show_if' => $open ),
+			array( 'key' => 'download_all', 'type' => 'toggle', 'label' => __( 'Download the whole gallery', 'taselo-gallery' ), 'help' => __( 'A button under the photos: visitors save them all in one ZIP file.', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => false, 'style' => false, 'show_if' => array( '_kind', array( 'photos' ) ) ),
 			array( 'key' => 'protect', 'type' => 'toggle', 'label' => __( 'Protect the photos', 'taselo-gallery' ), 'help' => __( 'No menu to save the photos and no dragging them away: it stops most visitors, not all.', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => false ),
 			array( 'key' => 'watermark', 'type' => 'toggle', 'label' => __( 'Watermark', 'taselo-gallery' ), 'help' => __( 'The mark of your site on these photos, in the gallery and in the lightbox, after Publish.', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => false, 'style' => false, 'show_if' => array( '_kind', array( 'photos' ) ) ),
 			array( 'key' => 'lightbox_captions', 'type' => 'toggle', 'label' => __( 'Captions', 'taselo-gallery' ), 'panel' => $lightbox, 'default' => true, 'show_if' => $open ),
@@ -569,9 +671,36 @@ final class Plugin extends Framework\Plugin {
 		);
 		/** The panels and the rules, for the options that an add-on puts among these. */
 		$list = Layouts::options( $list, compact( 'size', 'not', 'all' ) ); // each layout's own (layouts/<key>/layout.php: options)
-		return (array) apply_filters( 'taselo_gallery_options', $list, compact( 'size', 'motion', 'photo', 'lightbox', 'av', 'filter', 'show', 'sizes', 'left', 'right', 'album', 'not', 'all', 'toned', 'videos', 'autos', 'sorted', 'filters', 'some', 'parts', 'open', 'moves' ) ) ;
+		$list   = (array) apply_filters( 'taselo_gallery_options', $list, compact( 'size', 'motion', 'photo', 'lightbox', 'av', 'filter', 'show', 'sizes', 'left', 'right', 'album', 'not', 'all', 'toned', 'videos', 'autos', 'sorted', 'filters', 'some', 'parts', 'open', 'moves' ) );
+		$styled = self::styled_layouts();
+		foreach ( $styled ? $list : array() as $i => $c ) {
+			foreach ( array( 'show_if', 'still_if' ) as $rule ) {
+				if ( isset( $c[ $rule ] ) ) {
+					$list[ $i ][ $rule ] = self::rule_by_style( $c[ $rule ], $styled );
+				}
+			}
+		}
+		// A gallery, a block or a shortcode may still name a style as the layout it was.
+		foreach ( $styled as $layout => [ $option, $styles ] ) {
+			foreach ( array_diff( $styles, array( $layout ) ) as $style ) {
+				$becomes[ $style ] = array( 'layout' => $layout, $option => $style );
+			}
+		}
+		foreach ( isset( $becomes ) ? $list : array() as $i => $c ) {
+			if ( 'layout' === $c['key'] ) {
+				$list[ $i ]['becomes'] = $becomes;
+			}
+		}
+		return $list;
 	}
 
+	/** Saved values, with a style named as the layout it was read as it is now. */
+	public function become( array $data ): array {
+		foreach ( $this->options() as $c ) {
+			$data = $c['becomes'] ? Framework\Options::become( $c, $data ) : $data;
+		}
+		return $data;
+	}
 
 	private const TEXTS = 60; // In one gallery.
 
@@ -581,7 +710,7 @@ final class Plugin extends Framework\Plugin {
 	 * @return string[]
 	 */
 	public static function layout_keys(): array {
-		return (array) apply_filters( 'taselo_gallery_layout_keys', array( 'columns', 'columns_tablet', 'columns_mobile', 'row_height', 'row_height_tablet', 'row_height_mobile', 'ratio', 'fit', 'gap', 'gap_tablet', 'gap_mobile', 'strips', 'blind_screen', 'blind_height', 'book_screen', 'book_height', 'book_read', 'autoplay', 'autoplay_seconds', 'direction', 'rest', 'pause_place' ) );
+		return (array) apply_filters( 'taselo_gallery_layout_keys', array( 'columns', 'columns_tablet', 'columns_mobile', 'row_height', 'row_height_tablet', 'row_height_mobile', 'ratio', 'fit', 'gap', 'gap_tablet', 'gap_mobile', 'showcase_first', 'collage_way', 'collage_tall', 'collage_overlap', 'collage_shadow', 'collage_drift', 'strip_dots', 'strips', 'blind_screen', 'blind_height', 'book_screen', 'book_height', 'book_read', 'autoplay', 'autoplay_seconds', 'direction', 'rest', 'pause_place' ) );
 	}
 
 	/** The options, made once. */
@@ -613,9 +742,11 @@ final class Plugin extends Framework\Plugin {
 	private function clean_layouts( array $data ): array {
 		$out  = array();
 		$keys = array_flip( self::layout_keys() );
-		foreach ( array_keys( self::layouts() ) as $layout ) {
+		$now  = $this->become( $data ) + array( 'layout' => 'grid' );
+		$now  = array( $now['layout'], self::styled( $now )['layout'] );
+		foreach ( array_keys( self::layout_set() ) as $layout ) { // styles too: a page may still name one as the layout it was
 			$own = $data['layouts'][ $layout ] ?? null;
-			if ( is_array( $own ) && $layout !== ( $data['layout'] ?? 'grid' ) ) {
+			if ( is_array( $own ) && ! in_array( (string) $layout, $now, true ) ) {
 				$out[ $layout ] = array_intersect_key( Framework\Options::resolve( $this->options(), $own, array() ), $keys );
 			}
 		}
@@ -1172,6 +1303,7 @@ final class Plugin extends Framework\Plugin {
 		add_filter( 'taselo_gallery_edit_button', array( $this, 'edit_button' ), 10, 2 );
 		add_filter( 'taselo_gallery_public_data', array( $this, 'public_data' ), 10, 2 );
 		Lock::register();
+		Zip::register();
 		Watermark::register( $this );
 		add_action(
 			'init',
@@ -1226,7 +1358,12 @@ final class Plugin extends Framework\Plugin {
 		return array(
 			'galleries' => (object) $out,
 			'canUpload' => current_user_can( 'upload_files' ),
+			'families'  => self::families( true ),
 			'text'      => $this->amount_texts() + array(
+				'Top'              => __( 'Top', 'taselo-gallery' ),
+				'Right'            => __( 'Right', 'taselo-gallery' ),
+				'Bottom'           => __( 'Bottom', 'taselo-gallery' ),
+				'Left'             => __( 'Left', 'taselo-gallery' ),
 				'Choose photos'    => __( 'Choose photos', 'taselo-gallery' ),
 				'Edit the gallery' => __( 'Edit the gallery', 'taselo-gallery' ),
 				'Choose the photos of a new gallery, or use one you already have.' => __( 'Choose the photos of a new gallery, or use one you already have.', 'taselo-gallery' ),
@@ -1422,6 +1559,7 @@ final class Plugin extends Framework\Plugin {
 	 * @return array{html: string, total: int, next: int, label: string}
 	 */
 	public function part_of( array $data, array $opts, int $from, array $tags, int $seed ): array {
+		$opts = self::styled( $opts );
 		if ( $opts['cover_only'] ) {
 			[ $data, $opts ] = self::all_in_lightbox( $data, $opts );
 		}
@@ -1522,7 +1660,7 @@ final class Plugin extends Framework\Plugin {
 			'' !== $collection ? esc_url( add_query_arg( 'tslg-' . $collection, 1 ) ) : esc_url( $first ),
 			/* translators: %s: how many photos, after the description of the cover when there is one */
 			esc_attr( sprintf( __( 'Open the gallery: %s', 'taselo-gallery' ), ( '' !== $alt ? $alt . ', ' : '' ) . $count ) ),
-			defined( 'ELEMENTOR_VERSION' ) ? ' data-elementor-open-lightbox="no"' : '',
+			' data-elementor-open-lightbox="no"',
 			$img,
 			esc_html( $count ),
 			self::tone( $photo ? (string) ( $data['tones'][ 'i' . $photo ] ?? '' ) : '' )
@@ -1633,6 +1771,7 @@ final class Plugin extends Framework\Plugin {
 
 	/** @param array<string, mixed> $data As saved, not exported. */
 	private function drawn( array $data, array $opts ): string {
+		$opts         = self::styled( $opts );
 		$this->widest = '';
 		if ( 'album' === ( $data['kind'] ?? '' ) ) {
 			$html = apply_filters( 'taselo_gallery_album', null, $data, $opts, $this );
@@ -1654,6 +1793,7 @@ final class Plugin extends Framework\Plugin {
 			return empty( $opts['_panel'] ) && current_user_can( 'edit_posts' ) ? '<p class="tsl-empty">' . esc_html__( 'This gallery has no images yet. Add them in Taselo → Gallery.', 'taselo-gallery' ) . '</p>' : '';
 		}
 
+		$opts['_zip'] = Zip::button( $data, $opts );
 		if ( $opts['cover_only'] && ! isset( $_GET[ 'tslg-' . ( $opts['_collection'] ?? '' ) ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- one cover or all the photos.
 			return $this->cover_html( $data, $opts );
 		}
@@ -1734,9 +1874,13 @@ final class Plugin extends Framework\Plugin {
 		if ( $sideways ) {
 			$alone = ! self::is( $layout, 'arrows' );
 			$moves = $alone || $opts['autoplay'];
-			$foot  = $moves
-				? '<div class="tsl-gal__foot"><button type="button" class="tsl-gal__pause" data-pause data-play="' . esc_attr__( 'Play', 'taselo-gallery' ) . '" aria-label="' . esc_attr__( 'Pause', 'taselo-gallery' ) . '" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="is-pause" d="M7.5 5h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm7 0h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path class="is-play" d="M8 5.8v12.4a1 1 0 0 0 1.5.85l10-6.2a1 1 0 0 0 0-1.7l-10-6.2A1 1 0 0 0 8 5.8z"/></svg></button></div>'
+			$dots  = self::is( $layout, 'dots' ) && $opts['strip_dots'] && count( $tiles ) > 1;
+			$pause = $moves
+				? '<button type="button" class="tsl-gal__pause" data-pause data-play="' . esc_attr__( 'Play', 'taselo-gallery' ) . '" aria-label="' . esc_attr__( 'Pause', 'taselo-gallery' ) . '" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="is-pause" d="M7.5 5h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm7 0h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path class="is-play" d="M8 5.8v12.4a1 1 0 0 0 1.5.85l10-6.2a1 1 0 0 0 0-1.7l-10-6.2A1 1 0 0 0 8 5.8z"/></svg></button>'
 				: '';
+			/* translators: %d: the place of the photo among the others */
+			$steps = $dots ? '<div class="tsl-gal__steps" role="group" aria-label="' . esc_attr__( 'Choose a photo', 'taselo-gallery' ) . '" data-photo="' . esc_attr__( 'Photo %d', 'taselo-gallery' ) . '"></div>' : ''; // the script fills it
+			$foot  = $moves || $dots ? '<div class="tsl-gal__foot' . ( $dots ? ' has-steps' : '' ) . '">' . $steps . $pause . '</div>' : '';
 			$nav   = $alone ? '' : '<div class="tsl-gal__nav"><button type="button" class="tsl-gal__arrow" data-dir="-1" aria-label="' . esc_attr__( 'Previous images', 'taselo-gallery' ) . '">' . self::chevron( 'M15 5l-7 7 7 7' ) . '</button><button type="button" class="tsl-gal__arrow" data-dir="1" aria-label="' . esc_attr__( 'Next images', 'taselo-gallery' ) . '">' . self::chevron( 'M9 5l7 7-7 7' ) . '</button></div>';
 			$body .= (string) apply_filters( 'taselo_gallery_under', '', $tiles, $opts );
 		}
@@ -1984,9 +2128,9 @@ final class Plugin extends Framework\Plugin {
 			esc_attr( (string) wp_json_encode( $lightbox ) ),
 			$defs . $head . $bar,
 			$inner,
-			esc_attr( (string) wp_json_encode( array_intersect_key( $opts, array_flip( array( 'columns', 'columns_tablet', 'columns_mobile', 'gap', 'gap_tablet', 'gap_mobile', 'row_height', 'row_height_tablet', 'row_height_mobile', 'ratio' ) ) ) + (array) apply_filters( 'taselo_gallery_layout_data', array(), $opts ) + array( 'recipe' => self::recipe( (string) $opts['layout'] ) ) ) ), // the recipe: for placing the photos again when visitors filter
+			esc_attr( (string) wp_json_encode( array_intersect_key( $opts, array_flip( array( 'columns', 'columns_tablet', 'columns_mobile', 'gap', 'gap_tablet', 'gap_mobile', 'row_height', 'row_height_tablet', 'row_height_mobile', 'ratio', (string) ( self::recipe( (string) $opts['layout'] )['overlap'] ?? '' ) ) ) ) + (array) apply_filters( 'taselo_gallery_layout_data', array(), $opts ) + array( 'recipe' => self::recipe( (string) $opts['layout'] ) ) ) ), // the recipe: for placing the photos again when visitors filter
 			$attr,
-			$foot
+			$foot . ( $opts['_zip'] ?? '' ) // the button to download it all (Zip)
 		);
 	}
 
@@ -2097,7 +2241,9 @@ final class Plugin extends Framework\Plugin {
 			// Only a gallery of a few photos, one row on a computer: a long one has small photos anyway.
 			// Height: Automatic, the screen; Custom, the height chosen; No limit, as tall as the photos are.
 			$high         = (string) ( $opts['height_fit'] ?? 'auto' );
-			$this->widest = $placed && 'none' !== $high && count( $tiles ) <= max( 1, (int) $opts['columns'] ) ? Layout::widest( $layout, 'own' === $high ? max( 100, min( 3000, (int) ( $opts['max_height'] ?? 600 ) ) ) . 'px' : '' ) : '';
+			// More than four in one row are small on a computer: their many rows on a tablet must not narrow it.
+			$seen         = 'own' !== $high && count( $tiles ) > 4 ? array_diff_key( $layout, array( 'm' => 0 ) ) : $layout;
+			$this->widest = $placed && 'none' !== $high && count( $tiles ) <= max( 1, (int) $opts['columns'] ) ? Layout::widest( $seen, 'own' === $high ? max( 100, min( 3000, (int) ( $opts['max_height'] ?? 600 ) ) ) . 'px' : '' ) : '';
 		}
 		$cols   = max( 1, (int) $opts['columns'] );
 		$flow   = sprintf( '(max-width: 600px) %dvw, (max-width: 1024px) %dvw, %dvw', (int) ( 100 / max( 1, $opts['columns_mobile'] ) ), (int) ( 100 / max( 1, $opts['columns_tablet'] ) ), (int) ( 100 / $cols ) );
@@ -2304,9 +2450,7 @@ final class Plugin extends Framework\Plugin {
 			$link .= ' data-info="' . esc_attr( $info ) . '"';
 		}
 		[ $link, $badge ] = (array) apply_filters( 'taselo_gallery_photo_link', array( $link, '' ), $image, $opts );
-		if ( defined( 'ELEMENTOR_VERSION' ) ) {
-			$link .= ' data-elementor-open-lightbox="no"'; // One lightbox is enough: ours.
-		}
+		$link .= ' data-elementor-open-lightbox="no"'; // One lightbox is enough: ours, not Elementor's, nor that of a theme that reads it too (OceanWP).
 		$own = apply_filters( 'taselo_gallery_photo_tile', null, $image, $opts, compact( 'style', 'img', 'attr', 'link', 'cap' ) );
 		if ( is_string( $own ) ) {
 			return $own;
@@ -2314,7 +2458,7 @@ final class Plugin extends Framework\Plugin {
 		if ( ! empty( $image['link'] ) ) {
 			$name = trim( $image['alt'] ) ?: trim( $image['caption'] );
 			$body = sprintf(
-				'<a class="tsl-gal__link tsl-gal__link--out" href="%s"%s%s' . ( defined( 'ELEMENTOR_VERSION' ) ? ' data-elementor-open-lightbox="no"' : '' ) . '>%s</a>',
+				'<a class="tsl-gal__link tsl-gal__link--out" href="%s"%s%s data-elementor-open-lightbox="no">%s</a>',
 				esc_url( $image['link']['url'] ),
 				$image['link']['new'] ? ' target="_blank" rel="noopener"' : '',
 				'' === trim( $image['alt'] ) ? ' aria-label="' . esc_attr( '' !== $name ? $name : $image['link']['url'] ) . '"' : '',

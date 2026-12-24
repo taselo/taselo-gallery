@@ -175,7 +175,7 @@ final class Abilities {
 		return array(
 			'id'                  => $id,
 			'name'                => $this->plugin->store()->name( $id ),
-			'layout'              => $data['layout'] ?? 'grid',
+			'layout'              => $this->plugin->become( $data )['layout'] ?? 'grid',
 			'unpublished_changes' => null !== $record['data'] || (bool) $record['meta'],
 			'photos'              => $photos,
 			'categories'          => array_values( $cats ),
@@ -459,6 +459,8 @@ final class Abilities {
 
 	public function set_layout( array $in ): array|WP_Error {
 		$layout  = sanitize_key( (string) ( $in['layout'] ?? '' ) );
+		$asked   = $this->plugin->become( array( 'layout' => $layout ) ); // the name of before: its layout, with its style
+		$layout  = $asked['layout'];
 		$layouts = $this->list_options( array() )['layouts'];
 		if ( ! isset( $layouts[ $layout ] ) ) {
 			return new WP_Error( 'taselo_no_layout', __( 'This layout is not one of those that Layouts and options names.', 'taselo-gallery' ) );
@@ -468,16 +470,17 @@ final class Abilities {
 		// As the panel does: this layout keeps its options, that one finds its own again.
 		return $this->change(
 			$in,
-			static function ( array $data ) use ( $layout, $keys, $defaults ): array {
-				$now = (string) ( $data['layout'] ?? 'grid' );
+			function ( array $data ) use ( $layout, $keys, $defaults, $asked ): array {
+				$data = $this->plugin->become( $data );
+				$now  = (string) ( $data['layout'] ?? 'grid' );
 				if ( $now === $layout ) {
-					return $data;
+					return array_replace( $data, $asked );
 				}
 				$kept         = (array) ( $data['layouts'] ?? array() );
 				$kept[ $now ] = array_intersect_key( $data, array_flip( $keys ) );
 				$own          = array_replace( $defaults, (array) ( $kept[ $layout ] ?? array() ) );
 				unset( $kept[ $layout ] );
-				return array_replace( $data, $own, array( 'layout' => $layout, 'layouts' => $kept ) );
+				return array_replace( $data, $own, $asked, array( 'layouts' => $kept ) );
 			}
 		);
 	}

@@ -13,12 +13,64 @@
 		const list = gal.querySelector( '.tsl-gal__list' );
 		const [ prev, next ] = gal.querySelectorAll( '.tsl-gal__arrow' );
 		const step = () => list.clientWidth;
+		let frame = 0;
 		const update = () => {
+			cancelAnimationFrame( frame );
+			frame = requestAnimationFrame( mark );
 			const max = list.scrollWidth - list.clientWidth - 2;
 			const at = Math.abs( list.scrollLeft );
 			// At an end an arrow is off, not disabled: a disabled button would drop the keyboard's focus, and the arrow keys with it.
 			prev.setAttribute( 'aria-disabled', String( at <= 2 ) );
 			next.setAttribute( 'aria-disabled', String( at >= max ) );
+		};
+		// The dots: one for each photo, those on the screen lit. More than ten would run off the sides: a number then.
+		const foot = gal.querySelector( '.tsl-gal__foot' );
+		const steps = gal.querySelector( '.tsl-gal__steps' );
+		let marks = [];
+		const shown = () => [ ...list.children ].filter( ( li ) => ! li.hidden && li.offsetWidth );
+		const mark = () => {
+			if ( ! steps ) {
+				return;
+			}
+			const items = shown();
+			const box = list.getBoundingClientRect();
+			const seen = items.map( ( li ) => {
+				const r = li.getBoundingClientRect();
+				return ( Math.min( r.right, box.right ) - Math.max( r.left, box.left ) ) / Math.min( r.width, box.width );
+			} );
+			const most = Math.max( ...seen );
+			const on = items.map( ( li, i ) => i ).filter( ( i ) => seen[ i ] > 0.6 || seen[ i ] === most );
+			const all = list.scrollWidth <= list.clientWidth + 2; // nothing to go to
+			steps.hidden = all;
+			if ( foot ) {
+				foot.hidden = all && ! foot.querySelector( '[data-pause]:not([hidden])' );
+			}
+			if ( items.length > 10 ) {
+				const from = on[ 0 ] + 1;
+				const to = on[ on.length - 1 ] + 1;
+				marks = [];
+				steps.textContent = ( to > from ? from + '–' + to : from ) + ' / ' + items.length;
+				return;
+			}
+			if ( marks.length !== items.length ) {
+				marks = items.map( ( li, i ) => {
+					const dot = document.createElement( 'button' );
+					dot.type = 'button';
+					dot.className = 'tsl-gal__step';
+					dot.setAttribute( 'aria-label', steps.dataset.photo.replace( '%d', i + 1 ) );
+					dot.addEventListener( 'click', () => {
+						const to = shown()[ i ].getBoundingClientRect();
+						const now = list.getBoundingClientRect();
+						list.scrollBy( { left: rtl > 0 ? to.left - now.left : to.right - now.right } );
+					} );
+					return dot;
+				} );
+				steps.replaceChildren( ...marks );
+			}
+			marks.forEach( ( dot, i ) => {
+				dot.classList.toggle( 'is-on', on.includes( i ) );
+				dot.setAttribute( 'aria-current', String( i === on[ 0 ] ) );
+			} );
 		};
 		const off = ( arrow ) => arrow.getAttribute( 'aria-disabled' ) === 'true';
 		const go = ( dir, around ) => {
