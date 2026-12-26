@@ -349,6 +349,7 @@ final class Handover {
 				foreach ( array( '_elementor_element_cache', '_elementor_page_assets' ) as $old ) {
 					delete_post_meta( (int) $row->post_id, $old );
 				}
+				Uses::forget();
 			}
 		}
 	}
@@ -374,6 +375,7 @@ final class Handover {
 			if ( '' !== $new && $new !== $post->post_content ) {
 				$wpdb->update( $wpdb->posts, array( 'post_content' => $new ), array( 'ID' => $post->ID ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- see above.
 				clean_post_cache( (int) $post->ID );
+				Uses::forget(); // with no save_post, the list of the pages is told here
 			}
 		}
 		$widgets = get_option( 'widget_block' );

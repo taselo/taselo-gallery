@@ -79,7 +79,8 @@ final class Lighter {
 			}
 		}
 		// The big copy WordPress made, never the photo that was sent (kept as original_image).
-		if ( ! empty( $meta['original_image'] ) && self::one( $file, $type ) ) {
+		// Its type is read from the file: the copy of a PNG can be a WebP, while the photo is still listed as a PNG.
+		if ( ! empty( $meta['original_image'] ) && self::one( $file, (string) wp_get_image_mime( $file ) ) ) {
 			$meta['filesize'] = (int) filesize( $file );
 		}
 		update_post_meta( $id, self::DONE, 1 );
@@ -107,7 +108,7 @@ final class Lighter {
 				$icc = $im->getImageProfiles( 'icc', true )['icc'] ?? null;
 				$im->stripImage();
 				if ( $icc ) {
-					$im->profileImage( 'icc', $icc ); // its colours as they were
+					$im->setImageProfile( 'icc', $icc ); // attached as it was: profileImage() converts, and without LCMS leaves it out
 				}
 				if ( 'png' === $format ) {
 					$im->setOption( 'png:compression-level', '9' );
@@ -140,7 +141,6 @@ final class Lighter {
 					imagesavealpha( $im, true );
 					$ok = imagewebp( $im, $tmp, self::QUALITY );
 				}
-				imagedestroy( $im );
 			}
 		}
 		if ( ! $ok || ! is_file( $tmp ) || filesize( $tmp ) >= $was * 0.95 ) {

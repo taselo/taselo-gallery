@@ -317,6 +317,7 @@ final class Native extends Library_Source {
 		// Straight in: the filters of a save would take away what this user may not write, in a page somebody else wrote.
 		$wpdb->update( $wpdb->posts, array( 'post_content' => $content ), array( 'ID' => $page->ID ) );
 		clean_post_cache( $page->ID );
+		Uses::forget( $page->ID ); // with no save_post, the list of the pages is told here
 		unset( $this->found[ $from ] );
 	}
 

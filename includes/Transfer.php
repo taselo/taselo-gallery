@@ -35,6 +35,9 @@ final class Transfer {
 
 	private const MOST_PHOTOS = 20000;
 
+	/** A file comes in parts of this size, where the other site can give them. */
+	private const PART = 4 * MB_IN_BYTES;
+
 	public function __construct( private Plugin $plugin ) {}
 
 	public function register(): void {
@@ -218,7 +221,9 @@ final class Transfer {
 				$files[ $url ] = sanitize_file_name( (string) ( is_array( $one ) ? ( $one['name'] ?? '' ) : '' ) );
 			}
 		}
+		self::drop();
 		$state = array(
+			'run'       => wp_generate_password( 12, false ),
 			'site'      => esc_url_raw( (string) ( $file['site'] ?? '' ) ),
 			'galleries' => $galleries,
 			'photos'    => $photos,
@@ -244,24 +249,46 @@ final class Transfer {
 		);
 	}
 
-	/** Some of the photos and files, for a few seconds: what is left is for the next call. */
+	/** Where the file that is coming in parts is kept, by the import it is of. */
+	private static function half( array $state, string $next ): string {
+		return get_temp_dir() . 'taselo-' . sanitize_key( $state['run'] ?? '' ) . '-' . md5( $next ) . '.part';
+	}
+
+	/** An import that was left half way: what had come of its file goes. */
+	private static function drop(): void {
+		$state = get_option( self::key() );
+		if ( is_array( $state ) && ! empty( $state['todo'] ) ) {
+			$half = self::half( $state, (string) reset( $state['todo'] ) );
+			if ( is_file( $half ) ) {
+				wp_delete_file( $half );
+			}
+		}
+	}
+
+	/** Some of the photos and files, for a few seconds: what is left is for the next call. part: how much of the next one is here, 0 to 1. */
 	private function photos(): array {
 		$state = get_option( self::key() );
 		if ( ! is_array( $state ) ) {
-			return array( 'done' => 0, 'left' => 0 );
+			return array( 'done' => 0, 'left' => 0, 'part' => 0 );
 		}
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		$start = microtime( true );
 		$done  = 0;
+		$part  = 0;
 		$same  = untrailingslashit( set_url_scheme( (string) $state['site'] ) ) === untrailingslashit( set_url_scheme( home_url( '/' ) ) );
-		while ( $state['todo'] && ( ! $done || microtime( true ) - $start < 6 ) ) {
-			$next = (string) array_shift( $state['todo'] );
+		while ( $state['todo'] && ( ( ! $done && ! $part ) || microtime( true ) - $start < 6 ) ) {
+			$next = (string) reset( $state['todo'] );
+			$half = self::half( $state, $next );
+			$part = 0;
 			if ( 'p' === $next[0] ) {
 				$old   = (int) substr( $next, 1 );
 				$photo = $state['photos'][ $old ];
-				$id    = $same && ( wp_attachment_is_image( $old ) || wp_attachment_is( 'video', $old ) || wp_attachment_is( 'audio', $old ) ) ? $old : $this->copy( $photo['url'], $photo['name'], $photo, $why );
+				$id    = $same && ( wp_attachment_is_image( $old ) || wp_attachment_is( 'video', $old ) || wp_attachment_is( 'audio', $old ) ) ? $old : $this->copy( $photo['url'], $photo['name'], $photo, $half, $why, $part );
+				if ( $part ) {
+					continue; // more of it is to come
+				}
 				if ( $id ) {
 					$state['map'][ $old ] = $id;
 				} else {
@@ -269,7 +296,10 @@ final class Transfer {
 				}
 			} else {
 				$url = substr( $next, 1 );
-				$id  = $same ? 0 : $this->copy( $url, (string) $state['files'][ $url ], array(), $why );
+				$id  = $same ? 0 : $this->copy( $url, (string) $state['files'][ $url ], array(), $half, $why, $part );
+				if ( $part ) {
+					continue;
+				}
 				if ( $same ) {
 					$state['urls'][ $url ] = $url;
 				} elseif ( $id ) {
@@ -278,22 +308,79 @@ final class Transfer {
 					$state['missing'][] = array( $state['files'][ $url ] ?: $url, $why );
 				}
 			}
+			array_shift( $state['todo'] );
 			++$done;
 		}
 		update_option( self::key(), $state, false );
 		return array(
 			'done' => $done,
 			'left' => count( $state['todo'] ),
+			'part' => $part,
 		);
+	}
+
+	/**
+	 * The next part of a file, put after those that are here; the whole of it, from a site that does not give parts.
+	 *
+	 * @return float|\WP_Error How much of it is here, more than 0; 1 for all.
+	 */
+	private static function fetch( string $url, string $half ): float|\WP_Error {
+		clearstatcache( true, $half );
+		$has   = is_file( $half ) ? (int) filesize( $half ) : 0;
+		$temp  = wp_tempnam( $url );
+		$tries = $has ? 3 : 1; // where parts have come, a line that falls once does not lose them
+		do {
+			$reply = wp_safe_remote_get(
+				$url,
+				array(
+					'timeout'  => $has ? 60 : 300, // the first answer may be the whole file
+					'stream'   => true,
+					'filename' => $temp,
+					'headers'  => array(
+						'Range'           => 'bytes=' . $has . '-' . ( $has + self::PART - 1 ),
+						'Accept-Encoding' => 'identity',
+					),
+				)
+			);
+		} while ( is_wp_error( $reply ) && --$tries );
+		$code  = (int) wp_remote_retrieve_response_code( $reply );
+		clearstatcache( true, $temp );
+		$came  = (int) filesize( $temp );
+		$wrong = is_wp_error( $reply ) ? $reply : null;
+		if ( ! $wrong && ( ! in_array( $code, array( 200, 206 ), true ) || ! $came ) ) {
+			$wrong = new \WP_Error( 'taselo_file', trim( $code . ' ' . wp_remote_retrieve_response_message( $reply ) ) );
+		}
+		if ( ! $wrong && 206 === $code && ! preg_match( '#^bytes ' . $has . '-\d+/(\d+)$#', (string) wp_remote_retrieve_header( $reply, 'content-range' ), $said ) ) {
+			$wrong = new \WP_Error( 'taselo_file', __( 'The other site did not send it whole.', 'taselo-gallery' ) );
+		}
+		// phpcs:disable WordPress.WP.AlternativeFunctions -- parts put one after the other: WP_Filesystem would read all of a large video in memory.
+		if ( ! $wrong ) {
+			$from = fopen( $temp, 'rb' );
+			$to   = fopen( $half, 206 === $code ? 'ab' : 'wb' );
+			if ( ! $from || ! $to || stream_copy_to_stream( $from, $to ) !== $came ) {
+				$wrong = new \WP_Error( 'taselo_file', __( 'There is no room for it on this site.', 'taselo-gallery' ) );
+			}
+			$from && fclose( $from );
+			$to && fclose( $to );
+		}
+		// phpcs:enable
+		wp_delete_file( $temp );
+		if ( $wrong ) {
+			return $wrong;
+		}
+		return 206 === $code ? min( 1, ( $has + $came ) / max( 1, (int) $said[1] ) ) : 1.0;
 	}
 
 	/**
 	 * A photo or a file in the media library from its address; one that came from there before is used again.
 	 *
 	 * @param array<string, string> $words Title, caption, text, alt, important point and date of a photo.
+	 * @param string                $half  Where what has come of it is kept.
+	 * @param float                 $part  How much of it is here, when more is to come; or 0.
 	 */
-	private function copy( string $url, string $name, array $words, ?string &$why ): int {
+	private function copy( string $url, string $name, array $words, string $half, ?string &$why, float &$part ): int {
 		$why  = '';
+		$part = 0;
 		$here = get_posts(
 			array(
 				'post_type'      => 'attachment',
@@ -307,9 +394,16 @@ final class Transfer {
 		if ( $here ) {
 			return (int) $here[0];
 		}
-		$temp = download_url( $url, 60 );
-		if ( is_wp_error( $temp ) ) {
-			$why = $temp->get_error_message();
+		$came = self::fetch( $url, $half );
+		if ( is_wp_error( $came ) ) {
+			if ( is_file( $half ) ) {
+				wp_delete_file( $half );
+			}
+			$why = $came->get_error_message();
+			return 0;
+		}
+		if ( $came < 1 ) {
+			$part = $came;
 			return 0;
 		}
 		$post = array_filter(
@@ -323,15 +417,15 @@ final class Transfer {
 		$id = media_handle_sideload(
 			array(
 				'name'     => '' !== $name ? $name : wp_basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ),
-				'tmp_name' => $temp,
+				'tmp_name' => $half,
 			),
 			0,
 			null,
 			$post
 		);
 		if ( is_wp_error( $id ) ) {
-			if ( is_file( $temp ) ) {
-				wp_delete_file( $temp );
+			if ( is_file( $half ) ) {
+				wp_delete_file( $half );
 			}
 			$why = $id->get_error_message();
 			return 0;

@@ -207,6 +207,23 @@ abstract class Plugin {
 		$this->block()->show( $attributes, $wrapper );
 	}
 
+	/*
+	 * HTML of another plugin inside a view (a form, from its shortcode): it is as that plugin wrote and escaped it, and
+	 * wp_kses() would break it. A product that has some keeps it apart from hold_raw() on, with a mark in its place, and
+	 * puts it back once the view is filtered. The others have none.
+	 */
+	public function hold_raw(): void {}
+
+	/** The filtered view, with what was kept apart back in its place. */
+	public function fill_raw( string $html ): string {
+		return $html;
+	}
+
+	/** Prints the view filtered with those tags, with what was kept apart. @return bool False: nothing printed, there was none. */
+	public function print_raw( string $html, array $allowed ): bool {
+		return false;
+	}
+
 	/** @var array<string, bool>|null Style sheets the view being printed needs (handle => print it again next time). */
 	private ?array $late = null;
 

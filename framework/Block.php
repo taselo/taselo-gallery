@@ -210,16 +210,17 @@ final class Block {
 		if ( ! $outer ) {
 			$this->plugin->keep_late_styles();
 		}
+		$this->plugin->hold_raw();
 		$parts = $this->parts( $attributes, $wrapper );
 		if ( ! $outer ) {
 			$this->plugin->enqueue_late_styles();
 		}
 		$allowed = $this->allowed_html();
 		if ( ! isset( $parts['data'] ) ) {
-			return wp_kses( $parts['html'], $allowed );
+			return $this->plugin->fill_raw( wp_kses( $parts['html'], $allowed ) );
 		}
 		// Data, not a script that runs: the element reads it.
-		return wp_kses( $parts['open'], $allowed ) . trim( wp_get_inline_script_tag( $parts['data'], array( 'type' => 'application/json' ) ) ) . wp_kses( $parts['rest'], $allowed );
+		return wp_kses( $parts['open'], $allowed ) . trim( wp_get_inline_script_tag( $parts['data'], array( 'type' => 'application/json' ) ) ) . $this->plugin->fill_raw( wp_kses( $parts['rest'], $allowed ) );
 	}
 
 	/**
@@ -232,16 +233,21 @@ final class Block {
 	public function show( array $attributes = array(), string $wrapper = '' ): void {
 		// The style sheets it needs here (after the head of the page) are printed by WordPress, not put in its HTML.
 		$this->plugin->keep_late_styles();
+		$this->plugin->hold_raw();
 		$parts   = $this->parts( $attributes, $wrapper );
 		$allowed = $this->allowed_html();
 		$this->plugin->print_late_styles();
 		if ( ! isset( $parts['data'] ) ) {
-			echo wp_kses( $parts['html'], $allowed );
+			if ( ! $this->plugin->print_raw( $parts['html'], $allowed ) ) {
+				echo wp_kses( $parts['html'], $allowed );
+			}
 			return;
 		}
 		echo wp_kses( $parts['open'], $allowed );
 		wp_print_inline_script_tag( $parts['data'], array( 'type' => 'application/json' ) );
-		echo wp_kses( $parts['rest'], $allowed );
+		if ( ! $this->plugin->print_raw( $parts['rest'], $allowed ) ) {
+			echo wp_kses( $parts['rest'], $allowed );
+		}
 	}
 
 	/**

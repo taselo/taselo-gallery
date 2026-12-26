@@ -514,8 +514,11 @@ final class Editor {
 		if ( isset( $body['name'] ) ) {
 			$store->rename( $id, (string) $body['name'] );
 		}
-		$clean = $this->plugin->clean( $this->keep_css( $id, (array) ( $body['data'] ?? array() ) ) );
-		$meta  = $record['meta'];
+		$sent   = $this->keep_css( $id, (array) ( $body['data'] ?? array() ) );
+		$live   = $store->data( $id );
+		$before = $record['data'] ?? $live;
+		$clean  = $this->plugin->kept( $this->plugin->clean( $sent ), $sent, $before );
+		$meta   = $record['meta'];
 		foreach ( (array) ( $body['meta'] ?? array() ) as $photo => $values ) {
 			if ( is_array( $values ) ) {
 				$meta[ absint( $photo ) ] = array_replace( (array) ( $meta[ absint( $photo ) ] ?? array() ), self::draft_meta( $values ) );
@@ -524,12 +527,14 @@ final class Editor {
 		++$record['rev'];
 		if ( ! empty( $body['publish'] ) || $record['auto'] ) {
 			do_action( 'taselo_gallery_replacing', $id, $this );
+			$this->plugin->before = $before;
 			$store->save( $clean + array( 'meta' => $meta ), $id );
-			$record['data'] = null;
-			$record['meta'] = array();
+			$this->plugin->before = null;
+			$record['data']       = null;
+			$record['meta']       = array();
 		} else {
 			// Back to what the site shows: nothing left to publish.
-			$same           = ! $meta && self::print_of( $clean ) === self::print_of( $this->plugin->clean( $store->data( $id ) ) );
+			$same           = ! $meta && self::print_of( $clean ) === self::print_of( $this->plugin->kept( $this->plugin->clean( $live ), $live, $live ) );
 			$record['data'] = $same ? null : $clean;
 			$record['meta'] = $meta;
 		}
@@ -1090,6 +1095,7 @@ final class Editor {
 		$galleries = $this->galleries();
 		$saved  = $store->data( $collection );
 		$data   = $this->plugin->clean( $record['data'] ?? $saved );
+		$layout = $this->plugin->become( $record['data'] ?? $saved )['layout'] ?? 'grid';
 		$photos = $this->photos_of( array_values( array_unique( array_merge( array_slice( Items::photos( $data ), 0, self::FIRST ), (array) apply_filters( 'taselo_gallery_panel_images', array(), $data ), array_column( Items::files( $data ), 'poster' ), array_column( $data['entries'], 'cover' ), array( $data['cover'] ) ) ) ), $record['meta'] );
 		$import = ( new Import( $this->plugin ) )->waiting();
 		$panel  = array(
@@ -1119,6 +1125,7 @@ final class Editor {
 			// The page of the galleries comes first, unless there is nothing to see there yet.
 			'home'       => '' !== $this->lost( $collection ) || ( ! isset( $_GET['collection'] ) && ( count( $galleries ) > 1 || ! $galleries[0]['blank'] || $this->trashed() || $import || isset( $_GET['settings'] ) ) ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation only.
 			'options'    => Framework\Options::for_editor( $this->plugin->options(), array() ),
+			'away'       => $layout !== $data['layout'], // its layout is of an add-on that is off: another is shown in its place
 			'families'   => Plugin::families(), // the layouts in their groups (layout.php: family, order)
 			'yours'      => self::yours(), // the colours of the site, chosen in the Hub, as a quick style
 			'kinds'      => (object) Plugin::kinds(), // how each is placed, and what it is
@@ -1251,6 +1258,7 @@ final class Editor {
 			'Large photos' => __( 'Large photos', 'taselo-gallery' ),
 			'Use a watermark' => __( 'Use a watermark', 'taselo-gallery' ),
 			'Saved. Now turn the watermark on in a gallery: Lightbox, Protection.' => __( 'Saved. Now turn the watermark on in a gallery: Lightbox, Protection.', 'taselo-gallery' ),
+			'The layout of this gallery belongs to an add-on that is off. It is kept, and comes back with the add-on.' => __( 'The layout of this gallery belongs to an add-on that is off. It is kept, and comes back with the add-on.', 'taselo-gallery' ),
 			'Keep this look' => __( 'Keep this look', 'taselo-gallery' ),
 			'Create the page' => __( 'Create the page', 'taselo-gallery' ),
 			'Visitors read it at the top. You can change it later.' => __( 'Visitors read it at the top. You can change it later.', 'taselo-gallery' ),

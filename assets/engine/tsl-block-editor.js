@@ -255,7 +255,7 @@
 							__next40pxDefaultSize: true,
 							style: { width: '100%', justifyContent: 'center', marginTop: '16px' },
 						}, __( 'Edit the gallery' ), C.VisuallyHidden ? el( C.VisuallyHidden, null, ' ' + __( '(opens in a new tab)' ) ) : null ),
-						el( 'p', { className: 'components-base-control__help', style: { marginTop: '12px', marginBottom: 0 } }, __( 'What you change below is for this page only.' ) )
+						panels.length ? el( 'p', { className: 'components-base-control__help', style: { marginTop: '12px', marginBottom: 0 } }, __( 'What you change below is for this page only.' ) ) : null
 					)
 				);
 			}
@@ -333,7 +333,8 @@
 				el( 'div', BE.useBlockProps(), add.replace || ! C.Disabled ? preview
 					// Chosen, the preview works as on the site (pages turn, sound plays, photos open in the lightbox):
 					// only a link that would leave the editor is held back. Not chosen, a click chooses the block.
-					: props.isSelected ? el( 'div', { onClickCapture: hold }, preview ) : el( C.Disabled, null, preview ) )
+					// The same element both times: with another, the preview would be asked for again at each choice.
+					: el( 'div', { onClickCapture: hold, ref: ( box ) => box && box.toggleAttribute( 'inert', ! props.isSelected ) }, preview ) )
 			);
 		};
 	}

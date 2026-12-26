@@ -631,6 +631,17 @@ html.tsl-expanded {
 	border-radius: 50%;
 	animation: tsl-s-spin 0.9s linear infinite;
 }
+/* A line of text that waits. */
+.tsl-s-wait {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.tsl-s-wait .tsl-s-spin {
+	width: 16px;
+	height: 16px;
+	border-width: 2px;
+}
 @keyframes tsl-s-spin {
 	to { rotate: 1turn; }
 }
@@ -1532,6 +1543,62 @@ html.tsl-expanded {
 	padding: 12px 20px;
 	border-top: 1px solid var(--tsl-line);
 }
+/* The first choice: the examples, large, and the other ways to begin in a line under them */
+.tsl-editor .tsl-s-ask.tsl-s-pick { width: min(1240px, 100vw - 48px); max-height: min(880px, 100dvh - 40px); animation: tsl-s-pick 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.tsl-editor .tsl-s-ask.tsl-s-pick.is-2 { width: min(820px, 100vw - 48px); }
+.tsl-editor .tsl-s-ask.tsl-s-pick.is-3 { width: min(1080px, 100vw - 48px); }
+.tsl-s-pick::backdrop { animation: tsl-s-veil 0.28s ease-out; }
+@keyframes tsl-s-pick { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
+@keyframes tsl-s-veil { from { opacity: 0; } }
+.tsl-s-pick .tsl-s-ask__head { padding: 18px 24px 16px 28px; border-bottom: 1px solid var(--tsl-line); }
+.tsl-editor .tsl-s-pick .tsl-s-ask__head h2 { font-size: 24px; letter-spacing: -0.02em; line-height: 1.2; }
+.tsl-s-pick .tsl-s-ask__in { gap: 16px; padding: 18px 28px 26px; }
+.tsl-editor .tsl-s-pick .tsl-s-ask__in > .tsl-s-help { max-width: none; font-size: 14px; }
+.tsl-editor .tsl-s-pick section > .tsl-s-family__name { margin: 8px 0 12px; }
+.tsl-s-pick .tsl-s-ask__foot { flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px; padding: 10px 28px; }
+.tsl-s-pick__or { margin-inline-end: 6px; color: var(--tsl-muted); font-size: 13px; }
+.tsl-s-pick__all { display: grid; grid-template-columns: repeat(auto-fill, minmax(258px, 1fr)); gap: 18px; }
+.tsl-s-pick:is(.is-2, .is-3) .tsl-s-pick__all { grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+.tsl-editor .tsl-s-pick__one {
+	display: grid;
+	grid-template-rows: auto 1fr;
+	overflow: hidden;
+	padding: 0;
+	border: 1px solid var(--tsl-line-strong);
+	border-radius: 14px;
+	background: var(--tsl-card);
+	color: var(--tsl-ink);
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+	transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+.tsl-editor .tsl-s-pick__one:hover { border-color: var(--tsl-blue); box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.45); transform: translateY(-3px); }
+.tsl-s-pick:has(.is-chosen) .tsl-s-pick__one:not(.is-chosen) { opacity: 0.35; }
+.tsl-s-pick__cover { display: grid; overflow: hidden; aspect-ratio: 8 / 5; border-bottom: 1px solid var(--tsl-line); background: var(--tsl-soft); }
+.is-chosen .tsl-s-pick__cover { position: relative; }
+.is-chosen .tsl-s-pick__cover::before { content: ""; position: absolute; inset: 0; z-index: 1; background: rgb(0 0 0 / 0.35); }
+.is-chosen .tsl-s-pick__cover::after { content: ""; position: absolute; inset: 0; z-index: 2; width: 40px; height: 40px; margin: auto; border: 4px solid rgb(255 255 255 / 0.4); border-top-color: #fff; border-radius: 50%; animation: tsl-s-spin 0.9s linear infinite; }
+.tsl-editor .tsl-s-pick__cover svg { stroke: none; }
+.tsl-s-pick__cover > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tsl-editor .tsl-s-pick__cover > svg { display: block; width: 100%; height: 100%; }
+.tsl-s-pick__words { display: flex; flex-direction: column; gap: 3px; padding: 12px 16px 14px; }
+.tsl-s-pick__words b { font-size: 15px; font-weight: 600; }
+.tsl-s-pick__words small { color: var(--tsl-muted); font-size: 13px; line-height: 1.35; }
+@media (max-width: 600px) {
+	.tsl-editor .tsl-s-ask.tsl-s-pick:is(.is-2, .is-3, .is-4) { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); }
+	.tsl-s-pick .tsl-s-ask__head { padding: 12px 14px 12px 18px; }
+	.tsl-editor .tsl-s-pick .tsl-s-ask__head h2 { font-size: 20px; }
+	.tsl-s-pick .tsl-s-ask__in { gap: 14px; padding: 14px 18px 18px; }
+	.tsl-s-pick .tsl-s-ask__foot { padding: 8px 18px; }
+	.tsl-s-pick__or { width: 100%; }
+	.tsl-s-pick__all { grid-template-columns: 1fr; gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.tsl-editor .tsl-s-ask.tsl-s-pick, .tsl-s-pick::backdrop { animation: none; }
+	.tsl-editor .tsl-s-pick__one { transition: none; }
+	.tsl-editor .tsl-s-pick__one:hover { transform: none; }
+}
 .tsl-s-ticks {
 	margin: 0;
 	padding: 0;
@@ -1964,6 +2031,12 @@ body.tsl-theme-dark .tsl-editor {
 		z-index: 5;
 		background: var(--tsl-card);
 	}
+	/* The bar of WordPress is lower on a tablet than on a phone: no gap where the options show through. */
+	@media (min-width: 783px) {
+		.tsl-s-tabs {
+			top: 32px;
+		}
+	}
 	.tsl-expanded .tsl-s-tabs {
 		top: 0;
 	}
@@ -2215,10 +2288,25 @@ body.tsl-theme-dark .tsl-editor {
 }
 @media (max-width: 860px) {
 	.tsl-editor.is-wall .tsl-s-body {
-		grid-template-rows: max(60vh, 100dvh - 120px);
+		grid-template-rows: max(60vh, 100dvh - 190px) auto;
 	}
-	.tsl-editor.is-wall .tsl-s-rail {
-		display: none;
+	/* The tabs stay at the bottom of the screen, under the thumb; the settings of all the items come after the photos. */
+	.tsl-editor.is-wall:not(.has-sheet, .is-alone) .tsl-s-rail {
+		padding-bottom: calc(68px + env(safe-area-inset-bottom));
+	}
+	.tsl-editor.is-wall:not(.has-sheet) .tsl-s-tabs {
+		position: fixed;
+		inset: auto 0 0;
+		z-index: 90;
+		padding-bottom: env(safe-area-inset-bottom);
+		border-top: 1px solid var(--tsl-line);
+		border-bottom: 0;
+	}
+	.tsl-editor.is-wall:not(.has-sheet, .is-alone) .tsl-s-toasts {
+		inset-block-end: calc(80px + env(safe-area-inset-bottom));
+	}
+	.tsl-editor.is-wall .tsl-s-wall {
+		overscroll-behavior: auto; /* at the last photo the page goes on to the settings */
 	}
 	.tsl-editor.is-wall.has-sheet .tsl-s-rail {
 		position: fixed;
@@ -2246,6 +2334,12 @@ body.tsl-theme-dark .tsl-editor {
 	}
 	.tsl-s-wall {
 		padding: 0 12px;
+	}
+}
+/* Beside the menu of WordPress, folded at this width. */
+@media (min-width: 783px) and (max-width: 860px) {
+	body:not(.tsl-expanded) .tsl-editor.is-wall:not(.has-sheet) .tsl-s-tabs {
+		inset-inline-start: 36px;
 	}
 }
 @keyframes tsl-s-sheet {

@@ -15,6 +15,10 @@
 @media (max-width: 1024px) {
 	.tsl-gal { --c: var(--tsl-cols-t); }
 }
+/* Hello Elementor makes a wide block 80px wider on each side, also where the screen has no room for it. */
+body[class*="hello-elementor"] tsl-gallery.alignwide {
+	margin-inline: max(-80px, calc(50% - 50vw + 10px));
+}
 /* After a change of page: room above. */
 .tsl-gal {
 	scroll-margin-top: 24px;

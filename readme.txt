@@ -4,7 +4,7 @@ Tags: photo gallery, masonry gallery, justified gallery, bento grid, pdf flipboo
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.6
+Stable tag: 1.2.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Photo gallery with no gaps: masonry, justified, bento and grid layouts, albums, 
 
 Taselo Gallery turns your photos into a fast, responsive, good-looking gallery in a few clicks: for a photographer's portfolio, shops, restaurants, artists, studios and anyone with photos to show. Choose images from your media library, pick one of nine layouts, and add the gallery anywhere with the "Taselo Gallery" block, Elementor or a shortcode. Every row is always full, whatever the number of photos, on every screen.
 
-https://www.youtube.com/watch?v=FSyBG_R4BRg
+https://www.youtube.com/watch?v=v0itb-IeW58
 
 **Everything below is free**, up to the Pro section. No upgrade banners, no limits on galleries or images.
 
@@ -29,7 +29,7 @@ https://www.youtube.com/watch?v=FSyBG_R4BRg
 * **Download the whole gallery** – if you want it, a button under the photos gives visitors all of them in one ZIP file, made by your own site.
 * **Fast and lightweight by design** – responsive image sizes, lazy loading and a few kilobytes of code, loaded only where a gallery appears. Nothing jumps while the page loads, which keeps Core Web Vitals green.
 
-https://www.youtube.com/watch?v=NjS1s2uT-0Y
+https://www.youtube.com/watch?v=9VNpYl3WzXQ
 
 = Coming from another gallery plugin? =
 
@@ -64,7 +64,7 @@ Looking for a free, lightweight alternative to NextGEN Gallery, Envira Gallery, 
 * **Camera data** – camera, lens, aperture, time and ISO under the photo, if you like. Never the place.
 * **Order** – as you arrange them, newest, oldest, by title, by file name or random.
 
-https://www.youtube.com/watch?v=cor54Xb5kb4
+https://www.youtube.com/watch?v=KBVpgh6hcQ8
 
 = For your visitors =
 
@@ -247,135 +247,20 @@ Administrators and editors.
 
 == Changelog ==
 
-= 1.2.6 =
-* A guide for each layout: the first time you choose one, a few steps show on the panel where each thing goes. Under the layout, a line says how it is filled, and Show me how starts the guide again. In Use it you can stop them from starting by themselves.
-* New layout, Collage: photos of different sizes, in their own shape, one over the edge of the other as laid by hand, down the page or sideways. You choose how much they overlap, the shadow, and a light drift while scrolling.
-* Download the whole gallery: a button under the photos, off until you turn it on, gives visitors all of them in one ZIP file. A watermark, a password and hidden photos are respected.
-* Dots under the photos, in Carousel and in Collage sideways: they show where you are and take you to a photo. With more than ten photos, a number.
-* Two more shapes for the photos, 2:3 and 9:16, for portraits and photos taken upright with a phone.
-* Showcase and Wide first are now one layout, Showcase: in its options, the first photo has two beside it or takes the full width. Galleries and pages made with Wide first stay as they are.
-* Many small photos: rows from 60 px on a computer and 40 px on tablets and phones, and up to 10, 8 and 6 columns. Thank you, Dejan.
-* Full screen button in the lightbox, where the browser allows it. You can turn it off.
-* Import from SimpLy Gallery: saved galleries and those made straight in your pages, with their order, links, tags, albums and videos from YouTube, Vimeo and TikTok. The photos stay in your media library.
-* Import from Visual Portfolio and Robo Gallery: photos with their order, links, categories, layout, columns and videos. Robo galleries with others inside become categories or an album.
-* Captions show on narrow photos too, from 56 px, in smaller words.
-* Captions on hover: on phones and tablets, where nothing hovers, they are in the lightbox and no longer cover the photo.
-* The first time: add photos, choose a look, publish, and Create the page makes a draft page with the gallery, ready to check.
-* The colours of your site are chosen once, in Taselo → Hub, for every Taselo plugin. Settings are in clear groups, and closing the window asks before losing a change.
-* Fixed: with the theme OceanWP, photos opened in the lightbox of the theme instead of ours, and the More button and the page numbers were underlined.
-* Fixed: a gallery with as many columns as photos, five or more, could become very narrow.
-* Fixed: from right to left, the arrows of the carousel point the right way, and in Safari a filter brings the carousel back to its start.
-* Fixed: in the panel, the preview of layouts whose items overlap keeps them in their place.
-* Fixed: the address of a gallery that is in the trash opened another gallery. Now it opens the trash, where you can bring it back.
+= 1.2.7 =
+* A gallery whose layout or effect comes from an add-on keeps it while the add-on is off, also when you change and publish the gallery. The panel says so.
+* On phones and tablets the tabs of the panel stay in sight in Items too, and the settings of all the items are under the photos.
+* After Import from WordPress, the list says at once which page each gallery is in.
+* Galleries from another site: large files come in parts, so a slow connection no longer loses them.
+* A wide gallery fits the screen with the Hello Elementor theme.
+* Vimeo videos in the lightbox: the time moves in the bar, and the end of the video is noticed.
+* In the block editor, choosing a gallery no longer loads its preview again.
+* The box of the guide no longer covers the tabs.
+* Large photos made lighter: the WebP copy of a PNG and the colour profile are kept right on more servers, and there are no more notices in the log on PHP 8.5.
 
-= 1.2.5 =
-* Fixed: in Quick styles only the style in use is marked. With Simple, Your colours could be marked too, and its button colours stayed behind.
-* Panel: an uploaded video without a cover shows its first frame among the photos.
-* Panel: clearer on a phone, and options that do nothing in a layout are no longer shown.
-* The gallery block has its own group, Taselo Gallery, in the list of blocks.
-
-= 1.2.4 =
-* Changed: The review box moved from the options of a gallery to the top of the list of galleries, 3 days after a gallery is first on your site. It asks one thing at a time: a review, then our news by email, then one other free Taselo plugin that may help. Later puts it away for 30 days, the cross for good. Nothing is sent from your site.
-* If you already answered the review box, it is not asked again.
-* The Taselo hub now shows our news by email, and Taselo Tables under More Taselo plugins.
-
-= 1.2.3 =
-* A PDF in a layout other than Book: each page keeps its own shape, so grid, carousel, slides and timeline no longer crop the pages.
-* Height, in the options, shows only for the layouts it changes; layouts that move have one Height of their own.
-* In the panel, a photo opened in the lightbox with two clicks: the arrows of the lightbox take its details on the right with them.
-* With Taselo Tables on the same site, the sidebar of the gallery block no longer says Edit the table.
-* Panel: shorter help, counts such as 6 photos, 2 videos in the plural forms of your language, and the quick style Black and white is now Monochrome.
-* Panel: the top bar fits its room. When it is short of room, the name of the gallery keeps its space; on a phone the bar has two rows, with Publish at the end. Search results open right under the field.
-
-= 1.2.2 =
-* Once a gallery is in a page, and a few days after you start, a small box at the top of the options asks whether you like Taselo Gallery, with a link to leave a review on WordPress.org. It shows once: either button closes it for good, and nothing is counted or sent.
-
-= 1.2.1 =
-* No more Divi module and Bricks element. In those builders, use the shortcode, copied from Use it.
-* With Taselo Tables: a gallery in a cell of a table, from Insert in the table's panel. The first photo and how many more; a click opens them all in the lightbox, and in Cards they slide.
-* Your colours: a quick style in every layout with the colours of your site, chosen once in Settings for galleries and tables alike; until then those of your theme.
-* With Taselo Tables: the pictures in the cells of a table open in the lightbox of the galleries, all the pictures of the table together.
-* A PDF as a book: a PDF saved as spreads, two pages of a magazine side by side, becomes a book of single pages, its links and words cut at the fold. The cover and the back stay as they are. When a PDF has wide pages, Cut the pages side by side in two, in the window of the PDF, says whether they are cut: on by itself for a magazine, off for slides.
-* Book: Reading, in its settings, turns the pages from right to left, for a book in Arabic, Hebrew or Persian or a manga, or from left to right on a site written from right to left. On a site in Arabic or Hebrew the book now reads from right to left by itself: before, its arrows went one way and its pages the other.
-* A PDF as a book: a page of small print, such as a price list, is kept larger (up to 4000 pixels), so that its words are sharp when the lightbox zooms in. Pages of photos or large words stay as light as before, and the book itself loads a smaller copy. A book made before stays as it is: add its PDF again to have it.
-* Book: in a narrow column the book is as tall as its pages, with no empty band above and below them.
-* Bento: with two columns the large photo is wide instead of a square as wide as the gallery.
-* Width, in Colours and frame: Automatic narrows a gallery of a few photos so it fits the screen, as before; Whole width never narrows it; Custom keeps the width you choose. Height, beside it: Automatic keeps a gallery of a few photos no taller than the screen, No limit lets it be as tall as its photos, Custom chooses the largest height. In the panel, the preview is as wide as the gallery, with no empty page beside it.
-* Rounded corners start at 0: a new gallery has square corners. Galleries made before keep theirs.
-* The categories of an item, in Items, are a list to tick, with how many items each has; with more than ten, a field finds them.
-* Watermark: a text or a logo of your own, set once in Settings and turned on gallery by gallery. The site shows copies of the photos with the mark, made when you publish: in the gallery, the lightbox, the download and the sitemaps. Nine places or all over the photo, with its size and opacity. The originals never change.
-* Quick styles, right under the layout in one Styles section with My styles: 15 looks drawn small, six in view and the others a click away, from Simple, Framed and Museum to Dark, Cinema, Noir, Vintage, Nordic and Pop. One click sets colours, space, frames, captions, photo colour and effects with the settings that are there, and any of them can be changed after. A style stays when you change layout, if the new one offers it. A style you changed says so, and saving it as your own starts from its name. Colours in those of Taselo.
-* Carousel: a Slideshow quick style, one photo at a time that moves by itself. The other styles keep the number of photos and the moving as they are, so a slideshow can be Dark or Vintage too.
-* The lightbox, opened with a tap or a click, no longer draws a ring around its close button; the keyboard still shows it.
-* In the list of galleries on a phone, the choices of what to show stay on one line each, and the name of a page no longer goes under the menu of its card. The password and some help in the panel are shorter and closer to their fields.
-
-= 1.2.0 =
-* A PDF as a book: Add a PDF, in Items, turns the pages of a catalogue or a brochure into a book with pages that turn, up to 200 pages. Several PDFs in a gallery are read one after the other. Visitors see all the pages, fill the screen, enlarge a page, send the link to a page, and download the PDF if you allow it. Search engines read the words of the pages. PDFs with a password work too.
-* New layout, Book: your photos as the pages of a book, that turn with a click, a drag or a swipe.
-* Fixed: in the block editor, photos added to a new gallery block could make more than one gallery.
-* Tested with WordPress 7.2.
-
-= 1.1.0 =
-* Categories you can see: in Items, the Categories button shows the gallery as bands, one for each category, with its photos. Drag photos from one to another (with Alt held they stay in the old one too), onto New category to start one with them, or onto Without a category; rename a band where its name is, move it up or down, remove it (its photos stay). Each photo, text and video shows its categories in view, with New category, which starts one with it.
-* In Items, Esc or a click on the empty space lets go of the chosen item.
-* Vivid photo colour: brighter colours, in Photo colour with the others.
-* Export and import: select galleries or albums and export them to a file; on another site, import it, and the galleries come with their photos, texts, categories and design. Each photo is copied once.
-* Galleries with a password: in Use it, write a password, and visitors see a form in the place of the photos until they write it. It is remembered for ten days, and works in albums and without JavaScript. A gallery with a password is left out of the sitemaps.
-* Download button in the lightbox: visitors save the photo, at its largest size. It is in the Lightbox tab, and in the lightbox for every image of the site.
-* Page numbers: in Order and amount, “How to see the others” can be “With page numbers”. Each page has its own address, so it works without JavaScript too.
-* WordPress galleries become Taselo galleries: Import from WordPress finds the Gallery blocks and [gallery] shortcodes in your pages, and each one you choose becomes a Taselo gallery, shown by the page in its place. The page as it was stays in its revisions.
-* Albums on the page: an album shows a cover for each of its galleries, with its name, the number of its photos and a line of your own, and a click opens that gallery, at its own address. In the panel, each gallery can have a name, a caption and a cover of its own in the album. What were folders of galleries are albums now.
-* Curtains ends exactly at the right edge of the gallery, and the preview of the panel has no thin white line at its edges.
-* Categories on the wall of Items are a real button, with how many there are, blue when they are shown.
-* The panel keeps your work: "Create a page with this gallery" publishes the gallery only when it was never published; "Choose photos" in the block editor says the gallery changes on every page, with Undo; Backspace or Delete no longer takes away photos chosen in Items from another tab, and says what it removed, with Undo; windows such as Settings stay open until they are saved. When a save fails, the panel says why and keeps what you wrote.
-* "Find a setting" finds every option and the names of the groups, and goes to the screen (computer, tablet or phone) where an option is. Saved styles ask before they are deleted or changed; several galleries deleted together warn about the pages that show them.
-* Gallery: "When photos appear" works in every layout; a link to a photo opens it even when it is not loaded yet or is on another page of numbers.
-* Lightbox: it closes softly when the photo cannot go back to its place, shows when a photo is loading and says when it cannot load, keeps a long caption from covering the photo on a phone, and its bar fits on the narrowest phones. Download saves the photo also when the files are on another domain.
-* Filters and albums fade instead of jumping; a filter that fails says so and goes back. The carousel stops behind the lightbox and at a touch, its arrows stay in reach of the keyboard at the ends, and its buttons are at least 44px on a phone.
-* Words: one name, Space between the items; the borders of the fields are easier to see in the light theme.
-
-= 1.0.2 =
-* Video and audio files: upload them, choose them in the media library or paste their address, and they play in the lightbox. A video without a cover shows its first picture.
-* The gallery's own CSS, the style of each layout and the preview of the panel are loaded by WordPress, as its other styles.
-* Import: only the galleries of the other plugin that you could change there.
-* Taselo Hub shows what Taselo Gallery does, the guide and the support page, and nothing else.
-* Hidden photos stay hidden in a folder of galleries, and in the galleries WordPress keeps in your pages when Taselo Gallery is switched off.
-* The slideshow of the lightbox goes on after a YouTube or Vimeo video, and after a video that cannot start.
-* What an add-on keeps in a gallery (its layouts and settings) stays when the gallery is saved while the add-on is off.
-* In the panel, closing the lightbox of the preview (✕ or Escape) leaves the Lightbox tab and goes back to the one you came from.
-* Divi and Bricks: a Taselo Gallery module in Divi and an element in Bricks, with a list of your galleries and every option of the block, which follows the gallery until you change it for that page. Their builders show the gallery as the page does.
-* Import from Photo Gallery by 10Web: galleries, photos in their order with their titles, descriptions, links and tags, YouTube, Vimeo and Dailymotion videos with their cover, photos that were not published (hidden), and albums as folders. The photos are copied to the media library; once Photo Gallery is off, its blocks and shortcodes show the imported galleries.
-* Sites in more than one language: with WPML (String Translation) or Polylang, the words of each gallery are translated there, in the group Taselo Gallery, and every page shows them in its language, the next parts of a large gallery too; photos take their texts from their translation in the media library.
-* Security: what the Elementor widget and the Bricks element print goes through wp_kses(), the gallery's own CSS is cleaned as it goes in the page, and its data is printed with the functions of WordPress.
-* First steps: a welcome the first time the panel opens, and four steps over the options (add photos, choose how it looks, publish, put it in a page) that tick themselves and take you where each one is done. Use it has the guide, and shows the steps again.
-
-= 1.0.1 =
-* What opens a photo with a click is called the lightbox everywhere, and everything in a gallery (photo, video, audio, text) is an item.
-* Your photos: what is uploaded from the panel goes in a folder of its own, and a window of the panel shows the photos of all your galleries, to use them again.
-* Lighter photos: every photo of a gallery gets light sizes; a PNG sent from the panel gets them as WebP.
-* AI assistants: 22 abilities in the register of WordPress (6.9 or later), with the same permissions as the panel.
-* Upload a folder, or a .zip, .tar or .tgz file; its folders can become categories.
-* My styles: save the design of a gallery and give it to your other galleries.
-
-= 1.0.0 =
-* First public release.
+The earlier versions are in changelog.txt, in the folder of the plugin.
 
 == Upgrade Notice ==
 
-= 1.2.6 =
-New layout, Collage, a button to download the whole gallery, and imports from SimpLy Gallery, Visual Portfolio and Robo Gallery. Wide first is now a choice of Showcase: galleries made with it stay as they are.
-
-= 1.2.5 =
-The quick style in use is marked by itself, videos show their first frame in the panel, and small fixes.
-
-= 1.2.4 =
-The review box moves to the list of galleries, asks one thing at a time and closes for good.
-
-= 1.2.3 =
-PDF pages keep their shape in every layout, a clearer panel, and small fixes.
-
-= 1.2.2 =
-A small update: a box that asks once for a review, and closes for good.
-
-= 1.2.1 =
-The Divi module and the Bricks element are gone: in those builders, use the shortcode, copied from Use it. New: a watermark, quick styles and the colours of your site.
+= 1.2.7 =
+Layouts of an add-on are kept while it is off, the panel is easier on phones and tablets, and imports from another site no longer stop on large files.

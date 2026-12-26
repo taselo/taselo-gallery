@@ -1418,6 +1418,21 @@ body.tsl-s-carrying * {
 		margin-inline: -12px;
 		padding-inline: 12px;
 	}
+	/* Choosing several: what to do with them takes the place of the tabs, whole, until Done. */
+	.tsl-editor.is-wall:has(.tsl-s-wall > .tsl-s-manybar) .tsl-s-tabs {
+		display: none;
+	}
+	.tsl-s-wall > .tsl-s-manybar {
+		position: fixed;
+		inset: auto 0 0;
+		z-index: 90;
+		margin-inline: 0;
+		padding-bottom: calc(12px + env(safe-area-inset-bottom));
+	}
+	.tsl-s-wall:has(> .tsl-s-manybar) {
+		z-index: 90; /* over the settings that follow */
+		padding-bottom: 250px;
+	}
 	.tsl-s-wall__find {
 		order: 5;
 		flex-basis: 100%;
@@ -1430,6 +1445,12 @@ body.tsl-s-carrying * {
 	}
 	.tsl-editor .tsl-s-chip {
 		flex: none;
+	}
+}
+/* Beside the menu of WordPress, folded at this width. */
+@media (min-width: 783px) and (max-width: 860px) {
+	body:not(.tsl-expanded) .tsl-s-wall > .tsl-s-manybar {
+		inset-inline-start: 36px;
 	}
 }
 @media (max-width: 600px) {

@@ -753,8 +753,11 @@ final class Plugin extends Framework\Plugin {
 		return $out;
 	}
 
+	/** @var array<string, mixed>|null What the panel had before this save (its draft), when it is not what the site shows. */
+	public ?array $before = null;
+
 	public function sanitize( array $data, array $before = array() ): array {
-		$clean = $this->kept( $this->clean( $data ), $data, $before );
+		$clean = $this->kept( $this->clean( $data ), $data, $this->before ?? $before );
 		$this->save_meta( (array) ( $data['meta'] ?? array() ), Items::photos( $clean ) );
 		return $clean;
 	}
@@ -764,16 +767,18 @@ final class Plugin extends Framework\Plugin {
 	 * otherwise drop what this plugin does not know, and the add-on would find nothing when it is back.
 	 * Only what was saved before and was not changed now; while an add-on is on, it keeps its own.
 	 */
-	private function kept( array $clean, array $sent, array $before ): array {
+	public function kept( array $clean, array $sent, array $before ): array {
 		if ( ! $before || apply_filters( 'taselo_gallery_addon_on', false ) ) {
 			return $clean;
 		}
 		$known = array_flip( array_merge( array_keys( (array) $this->get( 'defaults' ) ), array_column( $this->options(), 'key' ) ) );
 		// Names this plugin does not have: as they were.
 		$clean += array_diff_key( $before, $known, $clean );
-		// Choices of the add-on in options of this plugin (a layout, an effect), left as they were.
+		// Choices of the add-on in options of this plugin (a layout, an effect), left as they were. The panel does not
+		// know them: it was given what is shown in their place (Grid), and sends that back.
+		$shown = $this->clean( $before );
 		foreach ( $before as $key => $was ) {
-			if ( isset( $known[ $key ], $clean[ $key ] ) && is_scalar( $was ) && ( $sent[ $key ] ?? null ) === $was && $clean[ $key ] !== $was ) {
+			if ( isset( $known[ $key ], $clean[ $key ] ) && is_scalar( $was ) && $clean[ $key ] !== $was && in_array( $sent[ $key ] ?? null, array( $was, $shown[ $key ] ?? $was ), true ) ) {
 				$clean[ $key ] = $was;
 			}
 		}

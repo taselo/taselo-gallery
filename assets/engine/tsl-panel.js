@@ -448,6 +448,50 @@
 			}
 			return box;
 		}
+		/** The first choice of a new thing: the examples, large, and the other ways to begin in a line under them.
+		   o.title, o.help   what is asked, in the words of who chooses
+		   o.groups          [ [ its name or '', [ { cover, name, more, run() } ] ] ]; run() gives true once it leaves the page
+		   o.others          [ { name, icon, run(), more } ], and o.or, the words before them
+		   e                 the click that opened it; without one it opened by itself, and no example takes the focus */
+		const PICKED = 'taseloPicked-' + D.path + '-' + D.user;
+		function pick( o, e ) {
+			store.set( PICKED, '1' ); // seen, however it was opened
+			const card = ( s ) => h( 'button', { type: 'button', class: 'tsl-s-pick__one', onclick: async ( ev ) => {
+				const one = ev.currentTarget;
+				one.classList.add( 'is-chosen' );
+				if ( await s.run() !== true ) { // it did not work: all of them can be chosen again
+					one.classList.remove( 'is-chosen' );
+				}
+			} }, h( 'span', { class: 'tsl-s-pick__cover', 'aria-hidden': 'true' }, s.cover ), h( 'span', { class: 'tsl-s-pick__words' }, h( 'b', { text: s.name } ), s.more ? h( 'small', { text: s.more } ) : null ) );
+			const most = Math.max( ...o.groups.map( ( g ) => g[ 1 ].length ) );
+			const box = ask( o.title, [
+				h( 'p', { class: 'tsl-s-help', text: o.help } ),
+				...o.groups.map( ( [ name, list ] ) => h( 'section', {}, name ? h( 'h3', { class: 'tsl-s-family__name', text: name } ) : null, h( 'div', { class: 'tsl-s-pick__all' }, list.map( card ) ) ) ),
+			] );
+			box.classList.add( 'tsl-s-pick', most < 5 && o.groups.length < 2 ? 'is-2' : most < 7 && o.groups.length < 2 ? 'is-3' : 'is-4' );
+			const foot = box.querySelector( '.tsl-s-ask__foot' );
+			const others = ( o.others || [] ).filter( Boolean );
+			if ( others.length ) {
+				foot.replaceChildren( h( 'span', { class: 'tsl-s-pick__or', text: o.or } ), ...others.map( ( x ) => btn( x.name, { class: 'tsl-s-btn tsl-s-btn--quiet', title: x.more || null, onclick: () => {
+					if ( x.leaves ) {
+						box.close();
+					}
+					x.run();
+				} }, x.icon ) ) );
+			} else {
+				foot.remove(); // the cross closes it
+			}
+			if ( e ) {
+				box.querySelector( '.tsl-s-pick__one' ).focus();
+			}
+			return box;
+		}
+		/** Opens the first choice by itself, once, where nothing was made yet; who closes it finds it again under its button. */
+		function pickFirst( empty, open ) {
+			if ( empty && ! D.lost && ! root.querySelector( 'dialog[open]' ) && ! store.get( PICKED ) ) {
+				open();
+			}
+		}
 		/** A setting that is on or off, with its switch: { node, input, on() }. */
 		function switchField( label, help, on ) {
 			const id = 'tsl-s-sw-' + ++uid;
@@ -609,7 +653,9 @@
 			const p = host.getBoundingClientRect();
 			const below = b.bottom - p.top + 4;
 			const room = window.innerHeight - p.top - 12;
-			box.style.top = ( below + box.offsetHeight <= room ? below : Math.max( 60 - p.top, b.top - p.top - box.offsetHeight - 4 ) ) + 'px';
+			const above = b.top - p.top - box.offsetHeight - 4;
+			const least = Math.max( 60, list.getBoundingClientRect().top + 8 ) - p.top; // never under the head of the panel
+			box.style.top = ( below + box.offsetHeight <= room ? below : above >= least ? above : Math.max( least, room - box.offsetHeight ) ) + 'px';
 			if ( host === root ) {
 				// Free in the panel (a row, a column, a button among others): under the button, inside the panel.
 				box.classList.add( 'is-free' );
@@ -818,6 +864,12 @@
 					close();
 				}
 			};
+			// Another tab chosen by hand: who does that knows where to go, and the guide is no longer about what shows.
+			const onTab = ( e ) => {
+				if ( e.isTrusted && e.target.closest( '[role="tab"]' ) ) {
+					close();
+				}
+			};
 			/** The place of what is ringed, as much of it as is in sight. */
 			function area() {
 				const all = ( ( spot && spot.nodes ) || [] ).filter( ( n ) => n && n.isConnected ).map( ( n ) => n.getBoundingClientRect() ).filter( ( r ) => r.width && r.height );
@@ -831,7 +883,8 @@
 				};
 				return r.right - r.left > 8 && r.bottom - r.top > 8 ? r : null;
 			}
-			/** Beside what is ringed, never over it unless it takes the whole screen. */
+			/** Beside what is ringed, never over it unless it takes the whole screen, nor over the tabs and the first
+			    steps: what comes next is pressed there. */
 			function place() {
 				frame = requestAnimationFrame( place );
 				const r = area();
@@ -849,13 +902,18 @@
 				if ( r ) {
 					ring.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + ( r.right - r.left ) + 'px;height:' + ( r.bottom - r.top ) + 'px';
 					const mid = ( r.left + r.right - w ) / 2;
-					to = r.left - w - 30 > 0 && r.right > innerWidth * 0.72 ? keep( r.left - w - 14, r.top )
-						: r.right + w + 30 < innerWidth * 0.72 ? keep( r.right + 14, r.top )
-						: r.bottom + tall + 30 < innerHeight ? keep( mid, r.bottom + 14 )
-							: r.right + w + 30 < innerWidth ? keep( r.right + 14, r.top )
-								: r.left - w - 30 > 0 ? keep( r.left - w - 14, r.top )
-									: r.top - tall - 30 > 0 ? keep( mid, r.top - tall - 14 )
-										: keep( mid, r.bottom - tall - 20 );
+					const busy = [ ...root.querySelectorAll( '[role="tablist"], .tsl-s-steps' ) ].map( ( n ) => n.getBoundingClientRect() ).filter( ( b ) => b.width && b.height );
+					const clear = ( p ) => ! busy.some( ( b ) => p[ 0 ] < b.right && p[ 0 ] + w > b.left && p[ 1 ] < b.bottom && p[ 1 ] + tall > b.top );
+					const places = [
+						r.left - w - 30 > 0 && r.right > innerWidth * 0.72 && keep( r.left - w - 14, r.top ),
+						r.right + w + 30 < innerWidth * 0.72 && keep( r.right + 14, r.top ),
+						low > r.bottom - 24 && keep( mid, r.bottom + 14 ), // under it, or as good as
+						r.right + w + 30 < innerWidth && keep( r.right + 14, r.top ),
+						r.left - w - 30 > 0 && keep( r.left - w - 14, r.top ),
+						r.top - tall - 30 > 0 && keep( mid, r.top - tall - 14 ),
+						keep( mid, r.bottom - tall - 20 ),
+					].filter( Boolean );
+					to = places.find( clear ) || places[ 0 ];
 				}
 				box.style.transform = 'translate(' + Math.round( to[ 0 ] ) + 'px,' + Math.round( to[ 1 ] ) + 'px)';
 			}
@@ -891,6 +949,7 @@
 				cancelAnimationFrame( frame );
 				clearTimeout( moving );
 				document.removeEventListener( 'keydown', onKey );
+				root.removeEventListener( 'click', onTab );
 				const had = box.contains( document.activeElement ) || document.activeElement === document.body; // Safari gives a clicked button no focus
 				ring.remove();
 				box.remove();
@@ -904,6 +963,7 @@
 			guiding = close;
 			root.append( ring, box );
 			document.addEventListener( 'keydown', onKey );
+			root.addEventListener( 'click', onTab );
 			go( 0 );
 			place();
 		}
@@ -986,7 +1046,7 @@
 			D, root, api, t, speak, speakSoon, clone, plain, wordsOf, hasWords,
 			h, SVG, icon, btn, iconBtn, store, uid: () => ++uid,
 			messages, work, toasts, toast, fail, failText, notSaved, job, later, earlier, leaveOnChange, changed,
-			finder, ask, askText, askTicks, askSettings, switchField, coloursLine,
+			finder, ask, pick, pickFirst, askText, askTicks, askSettings, switchField, coloursLine,
 			closeActions, menuOf, menuToggle,
 			page, wideBtn, backBtn, themeBtn, expand, drawExpanded, height, railBtn, showRail, railAsLeft,
 			folded, keepFolds, fold, screens, openGroups, nameOnce, groupBox, askCard, askLine, askTell, guide, guides,

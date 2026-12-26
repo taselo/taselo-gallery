@@ -291,6 +291,7 @@
 	let uid = 0;
 
 	/* State ------------------------------------------------------------------------- */
+	const awayLayout = D.data.layout; // what is shown while the add-on of its layout is off (D.away)
 	const S = {
 		name: D.name,
 		data: D.data,
@@ -1180,12 +1181,14 @@
 		covering++; // leaving the page asks first
 		try {
 			let left = r.photos;
+			let part = 0; // how much of a large file is here
 			while ( left && ! stopped ) {
-				card.say( t( 'Copying the photos…' ), t( 'Photos: %1$d of %2$d', seen, r.photos ), r.photos ? seen / r.photos : null );
+				card.say( t( 'Copying the photos…' ), t( 'Photos: %1$d of %2$d', seen, r.photos ) + ( part ? ' (' + Math.floor( part * 100 ) + '%)' : '' ), r.photos ? ( seen + part ) / r.photos : null );
 				const x = await again( { action: 'photos' } );
 				seen += x.done;
 				left = x.left;
-				if ( ! x.done ) {
+				part = x.part || 0;
+				if ( ! x.done && ! part ) {
 					break;
 				}
 			}
@@ -1217,7 +1220,7 @@
 	function broughtFile( made, seen, stopped = false, why = '' ) {
 		ask( t( stopped ? 'Import stopped' : 'Import finished' ), [
 			why ? h( 'p', { class: 'tsl-s-trouble', text: why } ) : null,
-			stopped ? null : h( 'p', { text: t( 'Galleries: %1$d. Photos: %2$d. Albums: %3$d.', made.galleries, seen, made.albums ) } ),
+			stopped ? null : h( 'p', { text: t( 'Galleries: %1$d. Photos: %2$d. Albums: %3$d.', made.galleries, Math.max( 0, seen - made.missing.length ), made.albums ) } ),
 			made.missing.length ? h( 'div', { class: 'tsl-s-trouble' }, h( 'b', { text: t( 'Photos not imported: %d', made.missing.length ) } ), h( 'ul', {}, made.missing.map( ( [ name, text ] ) => h( 'li', { text: name + ': ' + text } ) ) ) ) : null,
 			h( 'p', { class: 'tsl-s-help', text: stopped ? t( 'The photos that have arrived stay here. Import the file again to go on: none is copied twice.' ) : t( 'The galleries are published. Put them in your pages with the block or the shortcode.' ) } ),
 		].filter( Boolean ) );
@@ -2632,6 +2635,7 @@
 			}
 		} );
 		let drawn = '';
+		const away = h( 'p', { class: 'tsl-s-help', hidden: true, text: t( 'The layout of this gallery belongs to an add-on that is off. It is kept, and comes back with the add-on.' ) } );
 		watchers.push( () => {
 			const o = options[ setNow() ].choices.find( ( x ) => x.value === valueNow() ) || { label: '', value: '' };
 			const art = 'layout' === setNow() ? layoutNow() : o.value; // in the style chosen
@@ -2639,6 +2643,8 @@
 				drawn = art;
 				nowArt.replaceChildren( drawing( art, '', 'currentColor', 3, photos ) );
 			}
+			D.away = D.away && S.data.layout === awayLayout; // another one chosen: that is the layout now
+			away.hidden = ! D.away;
 			nowName.textContent = o.label;
 			nowFamily.textContent = t( familyOf( o.value, setNow() ) );
 			howTo.update();
@@ -2679,7 +2685,7 @@
 		} );
 		return [
 			// The layout first, small; its options; then My styles, closed until opened (it remembers).
-			fold( 'layout', options.layout.label, () => '', nowBox, layouts, howTo.node ),
+			fold( 'layout', options.layout.label, () => '', nowBox, away, layouts, howTo.node ),
 			// Styles right after: a ready one, changed, saved as one's own; the way goes down the same section.
 			fold( 'styles', t( 'Styles' ), styleNow, looksBox(), stylesBox() ),
 			own,

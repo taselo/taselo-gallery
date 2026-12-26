@@ -382,6 +382,7 @@
 		}
 		vimeo( m ) {
 			const d = m.data || {};
+			m.event = { playProgress: 'timeupdate', loadProgress: 'progress', finish: 'ended' }[ m.event ] || m.event; // Vimeo still uses the names of before
 			if ( ! this.linked && ( m.event === 'ready' || m.method === 'ping' ) ) {
 				this.link();
 				[ 'play', 'pause', 'ended', 'timeupdate', 'progress', 'volumechange', 'playbackratechange' ].forEach( ( value ) => this.send( { method: 'addEventListener', value } ) );
